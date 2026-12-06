@@ -28,6 +28,20 @@
 @font-face { font-family: "F DM Serif"; src: url("fontes/DMSerifDisplay-Regular.ttf"); }
 @font-face { font-family: "F Marcellus"; src: url("fontes/Marcellus-Regular.ttf"); }
 @font-face { font-family: "F Abril"; src: url("fontes/AbrilFatface-Regular.ttf"); }
+@font-face { font-family: "F Dancing"; src: url("fontes/DancingScript.ttf"); font-weight: 400 700; }
+@font-face { font-family: "F Cookie"; src: url("fontes/Cookie-Regular.ttf"); }
+@font-face { font-family: "F Marck"; src: url("fontes/MarckScript-Regular.ttf"); }
+@font-face { font-family: "F Cormorant"; src: url("fontes/CormorantGaramond.ttf"); font-weight: 300 700; }
+@font-face { font-family: "F Bodoni"; src: url("fontes/BodoniModa.ttf"); font-weight: 400 900; }
+@font-face { font-family: "F Yeseva"; src: url("fontes/YesevaOne-Regular.ttf"); }
+@font-face { font-family: "F Quicksand"; src: url("fontes/Quicksand.ttf"); font-weight: 300 700; }
+@font-face { font-family: "F Lilita"; src: url("fontes/LilitaOne-Regular.ttf"); }
+@font-face { font-family: "F Pacifico"; src: url("fontes/Pacifico-Regular.ttf"); }
+@font-face { font-family: "F Gabarito"; src: url("fontes/Gabarito.ttf"); font-weight: 400 900; }
+@font-face { font-family: "F Bangers"; src: url("fontes/Bangers-Regular.ttf"); }
+@font-face { font-family: "F Josefin"; src: url("fontes/JosefinSans.ttf"); font-weight: 100 700; }
+@font-face { font-family: "F Amatic"; src: url("fontes/AmaticSC-Regular.ttf"); }
+@font-face { font-family: "F Protest"; src: url("fontes/ProtestRevolution-Regular.ttf"); }
 
 /* ---------- visual claro, em degradê (redesenho) ---------- */
 :root {
@@ -389,4 +403,23 @@ button:active:not(:disabled) { filter: brightness(1.05); }
   .app[data-expandido] .painel { height: auto; }
   .expandir { display: none; }
   .rodape-passos { grid-area: rodape; }
+}
+
+/* edição em cartões */
+.edicao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 16px; box-shadow: var(--sombra-leve); flex: 0 0 auto; }
+.edicao > summary { list-style: none; display: flex; flex-direction: column; gap: 1px; padding: 12px 40px 12px 14px; cursor: pointer; position: relative; }
+.edicao > summary::-webkit-details-marker { display: none; }
+.edicao > summary::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid var(--apagado); border-bottom: 2px solid var(--apagado); transform: rotate(45deg); transition: transform .25s; }
+.edicao[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+.edicao > summary strong { font-size: 14px; color: var(--texto); }
+.edicao > summary span { font-size: 12px; color: var(--apagado); }
+.edicao-corpo { display: flex; flex-direction: column; gap: 12px; padding: 2px 14px 14px; border-top: 1px dashed var(--borda); padding-top: 12px; }
+.edicao[open] > summary strong { color: var(--rosa-forte); }
+#aba-temas > .grupo .fila { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+#aba-temas > .grupo .fila .chip { scroll-snap-align: start; }
+@media (max-width: 420px) {
+  .topo h1 { font-size: 20px; }
+  .topo-direita { gap: 5px; }
+  .fundos button { padding: 5px 8px; font-size: 11px; }
+  .botao-tema { width: 30px; height: 30px; }
 }

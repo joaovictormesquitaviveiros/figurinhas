@@ -5,11 +5,11 @@
 // grande = linha principal | pequena = linha secundária
 // proporcao = tamanho da pequena em relação à grande | vao = espaço entre as linhas
 const ESTILOS = [
-  { nome: "Manuscrito fino", grupo: "assinatura",
+  { nome: "Manuscrito fino", grupo: "romantica",
     grande: { fonte: "F Sacramento", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Montserrat", peso: 500, reserva: "sans-serif" },
     proporcao: 0.30, vao: 0.08 },
-  { nome: "Caligrafia", grupo: "assinatura",
+  { nome: "Caligrafia", grupo: "romantica",
     grande: { fonte: "F Great Vibes", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Playfair", peso: 600, reserva: "serif" },
     proporcao: 0.31, vao: 0.07 },
@@ -21,27 +21,27 @@ const ESTILOS = [
     grande: { fonte: "F Permanent Marker", peso: 400, reserva: "fantasy" },
     pequena: { fonte: "F Kalam", peso: 400, reserva: "cursive" },
     proporcao: 0.40, vao: 0.12 },
-  { nome: "Retrô", grupo: "grossa",
+  { nome: "Retrô", grupo: "divertida",
     grande: { fonte: "F Lobster", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Poppins", peso: 600, reserva: "sans-serif" },
     proporcao: 0.32, vao: 0.10 },
-  { nome: "Moderno", grupo: "grossa",
+  { nome: "Moderno", grupo: "forte",
     grande: { fonte: "F Montserrat", peso: 800, reserva: "sans-serif" },
     pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
     proporcao: 0.38, vao: 0.14 },
-  { nome: "Assinatura", grupo: "assinatura",
+  { nome: "Assinatura", grupo: "romantica",
     grande: { fonte: "F Mrs Saint", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Gochi", peso: 400, reserva: "cursive" },
     proporcao: 0.36, vao: 0.05 },
-  { nome: "Romântico", grupo: "assinatura",
+  { nome: "Romântico", grupo: "romantica",
     grande: { fonte: "F Alex Brush", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F DM Serif", peso: 400, reserva: "serif" },
     proporcao: 0.31, vao: 0.08 },
-  { nome: "Elegante", grupo: "assinatura",
+  { nome: "Elegante", grupo: "elegante",
     grande: { fonte: "F Allura", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Marcellus", peso: 400, reserva: "serif" },
     proporcao: 0.31, vao: 0.08 },
-  { nome: "Delicado", grupo: "assinatura",
+  { nome: "Delicado", grupo: "romantica",
     grande: { fonte: "F Parisienne", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
     proporcao: 0.30, vao: 0.09 },
@@ -49,19 +49,19 @@ const ESTILOS = [
     grande: { fonte: "F Gloria", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Nothing", peso: 400, reserva: "cursive" },
     proporcao: 0.55, vao: 0.12 },
-  { nome: "Impacto", grupo: "grossa",
+  { nome: "Impacto", grupo: "forte",
     grande: { fonte: "F Anton", peso: 400, reserva: "sans-serif" },
     pequena: { fonte: "F Sacramento", peso: 400, reserva: "cursive" },
     proporcao: 0.62, vao: 0.06 },
-  { nome: "Título", grupo: "grossa",
+  { nome: "Título", grupo: "forte",
     grande: { fonte: "F Bebas", peso: 400, reserva: "sans-serif" },
     pequena: { fonte: "F Allura", peso: 400, reserva: "cursive" },
     proporcao: 0.60, vao: 0.06 },
-  { nome: "Fofinho", grupo: "grossa",
+  { nome: "Fofinho", grupo: "fofa",
     grande: { fonte: "F Fredoka", peso: 600, reserva: "sans-serif" },
     pequena: { fonte: "F Caveat", peso: 700, reserva: "cursive" },
     proporcao: 0.50, vao: 0.08 },
-  { nome: "Vintage", grupo: "grossa",
+  { nome: "Vintage", grupo: "divertida",
     grande: { fonte: "F Shrikhand", peso: 400, reserva: "fantasy" },
     pequena: { fonte: "F Poppins", peso: 600, reserva: "sans-serif" },
     proporcao: 0.32, vao: 0.12 },
@@ -77,27 +77,83 @@ const ESTILOS = [
     grande: { fonte: "F Marcellus", peso: 400, reserva: "serif" },
     pequena: { fonte: "F Mrs Saint", peso: 400, reserva: "cursive" },
     proporcao: 0.70, vao: 0.05 },
-  { nome: "Amiguinha", grupo: "mao",
+  { nome: "Amiguinha", grupo: "fofa",
     grande: { fonte: "F Delius", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
     proporcao: 0.34, vao: 0.10 },
-  { nome: "Praiana", grupo: "grossa",
+  { nome: "Praiana", grupo: "fofa",
     grande: { fonte: "F Chelsea", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
     proporcao: 0.30, vao: 0.08 },
-  { nome: "Redondinha", grupo: "mao",
+  { nome: "Redondinha", grupo: "fofa",
     grande: { fonte: "F Patrick", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
     proporcao: 0.40, vao: 0.08 },
-  { nome: "Fininha", grupo: "assinatura",
+  { nome: "Fininha", grupo: "romantica",
     grande: { fonte: "F Belle Aurore", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
     proporcao: 0.30, vao: 0.08 },
+  { nome: "Dançante", grupo: "romantica",
+    grande: { fonte: "F Dancing", peso: 700, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.34, vao: 0.08 },
+  { nome: "Docinho", grupo: "romantica",
+    grande: { fonte: "F Cookie", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.32, vao: 0.06 },
+  { nome: "Bilhete", grupo: "mao",
+    grande: { fonte: "F Marck", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.34, vao: 0.08 },
+  { nome: "Sofisticada", grupo: "elegante",
+    grande: { fonte: "F Cormorant", peso: 600, reserva: "serif" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.3, vao: 0.08 },
+  { nome: "Moda", grupo: "elegante",
+    grande: { fonte: "F Bodoni", peso: 700, reserva: "serif" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.28, vao: 0.08 },
+  { nome: "Chique", grupo: "elegante",
+    grande: { fonte: "F Yeseva", peso: 400, reserva: "serif" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.28, vao: 0.08 },
+  { nome: "Suave", grupo: "fofa",
+    grande: { fonte: "F Quicksand", peso: 700, reserva: "sans-serif" },
+    pequena: { fonte: "F Quicksand", peso: 500, reserva: "sans-serif" },
+    proporcao: 0.34, vao: 0.08 },
+  { nome: "Cartaz", grupo: "forte",
+    grande: { fonte: "F Lilita", peso: 400, reserva: "sans-serif" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.3, vao: 0.08 },
+  { nome: "Surf", grupo: "divertida",
+    grande: { fonte: "F Pacifico", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.28, vao: 0.08 },
+  { nome: "Atual", grupo: "minimal",
+    grande: { fonte: "F Gabarito", peso: 800, reserva: "sans-serif" },
+    pequena: { fonte: "F Gabarito", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.3, vao: 0.08 },
+  { nome: "Gibi", grupo: "divertida",
+    grande: { fonte: "F Bangers", peso: 400, reserva: "fantasy" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.3, vao: 0.08 },
+  { nome: "Minimal", grupo: "minimal",
+    grande: { fonte: "F Josefin", peso: 300, reserva: "sans-serif" },
+    pequena: { fonte: "F Josefin", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.34, vao: 0.1 },
+  { nome: "Rabisco", grupo: "mao",
+    grande: { fonte: "F Amatic", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.4, vao: 0.04 },
+  { nome: "Protesto", grupo: "divertida",
+    grande: { fonte: "F Protest", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.3, vao: 0.08 },
 ];
 
 const GRUPOS = [
-  ["todos", "Todos"], ["assinatura", "Assinatura"], ["mao", "Letra de mão"],
-  ["grossa", "Grossas"], ["elegante", "Elegantes"],
+  ["todos", "Todas"], ["romantica", "Românticas"], ["elegante", "Elegantes"], ["fofa", "Fofas"],
+  ["forte", "Fortes"], ["mao", "De mão"], ["minimal", "Minimalistas"], ["divertida", "Divertidas"],
 ];
 
 const CORES = [
@@ -666,7 +722,7 @@ function montarTemas() {
     }));
   };
 
-  opcoes("aba-temas", "Tema", TEMAS.map((t, i) => [i, t.nome]),
+  opcoes("aba-temas", "Categoria", TEMAS.map((t, i) => [i, t.nome]),
     (i) => estado.tema === i,
     (i) => {
       estado.tema = i;
@@ -675,8 +731,8 @@ function montarTemas() {
       carregarFontes(lerOpcoes()).then(desenharVisuais);
     });
   el("aba-temas").append(
-    criar("span", "rotulo", "Visuais (mudam letra, cores e efeitos)"), visuais,
-    criar("span", "rotulo", "Frases (edite na aba Texto)"), frases);
+    criar("span", "rotulo", "Modelos (mudam letra, cor e efeitos)"), visuais,
+    criar("span", "rotulo", "Frases prontas (toque para usar)"), frases);
   mostrarTema();
   sincronizar.push(() => {
     visuais.querySelectorAll(".cartao").forEach((b, i) => {
@@ -718,6 +774,43 @@ function montarDegrades() {
   DEGRADES.forEach(([nome, valor]) => botao(valor, nome));
   el("aba-cor").append(caixa);
   escolha("aba-cor", "Direção do degradê", "anguloDegrade", [[0, "Horizontal"], [90, "Vertical"], [45, "Diagonal"]]);
+}
+
+// Junta os controles em cartões com título (cada cartão abre e fecha).
+function cartaoDeEdicao(titulo, dica, nos, aberto) {
+  const c = document.createElement("details");
+  c.className = "edicao";
+  c.open = aberto;
+  const s = criar("summary");
+  s.append(criar("strong", "", titulo), criar("span", "", dica));
+  const corpo = criar("div", "edicao-corpo");
+  corpo.append(...nos);
+  c.append(s, corpo);
+  return c;
+}
+
+function organizarEdicao() {
+  const lista = (id) => [...el(id).children];
+  const [c0, c1, c2, c3] = lista("aba-cor");
+  const e = lista("aba-efeitos");
+  el("aba-cor").append(
+    cartaoDeEdicao("Cor da letra", "frase e linha pequena", [c0, c1], true),
+    cartaoDeEdicao("Degradê", "duas cores misturadas", [c2, c3], true),
+    cartaoDeEdicao("Efeito na letra", "3D, adesivo, ouro, prata", [e[0], e[1]], true),
+    cartaoDeEdicao("Sombra", "força e suavidade", [e[2], e[3]], false),
+    cartaoDeEdicao("Contorno", "linha em volta da letra", [e[4], e[5]], false),
+    cartaoDeEdicao("Brilho neon", "luz em volta da letra", [e[6], e[7]], false));
+  el("aba-efeitos").remove();
+  const m = lista("aba-montar");
+  const n = lista("aba-enfeites");
+  const emojis = lista("aba-emoji");
+  el("aba-montar").append(
+    cartaoDeEdicao("Posição e tamanho", "alinhar, girar, espaço", m, true),
+    cartaoDeEdicao("Fundo atrás do texto", "faixa, balão, fita, vidro", n.slice(0, 3), false),
+    cartaoDeEdicao("Desenhos", "corações, brilhos, sol", n.slice(3), false),
+    cartaoDeEdicao("Emojis", "figurinhas e adesivos", emojis, false));
+  el("aba-enfeites").remove();
+  el("aba-emoji").remove();
 }
 
 function montarControles() {
@@ -770,6 +863,7 @@ function montarControles() {
 
   montarEmojis();
   montarTemas();
+  organizarEdicao();
 
   sincronizar.forEach((f) => f());
 
@@ -810,7 +904,7 @@ function montarControles() {
 const PASSOS = ["escrever", "estilo", "salvar"];
 const SECOES = {
   escrever: ["texto", "foto"],
-  estilo: ["temas", "estilos", "cor", "montar", "efeitos", "enfeites", "emoji"],
+  estilo: ["temas", "estilos", "cor", "montar"],
   salvar: ["salvar", "salvos"],
 };
 const ultimaAba = {};

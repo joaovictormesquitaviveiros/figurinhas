@@ -148,6 +148,116 @@ const TEMAS = [
     ],
   },
   {
+    // Para abrir e fechar o dia nos stories.
+    nome: "Bom dia e boa noite",
+    visuais: [
+      ["Bom dia", "Dançante", { cor: "#ffd84d", cor2: "#ffffff", enfeites: ["sol"], vao: 8 }],
+      ["Café da manhã", "Docinho", { etiqueta: "pilula", corEtiqueta: "#ffffff", emojis: ["☕"], vao: 8 }],
+      ["Raio de sol", "Surf", { degrade: "#ffd36b,#ff8fa3", anguloDegrade: 90 }],
+      ["Segunda", "Cartaz", { efeito: "relevo", cor: "#ffd84d" }],
+      ["Boa noite", "Sofisticada", { cor: "#e8d9ff", brilho: 50, corBrilho: "#a58bea", enfeites: ["brilhos"], emojis: ["🌙"], emojiPos: "acima" }],
+      ["Lua", "Minimal", { cor: "#ffffff", enfeites: ["brilhos"], vao: 10 }],
+      ["Domingo", "Bilhete", { etiqueta: "vidro", corEtiqueta: "#ffffff", vao: 8 }],
+      ["Sextou", "Gibi", { efeito: "adesivo", corContorno: "#ff4f9a", cor: "#ff4f9a" }],
+      ["Acordei", "Suave", { degrade: "#a6e3ff,#c9a9ff", anguloDegrade: 0 }],
+      ["Gratidão", "Docinho", { arranjo: "acima", enfeites: ["coracoes"], cor: "#f4a6b8" }],
+    ],
+    frases: [
+      ["Bom dia,\n*princesa*", "o dia é seu"], ["Café quentinho\ne *alma* leve", "bom dia"],
+      ["Boa noite,\n*sonhos* lindos", "descanse bem"], ["Segunda-feira\ncom *calma*", "um passo de cada vez"],
+      ["Hoje eu *agradeço*", "por tudo que tenho"], ["Domingo é dia\nde *preguiça*", "e tá tudo certo"],
+      ["Sextou com\n*gosto* de festa", "bora comemorar"], ["Acordei *grata*", "e pronta pra brilhar"],
+    ],
+  },
+  {
+    // Declarações, saudade e datas especiais.
+    nome: "Amor e casal",
+    visuais: [
+      ["Te amo", "Dançante", { cor: "#ff4f9a", enfeites: ["coracoes"], brilho: 40, corBrilho: "#ff4f9a" }],
+      ["Meu amor", "Docinho", { efeito: "rose", estrelas: 35 }],
+      ["Namorada", "Sofisticada", { etiqueta: "balao", corEtiqueta: "#ffffff", vao: 6 }],
+      ["Casal", "Moda", { cor: "#ffffff", enfeites: ["amor"], vao: 10 }],
+      ["Saudade", "Fininha", { cor: "#f4a6b8", enfeites: ["sublinhado"] }],
+      ["Date", "Bilhete", { etiqueta: "fita", corEtiqueta: "#f06292", vao: 6 }],
+      ["Aniversário", "Chique", { efeito: "ouro", estrelas: 50 }],
+      ["Coração", "Suave", { degrade: "#ffb3c7,#ff5f9e", anguloDegrade: 90, emojis: ["❤️"], emojiPos: "depois" }],
+      ["Neon amor", "Cartaz", { forca: 0, brilho: 85, corBrilho: "#ff3d8b", cor: "#ffe0ee" }],
+      ["Pra sempre", "Docinho", { efeito: "longa", cor: "#ffffff", enfeites: ["coracoes"] }],
+    ],
+    frases: [
+      ["Te amo *hoje*\ne sempre", "meu bem"], ["Meu *lugar*\nfavorito é você", "com amor"],
+      ["Mais um *mês*\nao seu lado", "feliz mês da gente"], ["Saudade *demais*\nde você", "volta logo"],
+      ["Date *perfeito*\ncom a pessoa certa", "noite especial"], ["Feliz *aniversário*\nde namoro", "te escolheria sempre"],
+      ["Você é meu\n*sempre*", "e pra sempre"], ["Amar é *simples*\ncom você", "meu coração"],
+    ],
+  },
+  {
+    // Férias, passeios e pôr do sol.
+    nome: "Viagem e praia",
+    visuais: [
+      ["Praia", "Surf", { cor: "#ffffff", etiqueta: "pilula", corEtiqueta: "#4fd8c8", vao: 8 }],
+      ["Férias", "Cartaz", { efeito: "adesivo", corContorno: "#ff9f45", cor: "#ff9f45" }],
+      ["Verão", "Praiana", { degrade: "#ffd84d,#ff6b81", anguloDegrade: 45, enfeites: ["sol"], vao: 8 }],
+      ["Mar", "Atual", { degrade: "#6cb8ff,#7bf0e0", anguloDegrade: 90 }],
+      ["Mala", "Gibi", { etiqueta: "faixa", corEtiqueta: "#ffd84d", emojis: ["🧳"], emojiPos: "antes" }],
+      ["Roteiro", "Minimal", { etiqueta: "vidro", corEtiqueta: "#16161a", enfeites: ["tracinhos"], vao: 8 }],
+      ["Pôr do sol", "Dançante", { degrade: "#ffd36b,#ff5f9e", anguloDegrade: 90, brilho: 30, corBrilho: "#ff8fa3" }],
+      ["Aventura", "Protesto", { efeito: "longa", cor: "#ffffff" }],
+      ["Viajando", "Bilhete", { emojis: ["✈️"], emojiPos: "acima", cor: "#ffffff" }],
+      ["Ilha", "Rabisco", { cor: "#ffd84d", enfeites: ["sol"], tam1: 115 }],
+    ],
+    frases: [
+      ["Pé na *areia*\ne alma leve", "praia é vida"], ["Férias *chegaram*\nfinalmente", "modo descanso"],
+      ["Verão em *todo*\nlugar", "protetor e sorriso"], ["O *mar*\nme chamou", "e eu fui"],
+      ["Mala *pronta*\ncoração aberto", "bora viajar"], ["Roteiro do *dia*\npraia e pôr do sol", "sem pressa"],
+      ["Esse *pôr do sol*\nnão tem preço", "gratidão"], ["Nova *aventura*\ncomeçando", "vem comigo"],
+    ],
+  },
+  {
+    // Palavras para motivar e inspirar.
+    nome: "Frases e inspiração",
+    visuais: [
+      ["Foco", "Atual", { efeito: "relevo", cor: "#ffffff" }],
+      ["Acredite", "Sofisticada", { cor: "#ffffff", efeito: "prata", estrelas: 30 }],
+      ["Recomeço", "Minimal", { cor: "#ffffff", enfeites: ["sublinhado"], vao: 10 }],
+      ["Gratidão", "Docinho", { cor: "#f9d29a", brilho: 35, corBrilho: "#f9d29a" }],
+      ["Respira", "Rabisco", { cor: "#ffffff", tam1: 120 }],
+      ["Mindset", "Moda", { etiqueta: "faixa", corEtiqueta: "#16161a", vao: 6 }],
+      ["Sonhe", "Dançante", { degrade: "#d9c2ff,#f9a8d4", anguloDegrade: 0 }],
+      ["Força", "Cartaz", { efeito: "ouro", estrelas: 35 }],
+      ["Hoje", "Bilhete", { etiqueta: "balao", corEtiqueta: "#ffffff", vao: 6 }],
+      ["Leve", "Suave", { cor: "#b8f2c8", enfeites: ["brilhos"] }],
+    ],
+    frases: [
+      ["Acredite no\n*seu* tempo", "tudo floresce"], ["Respira e *recomeça*\nde novo", "você consegue"],
+      ["Um dia *bom*\ncomeça com você", "comece agora"], ["Sonhe *grande*\ne comece pequeno", "hoje"],
+      ["Seja a *luz*\nque você procura", "brilhe"], ["Foco na *meta*\ne fé no caminho", "sem desistir"],
+      ["Tudo *passa*\ne você fica mais forte", "confie"], ["Você é *capaz*\nde coisas lindas", "acredite"],
+    ],
+  },
+  {
+    // Para divulgar produtos, ofertas e novidades.
+    nome: "Promoção e vendas",
+    visuais: [
+      ["Promoção", "Cartaz", { etiqueta: "faixa", corEtiqueta: "#ff4f9a", emojis: ["🔥"], emojiPos: "acima" }],
+      ["Oferta", "Gibi", { efeito: "adesivo", corContorno: "#e5484d", cor: "#e5484d" }],
+      ["Lançamento", "Moda", { efeito: "ouro", estrelas: 45 }],
+      ["Novidade", "Atual", { etiqueta: "pilula", corEtiqueta: "#a58bea", cor2: "#ffffff", vao: 8 }],
+      ["Só hoje", "Protesto", { efeito: "longa", cor: "#ffd84d" }],
+      ["Frete grátis", "Suave", { etiqueta: "balao", corEtiqueta: "#4fd8c8", emojis: ["🚚"], emojiPos: "depois", vao: 6 }],
+      ["Últimas", "Cartaz", { efeito: "relevo", cor: "#ff4f9a" }],
+      ["Chegou", "Chique", { etiqueta: "fita", corEtiqueta: "#b8923a", enfeites: ["brilhos"], vao: 6 }],
+      ["Peça já", "Minimal", { etiqueta: "circulo", corEtiqueta: "#ffffff", emojis: ["👇"], emojiPos: "depois", vao: 10 }],
+      ["Cupom", "Surf", { degrade: "#ffd36b,#ff5f9e", anguloDegrade: 90 }],
+    ],
+    frases: [
+      ["*Promoção*\nsó até hoje", "aproveite"], ["Chegou a *novidade*\nque você esperava", "confira"],
+      ["Últimas *unidades*\ncorre que acaba", "garanta a sua"], ["Frete *grátis*\nem todo o site", "só hoje"],
+      ["Use o *cupom*\ne ganhe desconto", "link na bio"], ["Coleção *nova*\ndisponível agora", "vem ver"],
+      ["Peça pelo *direct*\nentrega rápida", "chama a gente"], ["*Black* da loja\npreços imbatíveis", "só hoje"],
+    ],
+  },
+  {
     // Efeitos de loja: metal, relevo, adesivo e brilho.
     nome: "Premium",
     visuais: [
