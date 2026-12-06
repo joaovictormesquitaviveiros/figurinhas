@@ -838,6 +838,7 @@ function aplicarVisual(visual) {
     el("linha2").value = exemplo[1] || "";
   }
   estado.ajustes = ajustesDoVisual(visual);
+  if (foto && !foto.mexida) foto.k = null; // cada modelo novo se ajusta de novo à foto
   escolherEstilo(estiloDoVisual(visual));
 }
 
@@ -863,7 +864,10 @@ function desenharVisuais() {
     if (exemplo && !estado.textoMexido) { op.linha1 = exemplo[0]; op.linha2 = exemplo[1] || ""; }
     if (!op.linha1 && !op.linha2) op.linha1 = "Aa";
     const destino = document.querySelectorAll(".visuais canvas")[i];
-    mostrarEm(destino, desenhar(ESTILOS[estiloDoVisual(visual)], op, 0.12));
+    const figura = desenhar(ESTILOS[estiloDoVisual(visual)], op, foto ? 0.3 : 0.2);
+    mostrarEm(destino, foto ? miniaturaNaFoto(figura) : figura);
+    destino.parentElement.classList.toggle("largo", !foto && Boolean(figura) && figura.width > figura.height * 4);
+    destino.closest(".visuais").classList.toggle("com-foto", Boolean(foto));
     setTimeout(proximo, 0);
   };
   proximo();

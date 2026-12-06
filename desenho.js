@@ -778,7 +778,7 @@ function desenharEnfeites(ctx, lista, cor, caixa, u) {
   if (lista.includes("novelo")) novelo(ctx, x0 - u * 0.5, meio, u * 0.6);
   if (lista.includes("floreio")) floreioComCoracao(ctx, x0, x1, y1 + u * 0.2, u);
   // desenhos por tema: o 1º vai no alto à direita, o 2º embaixo à esquerda, o 3º no alto à esquerda
-  const lugares = [[x1 + u * 0.38, y0 + u * 0.02], [x0 - u * 0.36, y1 - u * 0.05], [x0 - u * 0.3, y0 - u * 0.08]];
+  const lugares = [[x1 + u * 0.46, y0 + u * 0.02], [x0 - u * 0.44, y1 - u * 0.05], [x0 - u * 0.38, y0 - u * 0.18]];
   let n = 0;
   for (const nome of lista) {
     if (!RABISCOS[nome] || n > 2) continue;
@@ -786,8 +786,8 @@ function desenharEnfeites(ctx, lista, cor, caixa, u) {
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(n === 1 ? 0.12 : n === 2 ? -0.15 : 0.1);
-    ctx.lineWidth = u * 0.028;
-    RABISCOS[nome](ctx, u * 0.42);
+    ctx.lineWidth = u * 0.045;
+    RABISCOS[nome](ctx, u * 0.62);
     ctx.restore();
   }
   if (lista.includes("bolinha")) { ctx.beginPath(); ctx.arc(x0 - u * 0.12, meio, u * 0.045, 0, Math.PI * 2); ctx.stroke(); }
@@ -979,7 +979,7 @@ function desenhar(estilo, op, escala) {
       };
     }
   }
-  const margem = Math.max(base, u) * (op.efeito === "eco" ? 1.6 : 0.6);
+  const margem = Math.max(base, u) * (op.efeito === "eco" ? 1.6 : op.enfeites.length ? 1 : 0.6);
   const camada = novoCanvas(caixa.x1 - caixa.x0 + margem * 2, caixa.y1 - caixa.y0 + margem * 2);
   const c = camada.getContext("2d");
   c.translate(margem - caixa.x0, margem - caixa.y0);

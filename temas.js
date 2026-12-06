@@ -422,7 +422,7 @@ const EXTRAS_DO_MOLDE = {
   "Pílula": (p) => ({ corEtiqueta: p.claro, enfeites: [p.f[1]] }),
   "Faixa": (p) => ({ corEtiqueta: p.a }),
   "Recorte": (p) => ({ efeito: "recorte", cor: p.escuro, corContorno: p.escuro, cor2: p.escuro, forca: 0 }),
-  "Arco": () => ({ curva: 45 }),
+  "Arco": () => ({ curva: 100 }),
   "Oval": () => ({ enfeites: ["oval"] }),
   "Minimal": () => ({ forca: 15, desfoque: 30 }),
   "Dupla forte": () => ({ efeito: "longa" }),
@@ -495,7 +495,7 @@ for (const [nome, p0] of Object.entries(PERFIS)) {
     return [molde, s, {
       modelo: MOLDES[molde](papeis), exemplo, forca: 35, desfoque: 70,
       cor: q.claro, cor2: q.a, ...extra, enfeites,
-      emojis, emojiPos: ["antes", "depois", "acima", "depois"][i % 4], emojiTam: 80, borda: 0,
+      emojis, emojiPos: ["antes", "depois", "acima", "depois"][i % 4], emojiTam: 110, borda: 0,
     }];
   });
 }

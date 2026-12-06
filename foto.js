@@ -29,7 +29,7 @@ async function abrirFoto(arquivo) {
     const base = reduzir(img, img.naturalWidth, img.naturalHeight, LADO_MAXIMO_DA_FOTO);
     const mini = reduzir(base, base.width, base.height, LADO_DA_PREVIA);
     soltarFoto();
-    foto = { base, mini, x: 0.5, y: 0.45, k: null, giro: 0, fixas: [], tracos: [] };
+    foto = { base, mini, x: 0.5, y: 0.2, k: null, giro: 0, mexida: false, reforco: true, fixas: [], tracos: [] };
     mostrarModoFoto();
     aoAbrirFoto();
     atualizar();
@@ -162,12 +162,34 @@ function desenharTracos(ctx, largura, altura) {
   ctx.restore();
 }
 
-function desenharItem(ctx, fundo, figura, w, x, y, giro) {
+// Para ler em qualquer foto: sombra escura atrás de letra clara e luz clara atrás de letra escura.
+const sombrasGuardadas = new WeakMap();
+function sombraPara(figura) {
+  if (!sombrasGuardadas.has(figura)) {
+    const c = novoCanvas(40, 40);
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(figura, 0, 0, 40, 40);
+    const d = x.getImageData(0, 0, 40, 40).data;
+    let soma = 0, peso = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      soma += (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) * d[i + 3];
+      peso += d[i + 3];
+    }
+    sombrasGuardadas.set(figura, peso && soma / peso < 110 ? "rgba(255, 255, 255, .85)" : "rgba(0, 0, 0, .6)");
+  }
+  return sombrasGuardadas.get(figura);
+}
+
+function desenharItem(ctx, fundo, figura, w, x, y, giro, reforco = foto && foto.reforco) {
   const h = w * (figura.height / figura.width);
   ctx.save();
   ctx.imageSmoothingQuality = "high";
   ctx.translate(x * fundo.width, y * fundo.height);
   ctx.rotate((giro * Math.PI) / 180);
+  if (reforco) {
+    ctx.shadowColor = sombraPara(figura);
+    ctx.shadowBlur = w * 0.03;
+  }
   ctx.drawImage(figura, -w / 2, -h / 2, w, h);
   ctx.restore();
 }
@@ -200,9 +222,32 @@ function ajustarAoCentro() {
   const largura = figuraNaPrevia.width / ESCALA_DA_PREVIA;
   const altura = figuraNaPrevia.height / ESCALA_DA_PREVIA;
   foto.k = Math.min((foto.base.width * 0.8) / largura, (foto.base.height * 0.4) / altura);
-  const alturas = [0.45, 0.72, 0.2, 0.58, 0.33, 0.85];
-  Object.assign(foto, { x: 0.5, y: alturas[foto.fixas.length % alturas.length], giro: 0 });
+  // começa no alto para não cobrir o rosto; as próximas frases vão para outros lugares
+  const alturas = [0.18, 0.82, 0.5, 0.34, 0.66, 0.92];
+  Object.assign(foto, { x: 0.5, giro: 0, mexida: false });
+  colocarNaAltura(alturas[foto.fixas.length % alturas.length]);
   sincronizarFoto();
+}
+
+// Põe o centro da frase na altura pedida (0 a 1) sem deixar passar da borda da foto.
+function colocarNaAltura(y) {
+  const meia = (figuraNaPrevia.height / ESCALA_DA_PREVIA) * foto.k / foto.base.height / 2;
+  foto.y = meia >= 0.47 ? 0.5 : Math.min(1 - meia - 0.03, Math.max(meia + 0.03, y));
+}
+
+// Miniatura de um modelo em cima da foto aberta.
+function miniaturaNaFoto(figura) {
+  const c = novoCanvas(360, 440);
+  const x = c.getContext("2d");
+  const f = Math.max(c.width / foto.mini.width, c.height / foto.mini.height);
+  x.drawImage(foto.mini, (c.width - foto.mini.width * f) / 2, (c.height - foto.mini.height * f) / 2,
+    foto.mini.width * f, foto.mini.height * f);
+  if (figura) {
+    const w = Math.min(c.width * 0.92, (c.height * 0.5 * figura.width) / figura.height);
+    const h = w * (figura.height / figura.width);
+    desenharItem(x, c, figura, w, 0.5, (h / 2 + 16) / c.height, 0, true);
+  }
+  return c;
 }
 
 // A foto pronta, no tamanho dela, com a figurinha desenhada na nitidez necessária.
@@ -372,11 +417,13 @@ function ligarGestos() {
       const agora = pontoNaFoto(e);
       foto.x = limitar(foto.x + agora.x - antes.x);
       foto.y = limitar(foto.y + agora.y - antes.y);
+      foto.mexida = true;
       dedos.set(e.pointerId, agora);
     } else {
       const p0 = par();
       dedos.set(e.pointerId, pontoNaFoto(e));
       const p1 = par();
+      foto.mexida = true;
       foto.x = limitar(foto.x + p1.x - p0.x);
       foto.y = limitar(foto.y + p1.y - p0.y);
       if (p0.dist > 0) aumentar(p1.dist / p0.dist);
@@ -436,12 +483,30 @@ function montarFoto() {
   };
   const tamanho = deslizar("Tamanho na foto", 8, 250,
     () => (figuraNaPrevia && foto.k ? (larguraNaFoto() / foto.base.width) * 100 : 80),
-    (v) => { if (figuraNaPrevia) aumentar(v / ((larguraNaFoto() / foto.base.width) * 100)); }, "%");
+    (v) => { foto.mexida = true; if (figuraNaPrevia) aumentar(v / ((larguraNaFoto() / foto.base.width) * 100)); }, "%");
   const giro = deslizar("Girar na foto", -180, 180,
     () => foto.giro, (v) => { foto.giro = v; }, "°");
   const remover = botao("Remover esta frase", () => { removerFrase(); });
   remover.hidden = true;
-  sincronizarFoto = () => { if (foto) { tamanho(); giro(); remover.hidden = !foto.fixas.length; } };
+  const lugar = (nome, y) => botao(nome, () => {
+    if (!figuraNaPrevia) { avisar("Escreva uma frase primeiro."); return; }
+    foto.x = 0.5;
+    foto.mexida = true;
+    colocarNaAltura(y);
+    mexeuNaFoto();
+  });
+  const reforco = botao("Sombra para ler", () => { foto.reforco = !foto.reforco; mexeuNaFoto(); });
+  const lugares = criar("div", "grupo");
+  const filaLugares = criar("div", "fila");
+  filaLugares.append(lugar("Em cima", 0.18), lugar("No meio", 0.5), lugar("Embaixo", 0.82), reforco);
+  lugares.append(criar("span", "rotulo", "Lugar da frase"), filaLugares);
+  controles.prepend(lugares);
+  sincronizarFoto = () => {
+    if (!foto) return;
+    tamanho(); giro();
+    remover.hidden = !foto.fixas.length;
+    reforco.classList.toggle("ativo", foto.reforco);
+  };
 
   const fila = criar("div", "fila");
   fila.append(

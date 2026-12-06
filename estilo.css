@@ -522,3 +522,11 @@ button:active:not(:disabled) { filter: brightness(1.05); }
 :root[data-tema="escuro"] .opcao-inicio, :root[data-tema="escuro"] .folha, :root[data-tema="escuro"] #telaModelos > input { background: var(--superficie); }
 #telaEditor .barra-tela { display: flex; justify-content: space-between; }
 #telaEditor .barra-tela .principal { padding: 9px 26px; border-radius: 999px; font-weight: 600; }
+
+/* modelos: frases compridas ocupam a linha toda; com foto, a miniatura mostra a foto */
+#telaModelos .visuais > .largo { grid-column: 1 / -1; }
+#telaModelos .visuais.com-foto > * { grid-column: auto; }
+#telaModelos .visuais.com-foto canvas { height: auto; max-height: 230px; background: none; }
+
+#controlesDaFoto .fila { flex-wrap: wrap; overflow: visible; }
+#telaModelos .visuais { grid-auto-flow: row dense; }
