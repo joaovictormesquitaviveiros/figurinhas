@@ -101,8 +101,9 @@ const GRUPOS = [
 ];
 
 const CORES = [
-  ["Branco", "#ffffff"], ["Preto", "#16161a"], ["Rosa", "#f4a6b8"], ["Vermelho", "#e5484d"],
-  ["Amarelo", "#ffd84d"], ["Verde", "#7bd88f"], ["Azul", "#6cb8ff"],
+  ["Branco", "#ffffff"], ["Preto", "#16161a"], ["Rosa", "#f4a6b8"], ["Pink", "#ff4f9a"], ["Vermelho", "#e5484d"],
+  ["Laranja", "#ff9f45"], ["Amarelo", "#ffd84d"], ["Verde", "#7bd88f"], ["Turquesa", "#4fd8c8"],
+  ["Azul", "#6cb8ff"], ["Lilás", "#b79cf2"], ["Vinho", "#8a2b4d"], ["Dourado", "#d9a441"],
 ];
 
 // Ajustes de partida
@@ -113,7 +114,7 @@ const PADRAO = {
   etiqueta: "nenhuma", etiquetaOnde: "2", corEtiqueta: "#f4a6b8",
   enfeites: [],
   emojis: [], emojiPos: "depois", emojiTam: 100, borda: 40, corBorda: "#ffffff",
-  degrade: "", anguloDegrade: 90,
+  degrade: "", anguloDegrade: 90, efeito: "nenhum", estrelas: 0,
 };
 
 // Montagens prontas: partem do PADRAO e mudam só o que está aqui.
@@ -288,8 +289,9 @@ async function prepararPng() {
   await carregarFontes(op);
   const comFoto = Boolean(foto);
   const tipo = comFoto ? "image/jpeg" : "image/png";
-  const figura = comFoto ? montarFotoPronta(op) : desenhar(ESTILOS[estado.estilo], op, 1);
-  if (!figura) throw new Error("sem texto");
+  const base = comFoto ? montarFotoPronta(op) : desenhar(ESTILOS[estado.estilo], op, 1);
+  if (!base) throw new Error("sem texto");
+  const figura = comFoto ? base : colocarNoFormato(base);
   const { width: largura, height: altura } = figura;
   const blob = await new Promise((ok, erro) =>
     figura.toBlob((b) => (b ? ok(b) : erro(new Error("falha ao gerar a imagem"))), tipo, 0.95));
@@ -316,11 +318,85 @@ function baixar(r) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+// ---------- tamanho de saída e modo escuro ----------
+const FORMATOS = [["solta", "Figurinha solta"], ["story", "Story 9:16"], ["quadrado", "Quadrado"]];
+const MEDIDAS = { story: [1080, 1920], quadrado: [1080, 1080] };
+let formatoDeSaida = "solta";
+
+function colocarNoFormato(figura) {
+  const medida = MEDIDAS[formatoDeSaida];
+  if (!medida) return figura;
+  const [w, h] = medida;
+  const tela = novoCanvas(w, h);
+  const k = Math.min((w * 0.8) / figura.width, (h * 0.8) / figura.height);
+  const c = tela.getContext("2d");
+  c.imageSmoothingQuality = "high";
+  c.drawImage(figura, (w - figura.width * k) / 2, (h - figura.height * k) / 2, figura.width * k, figura.height * k);
+  return tela;
+}
+
+function montarFormatos() {
+  opcoes("aba-salvar", "Tamanho da figurinha", FORMATOS, (v) => formatoDeSaida === v, (v) => {
+    formatoDeSaida = v;
+    sincronizar.forEach((f) => f());
+    versao++;
+    pronto = null;
+    prepararPng().catch(() => {});
+  });
+  const aba = el("aba-salvar");
+  const grupo = aba.lastElementChild;
+  aba.insertBefore(grupo, aba.firstElementChild);
+  sincronizar.push(() => { grupo.hidden = Boolean(foto); }); // com foto, o tamanho é o da foto
+  sincronizar.forEach((f) => f());
+}
+
+function montarModoEscuro() {
+  const raiz = document.documentElement;
+  const guardado = lerGuardado("figurinhas.tema", null);
+  const escuro = guardado ? guardado === "escuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+  raiz.dataset.tema = escuro ? "escuro" : "claro";
+  const direita = criar("div", "topo-direita");
+  const fundos = document.querySelector(".fundos");
+  const b = criar("button", "botao-tema");
+  b.type = "button";
+  const rotular = () => {
+    const e = raiz.dataset.tema === "escuro";
+    b.textContent = e ? "☀" : "☾";
+    b.setAttribute("aria-label", e ? "Usar o modo claro" : "Usar o modo escuro");
+  };
+  b.addEventListener("click", () => {
+    raiz.dataset.tema = raiz.dataset.tema === "escuro" ? "claro" : "escuro";
+    guardar("figurinhas.tema", raiz.dataset.tema);
+    rotular();
+  });
+  rotular();
+  fundos.replaceWith(direita);
+  direita.append(b, fundos);
+}
+
+function soltarConfete() {
+  const caixa = criar("div", "confete");
+  const cores = ["#f59cb5", "#d9728f", "#a58bea", "#ffd36b", "#7bf0e0", "#ffffff"];
+  for (let i = 0; i < 46; i++) {
+    const p = document.createElement("i");
+    p.style.left = `${Math.random() * 100}%`;
+    p.style.background = cores[i % cores.length];
+    p.style.setProperty("--lado", `${(Math.random() - 0.5) * 120}px`);
+    p.style.setProperty("--giro", `${360 + Math.random() * 540}deg`);
+    p.style.setProperty("--tempo", `${1.1 + Math.random() * 0.9}s`);
+    p.style.animationDelay = `${Math.random() * 0.25}s`;
+    caixa.append(p);
+  }
+  el("palco").append(caixa);
+  setTimeout(() => caixa.remove(), 2400);
+}
+
 el("salvar").addEventListener("click", async () => {
   try {
     const r = pronto || await prepararPng();
     baixar(r);
     registrarRecente();
+    soltarConfete();
     avisar(`${r.comFoto ? "Foto salva" : "PNG salvo"} (${r.largura} × ${r.altura}). Procure em Downloads.`);
   } catch {
     avisar("Não consegui gerar a imagem. Tente de novo.");
@@ -616,6 +692,7 @@ const DEGRADES = [
   ["Pôr do sol", "#ffb36b,#ff5f9e"], ["Algodão-doce", "#ff9ecb,#9ec5ff"], ["Aurora", "#8ef0d0,#a58bea"],
   ["Ouro rosé", "#f9d29a,#e58aa8"], ["Oceano", "#6cb8ff,#7bf0e0"], ["Fogo", "#ffd84d,#ff5f4d"],
   ["Lavanda", "#d9c2ff,#f9a8d4"], ["Menta", "#b8f2c8,#7bc0ff"],
+  ["Pêssego", "#ffd1a8,#ff8fa3"], ["Cereja", "#ff6b81,#a8325e"], ["Céu", "#a6e3ff,#c9a9ff"], ["Limão", "#f4ff7a,#6be585"],
 ];
 
 function montarDegrades() {
@@ -667,6 +744,8 @@ function montarControles() {
   deslizante("aba-montar", "Empurrar pequena", "desloc", -50, 50);
   deslizante("aba-montar", "Girar", "giro", -30, 30);
 
+  escolha("aba-efeitos", "Efeito na letra", "efeito", [["nenhum", "Nenhum"], ["relevo", "Relevo 3D"], ["longa", "Sombra longa"], ["adesivo", "Adesivo"], ["ouro", "Ouro"], ["prata", "Prata"], ["rose", "Ouro rosé"]]);
+  deslizante("aba-efeitos", "Estrelinhas de brilho", "estrelas", 0, 100);
   deslizante("aba-efeitos", "Sombra: força", "forca", 0, 100);
   deslizante("aba-efeitos", "Sombra: desfoque", "desfoque", 0, 100);
   deslizante("aba-efeitos", "Contorno", "contorno", 0, 100);
@@ -761,6 +840,7 @@ function mostrarGrupo(aba) {
   el("passoVoltar").hidden = posicao === 0;
   el("passoProximo").hidden = ultimo;
   el("passoVoltar").classList.toggle("so-um", ultimo);
+  sincronizar.forEach((f) => f());
 }
 
 function montarTela() {
@@ -768,6 +848,8 @@ function montarTela() {
   montarControles();
   montarSalvos();
   montarExtras();
+  montarFormatos();
+  montarModoEscuro();
 
   ESTILOS.forEach((estilo, i) => {
     const b = document.createElement("button");
@@ -833,3 +915,4 @@ function montarTela() {
 montarTela();
 continuarDeOndeParou();
 atualizar();
+setTimeout(() => el("abertura")?.remove(), 2600);

@@ -106,6 +106,83 @@ function posicionar(linhas, op) {
   b.cx += (op.desloc / 100) * larguraTotal;
 }
 
+// Efeitos de letra: relevo 3D, sombra longa, adesivo e metais.
+const METAIS = {
+  ouro: ["#fff6c2", "#f7c948", "#b9801a", "#ffe58f", "#c8902c"],
+  prata: ["#ffffff", "#d7dde6", "#8e99a8", "#f4f7fb", "#a9b3c1"],
+  rose: ["#ffeae3", "#f6b7a6", "#c27a77", "#ffd6cc", "#d28d86"],
+};
+
+function escurecer(hex, fator) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return "#2b2030";
+  const n = parseInt(hex.slice(1), 16);
+  const p = (v) => Math.round(v * fator).toString(16).padStart(2, "0");
+  return `#${p(n >> 16)}${p((n >> 8) & 255)}${p(n & 255)}`;
+}
+
+function tintaMetal(ctx, nome, topo, altura) {
+  const g = ctx.createLinearGradient(0, topo, 0, topo + altura);
+  METAIS[nome].forEach((cor, i, lista) => g.addColorStop(i / (lista.length - 1), cor));
+  return g;
+}
+
+// Camadas atrás da letra (relevo, sombra longa e adesivo).
+function efeitoAtras(c, op, l, x, y, cor) {
+  const t = l.tamanho;
+  if (op.efeito === "relevo") {
+    const passos = Math.max(4, Math.round(t * 0.07));
+    c.fillStyle = escurecer(cor, 0.55);
+    for (let i = passos; i >= 1; i--) c.fillText(l.texto, x + i * 0.9, y + i * 0.9);
+  } else if (op.efeito === "longa") {
+    const passos = Math.round(t * 0.5);
+    c.fillStyle = "rgba(60, 20, 60, 0.28)";
+    for (let i = passos; i >= 1; i--) c.fillText(l.texto, x + i, y + i);
+  } else if (op.efeito === "adesivo") {
+    c.lineJoin = "round";
+    c.strokeStyle = op.corContorno;
+    c.lineWidth = t * 0.3;
+    c.strokeText(l.texto, x, y);
+    c.strokeStyle = "#ffffff";
+    c.lineWidth = t * 0.22;
+    c.strokeText(l.texto, x, y);
+  }
+}
+
+// Estrelinhas e pontinhos de brilho em cima das letras.
+function estrelinhas(camada, quantidade, u) {
+  const c = camada.getContext("2d");
+  const { width: w, height: h } = camada;
+  const dados = c.getImageData(0, 0, w, h).data;
+  let semente = 7;
+  const sorteio = () => ((semente = (semente * 16807) % 2147483647) / 2147483647);
+  const total = Math.round(quantidade / 6);
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.shadowColor = "rgba(255,255,255,.9)";
+  c.shadowBlur = u * 0.12;
+  c.fillStyle = "#ffffff";
+  for (let i = 0, tentativas = 0; i < total && tentativas < total * 40; tentativas++) {
+    const x = Math.floor(sorteio() * w), y = Math.floor(sorteio() * h);
+    if (dados[(y * w + x) * 4 + 3] < 200) continue;
+    i++;
+    const r = u * (0.05 + sorteio() * 0.12);
+    if (i % 3 === 0) {
+      c.beginPath();
+      c.arc(x, y, r * 0.3, 0, Math.PI * 2);
+      c.fill();
+      continue;
+    }
+    c.beginPath();
+    c.moveTo(x, y - r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.quadraticCurveTo(x, y, x, y + r);
+    c.quadraticCurveTo(x, y, x - r, y);
+    c.quadraticCurveTo(x, y, x, y - r);
+    c.fill();
+  }
+  c.restore();
+}
+
 // Degradê no texto: "#cor1,#cor2" na direção do ângulo (0 = da esquerda para a direita, 90 = de cima para baixo).
 const DEGRADE_VALIDO = /^#[0-9a-f]{6},#[0-9a-f]{6}$/i;
 
@@ -487,13 +564,22 @@ function desenhar(estilo, op, escala) {
     const vazada = l.temEtiqueta && ETIQUETAS_VAZADAS.includes(op.etiqueta);
     const cor = l.temEtiqueta && !vazada ? corQueContrasta(op.corEtiqueta) : l.cor;
     const comDegrade = degrade && !(l.temEtiqueta && !vazada) && (l.numero === "1" || !op.cor2);
-    const tinta = comDegrade ? degrade : cor;
+    let tinta = comDegrade ? degrade : cor;
+    const comEfeito = !l.temEtiqueta || vazada;
+    if (comEfeito && METAIS[op.efeito]) tinta = tintaMetal(c, op.efeito, y - l.tamanho * 0.85, l.tamanho * 1.05);
+    if (comEfeito) efeitoAtras(c, op, l, x, y, comDegrade ? op.degrade.split(",")[0] : cor);
     c.fillStyle = tinta;
     c.fillText(l.texto, x, y);
     if (l.trechos.length) engrossar(c, l, x, y, tinta);
+    if (comEfeito && METAIS[op.efeito]) {
+      c.strokeStyle = "rgba(90, 50, 10, .35)";
+      c.lineWidth = Math.max(1, l.tamanho * 0.012);
+      c.strokeText(l.texto, x, y);
+    }
     if (l.icone) alfinete(c, l.cx - l.bw / 2 + l.px + l.icone * 0.38, l.topo + l.py + l.sobe * 0.5, l.tamanho * 0.62, cor, l.tamanho * 0.045);
   }
 
+  if (op.estrelas > 0) estrelinhas(camada, op.estrelas, u);
   if (adesivo) c.drawImage(adesivo.canvas, adesivo.x - adesivo.folga, adesivo.y - adesivo.folga);
 
   // 2) rotação (antes dos efeitos, para a sombra continuar caindo para baixo)

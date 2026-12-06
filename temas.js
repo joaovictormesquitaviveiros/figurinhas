@@ -147,4 +147,23 @@ const TEMAS = [
       ["Mala pronta,\n*bora* viajar", "destino: descansar"], ["Domingo\nde *nada*", "e tá tudo bem"],
     ],
   },
+  {
+    // Efeitos de loja: metal, relevo, adesivo e brilho.
+    nome: "Premium",
+    visuais: [
+      ["Ouro", "Luxo", { efeito: "ouro", estrelas: 40, forca: 60 }],
+      ["Prata", "Moderno", { efeito: "prata", estrelas: 30 }],
+      ["Ouro rosé", "Romântico", { efeito: "rose", estrelas: 45 }],
+      ["Relevo 3D", "Impacto", { efeito: "relevo", cor: "#ffd84d" }],
+      ["Adesivo", "Fofinho", { efeito: "adesivo", corContorno: "#f06292", cor: "#f06292" }],
+      ["Sombra longa", "Título", { efeito: "longa", cor: "#ffffff" }],
+      ["Glitter", "Praiana", { estrelas: 80, degrade: "#ff9ecb,#a58bea", anguloDegrade: 45, brilho: 40, corBrilho: "#ff9ecb" }],
+      ["Neon duplo", "Amiguinha", { forca: 0, brilho: 85, corBrilho: "#7bf0e0", cor: "#e9fffb", efeito: "adesivo", corContorno: "#7bf0e0" }],
+    ],
+    frases: [
+      ["Feito com *amor*", "pra você"], ["Bom dia,\n*princesa*", "o dia é seu"],
+      ["Você é\n*luz*", "brilhe sempre"], ["Hoje é\n*meu* dia", "sem pressa"],
+      ["Promoção\nde *hoje*", "aproveite"], ["Sexta\n*linda*", "bora comemorar"],
+    ],
+  },
 ];
