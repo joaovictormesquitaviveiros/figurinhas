@@ -1,5 +1,5 @@
 // Favoritos, últimos textos e "continuar de onde parou".
-// Tudo fica guardado só neste aparelho (localStorage). A foto de fundo nunca é guardada.
+// Tudo fica guardado só neste aparelho (localStorage). A última foto fica guardada à parte (pro.js).
 
 const CHAVES = {
   atual: "figurinhas.atual",

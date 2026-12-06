@@ -50,10 +50,30 @@ function selecionarSolto(s) {
   if (barra) barra.hidden = !s;
 }
 
+function copiarSolto() {
+  if (!soltoAtivo) return;
+  const s = { ...soltoAtivo, x: Math.min(0.95, soltoAtivo.x + 0.07), y: Math.min(0.95, soltoAtivo.y + 0.04) };
+  foto.soltos.push(s);
+  selecionarSolto(s);
+  atualizar();
+}
+
+// Frente: por cima de tudo. Trás: atrás da frase.
+function ordemDoSolto(atras) {
+  if (!soltoAtivo) return;
+  foto.soltos.splice(foto.soltos.indexOf(soltoAtivo), 1);
+  soltoAtivo.atras = atras;
+  if (atras) foto.soltos.unshift(soltoAtivo);
+  else foto.soltos.push(soltoAtivo);
+  mexeuNaFoto();
+}
+
 // Qual enfeite está embaixo do dedo? (o de cima vence)
 function soltoNoPonto(ponto) {
+  const naFrase = pontoNaFrase(ponto, foto);
   for (let i = foto.soltos.length - 1; i >= 0; i--) {
     const s = foto.soltos[i];
+    if (s.atras && naFrase && s !== soltoAtivo) continue; // a frase está por cima dele
     const w = s.w * foto.base.width, h = w * (s.figura.height / s.figura.width);
     const dx = (ponto.x - s.x) * foto.base.width, dy = (ponto.y - s.y) * foto.base.height;
     const a = (-s.giro * Math.PI) / 180;
@@ -71,7 +91,7 @@ function adicionarSolto(tipo, valor) {
   const figura = figuraDoSolto(tipo, valor, corDoSolto);
   const n = foto.soltos.length % 5;
   const largura = tipo === "emoji" ? 0.14 : ["oval", "onda"].includes(valor) ? 0.5 : valor === "fita" ? 0.3 : 0.2;
-  const s = { figura, x: 0.3 + n * 0.1, y: 0.55 + n * 0.05, w: largura, giro: 0 };
+  const s = { figura, tipo, valor, cor: corDoSolto, atras: false, x: 0.3 + n * 0.1, y: 0.55 + n * 0.05, w: largura, giro: 0 };
   foto.soltos.push(s);
   selecionarSolto(s);
   fecharFolha();
@@ -119,6 +139,9 @@ function montarSoltos(pai) {
     botao("chip", "−", "Diminuir enfeite", mudarSolto((s) => aumentarSolto(s, 1 / 1.15))),
     botao("chip", "+", "Aumentar enfeite", mudarSolto((s) => aumentarSolto(s, 1.15))),
     botao("chip", "↻", "Girar enfeite", mudarSolto((s) => { s.giro = darVolta(s.giro + 15); })),
+    botao("chip", "Copiar", "Copiar enfeite", copiarSolto),
+    botao("chip", "Frente", "Trazer para a frente", () => ordemDoSolto(false)),
+    botao("chip", "Trás", "Levar para trás da frase", () => ordemDoSolto(true)),
     botao("chip", "Apagar", "Apagar enfeite", apagarSolto),
     botao("chip ativo", "OK", "Soltar enfeite", () => { selecionarSolto(null); mexeuNaFoto(); }));
   el("palco").append(barra);

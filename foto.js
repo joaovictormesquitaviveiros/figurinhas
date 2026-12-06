@@ -199,9 +199,25 @@ function desenharItem(ctx, fundo, figura, w, x, y, giro, reforco = foto && foto.
 function desenharSobre(ctx, fundo, figura, largura, fator, fixas = []) {
   ctx.drawImage(fundo, 0, 0);
   desenharTracos(ctx, fundo.width, fundo.height);
+  const enfeite = (s) => desenharItem(ctx, fundo, s.figura, s.w * fundo.width, s.x, s.y, s.giro);
+  foto.soltos.filter((s) => s.atras).forEach(enfeite);
   for (const o of fixas) desenharItem(ctx, fundo, o.figura, o.largura * fator, o.x, o.y, o.giro);
   if (figura) desenharItem(ctx, fundo, figura, largura * fator, foto.x, foto.y, foto.giro);
-  for (const s of foto.soltos) desenharItem(ctx, fundo, s.figura, s.w * fundo.width, s.x, s.y, s.giro);
+  foto.soltos.filter((s) => !s.atras).forEach(enfeite);
+}
+
+// Linhas-guia: aparecem quando o item arrastado passa pelo meio da foto.
+const guias = { x: false, y: false };
+function desenharGuias(ctx, fundo) {
+  if (!guias.x && !guias.y) return;
+  ctx.save();
+  ctx.strokeStyle = "#ff4f87";
+  ctx.lineWidth = Math.max(1, fundo.width * 0.003);
+  ctx.beginPath();
+  if (guias.x) { ctx.moveTo(fundo.width / 2, 0); ctx.lineTo(fundo.width / 2, fundo.height); }
+  if (guias.y) { ctx.moveTo(0, fundo.height / 2); ctx.lineTo(fundo.width, fundo.height / 2); }
+  ctx.stroke();
+  ctx.restore();
 }
 
 const fixasDaPrevia = () => foto.fixas.map((o) => ({
@@ -219,6 +235,7 @@ function comporPrevia() {
   desenharSobre(tela.getContext("2d"), foto.mini, figuraNaPrevia,
     figuraNaPrevia ? larguraNaFoto() : 0, foto.mini.width / foto.base.width, fixasDaPrevia());
   marcarSolto(tela.getContext("2d"), foto.mini);
+  desenharGuias(tela.getContext("2d"), foto.mini);
 }
 
 function ajustarAoCentro() {
@@ -375,6 +392,7 @@ function ligarGestos() {
   };
 
   let traco = null;
+  let bruto = null;
 
   // Ao soltar o dedo, o traço do modo "Frase na linha" ganha a frase e a letra do estilo atual.
   const fecharTraco = (t) => {
@@ -424,8 +442,14 @@ function ligarGestos() {
     const alvo = soltoAtivo || foto; // o enfeite escolhido ou a frase
     if (dedos.size === 1) {
       const agora = pontoNaFoto(e);
-      alvo.x = limitar(alvo.x + agora.x - antes.x);
-      alvo.y = limitar(alvo.y + agora.y - antes.y);
+      // guarda a posição "solta" do dedo para o ímã do centro não prender o item
+      bruto = bruto || { x: alvo.x, y: alvo.y };
+      bruto.x = limitar(bruto.x + agora.x - antes.x);
+      bruto.y = limitar(bruto.y + agora.y - antes.y);
+      guias.x = Math.abs(bruto.x - 0.5) < 0.018;
+      guias.y = Math.abs(bruto.y - 0.5) < 0.012;
+      alvo.x = guias.x ? 0.5 : bruto.x;
+      alvo.y = guias.y ? 0.5 : bruto.y;
       if (alvo === foto) foto.mexida = true;
       dedos.set(e.pointerId, agora);
     } else {
@@ -447,6 +471,8 @@ function ligarGestos() {
   for (const fim of ["pointerup", "pointercancel", "lostpointercapture"]) {
     tela.addEventListener(fim, (e) => {
       dedos.delete(e.pointerId);
+      bruto = null;
+      if (guias.x || guias.y) { guias.x = guias.y = false; if (foto) mexeuNaFoto(); }
       if (traco && e.pointerId === traco.id) { fecharTraco(traco); traco = null; }
     });
   }

@@ -1291,4 +1291,4 @@ montarTela();
 continuarDeOndeParou();
 estado.textoMexido = false; // o texto guardado não conta: os modelos mostram as próprias frases
 atualizar();
-setTimeout(() => el("abertura")?.remove(), 2600);
+setTimeout(() => el("abertura")?.remove(), 950);
