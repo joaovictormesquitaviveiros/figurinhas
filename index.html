@@ -77,7 +77,8 @@
       <section id="aba-texto">
         <textarea id="linha1" rows="2" maxlength="60" placeholder="Frase principal (Enter quebra em duas)" aria-label="Frase principal" autocomplete="off">Manhãzinha</textarea>
         <input id="linha2" type="text" maxlength="70" placeholder="Linha pequena (opcional)" aria-label="Linha pequena" value="só um café e já vou ☕" autocomplete="off">
-        <span class="rotulo">Enter na frase principal faz duas linhas. Para negrito, escreva *assim*.</span>
+        <div class="fila-formato" role="group" aria-label="Formatar a frase principal"><button type="button" class="chip" id="botaoNegrito" title="Negrito: selecione uma palavra e toque"><b>B</b> Negrito</button><button type="button" class="chip" id="botaoQuebra" title="Quebrar a frase em duas linhas">↵ Duas linhas</button></div>
+        <span class="rotulo">Selecione uma palavra e toque em Negrito. Duas linhas: no máximo uma quebra.</span>
       </section>
       <section id="aba-cor" hidden></section>
       <section id="aba-montar" hidden></section>

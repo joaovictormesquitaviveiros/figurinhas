@@ -799,6 +799,24 @@ function montarTela() {
   el("linha1").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && el("linha1").value.includes("\n")) e.preventDefault();
   });
+  el("botaoNegrito").addEventListener("click", () => {
+    const t = el("linha1");
+    const a = t.selectionStart, b = t.selectionEnd;
+    const sel = t.value.slice(a, b);
+    if (!sel.trim()) { avisar("Selecione uma palavra da frase e toque em Negrito."); return; }
+    t.value = t.value.slice(0, a) + (/^\*.*\*$/.test(sel) ? sel.slice(1, -1) : `*${sel}*`) + t.value.slice(b);
+    t.focus();
+    atualizar();
+  });
+  el("botaoQuebra").addEventListener("click", () => {
+    const t = el("linha1");
+    if (t.value.includes("\n")) { avisar("A frase já tem duas linhas."); return; }
+    const a = t.selectionStart;
+    t.value = t.value.slice(0, a) + "\n" + t.value.slice(a);
+    t.focus();
+    t.setSelectionRange(a + 1, a + 1);
+    atualizar();
+  });
   el("linha1").addEventListener("input", atualizar);
   el("linha2").addEventListener("input", atualizar);
 

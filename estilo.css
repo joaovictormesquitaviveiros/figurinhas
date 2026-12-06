@@ -54,7 +54,7 @@
 
 body {
   color: var(--texto);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "F Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: linear-gradient(120deg, #fde8ee, #f3ecfb, #fff1e8, #fde8ee);
   background-size: 300% 300%;
   animation: brisa 22s ease-in-out infinite;
@@ -241,8 +241,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* cartões */
 .visuais { display: flex; gap: 8px; overflow-x: auto; padding: 4px 3px 6px; flex: 0 0 auto; scrollbar-width: thin; scrollbar-color: var(--borda) transparent; }
-.visuais .cartao { flex-basis: 108px; }
-.visuais .cartao canvas { height: 44px; }
+.visuais .cartao { flex-basis: 124px; }
+.visuais .cartao canvas { height: 58px; }
 .frases { display: flex; flex-wrap: wrap; gap: 6px; }
 .frases .chip { border-radius: 14px; text-align: left; line-height: 1.35; flex: 1 1 140px; }
 .frases small { display: block; color: var(--apagado); }
@@ -274,6 +274,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cartao:hover { box-shadow: var(--sombra); transform: translateY(-2px); }
 .cartao.ativo { border-color: var(--rosa); background: var(--degrade-suave); box-shadow: 0 6px 16px rgba(217, 114, 143, .25); transform: translateY(-2px); }
 .cartao canvas { width: 100%; height: 66px; object-fit: contain; background: linear-gradient(135deg, #3d2e45, #241b2b); border-radius: 10px; }
+.fila-formato { display: flex; gap: 8px; }
+.fila-formato .chip { min-width: 44px; }
 .cartao span { font-size: 11px; color: var(--apagado); }
 .cartao.ativo span { color: var(--rosa-forte); font-weight: 600; }
 #sugestoes .visuais .cartao { flex-basis: 112px; }
