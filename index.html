@@ -19,7 +19,7 @@
     <div class="abertura-marca"><span class="abertura-estrela">✦</span><strong>Figurinhas</strong></div>
     <p>Escreva, escolha o estilo e salve.</p>
   </div>
-  <main class="app">
+  <main class="app" id="app" data-tela="inicio">
     <header class="topo">
       <h1>Figurinhas</h1>
       <div class="fundos" role="group" aria-label="Fundo da prévia">
@@ -29,69 +29,99 @@
       </div>
     </header>
 
-    <section id="palco" class="palco escuro">
-      <canvas id="previa" aria-label="Prévia da figurinha"></canvas>
-      <button type="button" id="botaoFavorito" class="botao-favorito">♡ Favoritar</button>
-      <button type="button" id="botaoFoto" class="botao-foto">📷 Foto</button>
-      <input id="arquivoDaFoto" type="file" accept="image/*" hidden>
-      <p id="vazio" hidden>Digite um texto para ver a figurinha</p>
+    <!-- Tela 1: o que você quer fazer? -->
+    <section class="tela tela-inicio" id="telaInicio">
+      <h2>O que você quer fazer?</h2>
+      <button type="button" class="opcao-inicio" id="inicioFigurinha">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/></svg>
+        <strong>Figurinha</strong>
+        <span>Só o texto, sem fundo. Para colocar nos stories.</span>
+      </button>
+      <button type="button" class="opcao-inicio" id="inicioFoto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.6"/><path d="M8 6l1.4-2.6h5.2L16 6"/></svg>
+        <strong>Foto com frase</strong>
+        <span>Escolha uma foto e escreva em cima dela.</span>
+      </button>
+      <button type="button" class="chip" id="inicioContinuar" hidden>Continuar o último trabalho</button>
+      <p class="rotulo">Tudo fica só neste aparelho. Nada é enviado.</p>
     </section>
 
-    <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
+    <!-- Tela 2: escolha um modelo -->
+    <section class="tela" id="telaModelos" hidden>
+      <div class="barra-tela">
+        <button type="button" class="chip" id="modelosVoltar">‹ Início</button>
+        <strong>Escolha um modelo</strong>
+        <button type="button" class="chip" id="modelosPular">Editar ›</button>
+      </div>
+      <input id="fraseRapida" type="text" maxlength="60" placeholder="Escreva sua frase aqui" aria-label="Sua frase" autocomplete="off">
+      <div class="painel livre">
+        <section id="aba-temas"></section>
+      </div>
+    </section>
 
-    <nav class="passos" id="passos" role="tablist" aria-label="Passos">
-      <button type="button" role="tab" data-nav="escrever" class="ativo" aria-selected="true"><span class="numero">1</span>Escrever</button>
-      <button type="button" role="tab" data-nav="estilo" aria-selected="false"><span class="numero">2</span>Estilo</button>
-      <button type="button" role="tab" data-nav="salvar" aria-selected="false"><span class="numero">3</span>Salvar</button>
-    </nav>
+    <!-- Tela 3: editar -->
+    <section class="tela" id="telaEditor" hidden>
+      <div class="barra-tela">
+        <button type="button" class="chip" id="editorModelos">‹ Modelos</button>
+        <button type="button" class="chip principal" id="editorSalvar">Salvar</button>
+      </div>
 
-    <div class="barra-painel" id="barraPainel">
-      <nav class="subabas" id="subabas" role="tablist" aria-label="Seções">
-        <button type="button" role="tab" data-aba="texto" class="ativo" aria-selected="true">Texto</button>
-        <button type="button" role="tab" data-aba="foto" aria-selected="false">Foto</button>
-        <button type="button" role="tab" data-aba="temas" aria-selected="false" hidden>Modelos</button>
-        <button type="button" role="tab" data-aba="estilos" aria-selected="false" hidden>Letra</button>
-        <button type="button" role="tab" data-aba="cor" aria-selected="false" hidden>Cor e efeitos</button>
-        <button type="button" role="tab" data-aba="montar" aria-selected="false" hidden>Detalhes</button>
-        <button type="button" role="tab" data-aba="salvar" aria-selected="false" hidden>Salvar</button>
-        <button type="button" role="tab" data-aba="salvos" aria-selected="false" hidden>Favoritos</button>
-      </nav>
-      <span class="titulo-da-secao" id="tituloDaSecao" hidden></span>
-      <button type="button" id="botaoExpandir" class="expandir" aria-expanded="false" aria-label="Aumentar o painel" title="Aumentar o painel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
-    </div>
-
-    <div id="painel" class="painel">
-      <section id="aba-salvar" hidden>
-    <div class="acoes">
-      <button type="button" id="salvar" class="principal">Salvar PNG</button>
-      <button type="button" id="copiar">Copiar</button>
-      <button type="button" id="compartilhar">Compartilhar</button>
-    </div>
+      <section id="palco" class="palco escuro">
+        <canvas id="previa" aria-label="Prévia da figurinha"></canvas>
+        <button type="button" id="botaoFavorito" class="botao-favorito">♡ Favoritar</button>
+        <button type="button" id="botaoFoto" class="botao-foto">📷 Foto</button>
+        <input id="arquivoDaFoto" type="file" accept="image/*" hidden>
+        <p id="vazio" hidden>Digite um texto para ver a figurinha</p>
       </section>
-      <section id="aba-salvos" hidden></section>
-      <section id="aba-foto" hidden></section>
-      <section id="aba-temas" hidden></section>
-      <section id="aba-estilos" hidden>
-        <div class="filtros" id="filtros" role="group" aria-label="Tipo de letra"></div>
-        <section class="estilos" id="estilos" aria-label="Estilos"></section>
-      </section>
-      <section id="aba-texto">
-        <textarea id="linha1" rows="2" maxlength="60" placeholder="Frase principal (Enter quebra em duas)" aria-label="Frase principal" autocomplete="off">Manhãzinha</textarea>
-        <input id="linha2" type="text" maxlength="70" placeholder="Linha pequena (opcional)" aria-label="Linha pequena" value="só um café e já vou ☕" autocomplete="off">
-        <div class="fila-formato" role="group" aria-label="Formatar a frase principal"><button type="button" class="chip" id="botaoNegrito" title="Negrito: selecione uma palavra e toque"><b>B</b> Negrito</button><button type="button" class="chip" id="botaoQuebra" title="Quebrar a frase em duas linhas">↵ Duas linhas</button></div>
-        <span class="rotulo">Selecione uma palavra e toque em Negrito. Duas linhas: no máximo uma quebra.</span>
-      </section>
-      <section id="aba-cor" hidden></section>
-      <section id="aba-montar" hidden></section>
-      <section id="aba-efeitos" hidden></section>
-      <section id="aba-enfeites" hidden></section>
-      <section id="aba-emoji" hidden></section>
-    </div>
 
-    <div class="rodape-passos" id="rodapePassos">
-      <button type="button" id="passoVoltar">Voltar</button>
-      <button type="button" id="passoProximo" class="principal">Continuar</button>
-    </div>
+      <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
+
+      <div class="folha" id="folha" hidden>
+        <div class="folha-topo">
+          <strong id="folhaTitulo"></strong>
+          <button type="button" class="chip" id="folhaFechar">Pronto</button>
+        </div>
+        <div class="painel folha-corpo" id="painel">
+          <section id="aba-texto" hidden>
+            <textarea id="linha1" rows="2" maxlength="60" placeholder="Frase principal (Enter quebra em duas)" aria-label="Frase principal" autocomplete="off">Manhãzinha</textarea>
+            <input id="linha2" type="text" maxlength="70" placeholder="Linha pequena (opcional)" aria-label="Linha pequena" value="só um café e já vou ☕" autocomplete="off">
+            <div class="fila-formato" role="group" aria-label="Formatar a frase principal"><button type="button" class="chip" id="botaoNegrito" title="Negrito: selecione uma palavra e toque"><b>B</b> Negrito</button><button type="button" class="chip" id="botaoQuebra" title="Quebrar a frase em duas linhas">↵ Duas linhas</button></div>
+            <span class="rotulo">Selecione uma palavra e toque em Negrito. Duas linhas: no máximo uma quebra.</span>
+          </section>
+          <section id="aba-estilos" hidden>
+            <div class="filtros" id="filtros" role="group" aria-label="Tipo de letra"></div>
+            <section class="estilos" id="estilos" aria-label="Estilos"></section>
+          </section>
+          <section id="aba-cor" hidden></section>
+          <section id="aba-efeitos" hidden></section>
+          <section id="aba-enfeites" hidden></section>
+          <section id="aba-montar" hidden></section>
+          <section id="aba-emoji" hidden></section>
+          <section id="aba-foto" hidden></section>
+        </div>
+      </div>
+
+      <nav class="ferramentas barra-ferramentas" id="barraFerramentas" role="tablist" aria-label="Ferramentas"></nav>
+    </section>
+
+    <!-- Tela 4: salvar -->
+    <section class="tela" id="telaSalvar" hidden>
+      <div class="barra-tela">
+        <button type="button" class="chip" id="salvarVoltar">‹ Voltar</button>
+        <strong>Salvar</strong>
+        <span></span>
+      </div>
+      <div class="painel livre">
+        <section id="aba-salvar">
+          <div class="acoes">
+            <button type="button" id="salvar" class="principal">Salvar PNG</button>
+            <button type="button" id="copiar">Copiar</button>
+            <button type="button" id="compartilhar">Compartilhar</button>
+          </div>
+        </section>
+        <section id="aba-salvos"></section>
+      </div>
+    </section>
   </main>
 
   <script src="desenho.js"></script>

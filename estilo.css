@@ -446,3 +446,45 @@ button:active:not(:disabled) { filter: brightness(1.05); }
 #aba-temas { gap: 10px; }
 
 .palco[data-desenho] canvas { cursor: crosshair; outline: 2px dashed rgba(255, 255, 255, .55); outline-offset: -4px; }
+
+/* ===== Nova estrutura: 4 telas ===== */
+.app { display: flex !important; max-width: 520px !important; height: 100dvh !important; margin: 0 auto !important; border-radius: 0 !important; padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)) !important; }
+.tela { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; animation: entrar .3s cubic-bezier(.2, .8, .3, 1); }
+.tela[hidden], .folha[hidden], [hidden] { display: none !important; }
+.barra-tela { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; flex: 0 0 auto; }
+.barra-tela strong { text-align: center; font-size: 15px; }
+.barra-tela .chip { padding: 8px 14px; }
+#telaEditor .barra-tela { grid-template-columns: 1fr auto; }
+
+.tela-inicio { justify-content: center; gap: 14px; }
+.tela-inicio h2 { font-size: 24px; text-align: center; margin-bottom: 4px; }
+.tela-inicio .rotulo { text-align: center; }
+.opcao-inicio { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 18px; background: var(--superficie); border: 1.5px solid var(--borda); border-radius: 24px; box-shadow: var(--sombra-leve); text-align: center; transition: transform .15s, box-shadow .25s, border-color .25s; }
+.opcao-inicio:active { transform: scale(.97); }
+.opcao-inicio:hover { border-color: var(--rosa); box-shadow: 0 10px 26px rgba(217, 114, 143, .25); }
+.opcao-inicio svg { width: 44px; height: 44px; fill: none; stroke: var(--rosa-forte); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.opcao-inicio strong { font-size: 20px; }
+.opcao-inicio span { font-size: 13.5px; color: var(--apagado); }
+#inicioContinuar { align-self: center; padding: 10px 18px; }
+
+#telaModelos > input { flex: 0 0 auto; width: 100%; padding: 13px 14px; font: inherit; font-size: 16px; background: var(--superficie); border: 1.5px solid var(--borda); border-radius: 14px; color: var(--texto); }
+#telaModelos > input:focus { outline: 0; border-color: var(--rosa); box-shadow: 0 0 0 4px rgba(217, 114, 143, .16); }
+.painel.livre { height: auto; flex: 1; min-height: 0; }
+#telaModelos .visuais { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; overflow: visible; }
+#telaModelos .visuais > * { flex: none; min-width: 0; }
+#telaModelos .visuais canvas { width: 100%; height: auto; max-height: 120px; }
+
+#telaEditor .palco { flex: 1; min-height: 140px; }
+.folha { flex: 0 0 auto; display: flex; flex-direction: column; background: var(--superficie); border: 1px solid var(--borda); border-radius: 22px 22px 16px 16px; box-shadow: 0 -8px 24px rgba(160, 100, 130, .16); animation: subir .28s cubic-bezier(.2, .8, .3, 1); }
+.folha-topo { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 4px; }
+.folha-topo strong { font-size: 15px; }
+.folha-topo .chip { padding: 7px 16px; background: var(--degrade); color: #fff; border: 0; font-weight: 600; }
+.folha-corpo { height: auto; max-height: 38dvh; min-height: 120px; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.barra-ferramentas { justify-content: space-between; gap: 5px; padding: 6px 0 2px; }
+.barra-ferramentas .ferramenta { flex: 1 1 0; min-width: 0; padding: 9px 2px 7px; font-size: 11px; }
+#telaSalvar .acoes { gap: 12px; }
+#telaSalvar .acoes .principal { padding: 20px 8px; font-size: 18px; }
+
+:root[data-tema="escuro"] .opcao-inicio, :root[data-tema="escuro"] .folha, :root[data-tema="escuro"] #telaModelos > input { background: var(--superficie); }
+#telaEditor .barra-tela { display: flex; justify-content: space-between; }
+#telaEditor .barra-tela .principal { padding: 9px 26px; border-radius: 999px; font-weight: 600; }

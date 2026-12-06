@@ -734,7 +734,7 @@ function montarTemas() {
       const b = criar("button", "cartao");
       b.type = "button";
       b.append(criar("canvas"), criar("span", "", visual[0]));
-      b.addEventListener("click", () => aplicarVisual(visual));
+      b.addEventListener("click", () => { aplicarVisual(visual); irPara("editor"); });
       return b;
     }));
     visuais.scrollLeft = 0;
@@ -755,7 +755,8 @@ function montarTemas() {
       sincronizar.forEach((f) => f());
       carregarFontes(lerOpcoes()).then(desenharVisuais);
     });
-  el("aba-temas").append(visuais, cartaoDeEdicao("Frases prontas", "toque para usar no seu texto", [frases], false));
+  el("aba-temas").append(visuais);
+  el("aba-texto").append(cartaoDeEdicao("Frases prontas", "toque para usar no seu texto", [frases], false));
   mostrarTema();
   sincronizar.push(() => {
     visuais.querySelectorAll(".cartao").forEach((b, i) => {
@@ -813,6 +814,8 @@ function cartaoDeEdicao(titulo, dica, nos, aberto) {
 }
 
 const ICONES_EDICAO = {
+  texto: '<path d="M5 6h14M12 6v13M9 19h6"/>',
+  foto: '<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/>',
   temas: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   estilos: '<path d="M5 19L12 5l7 14"/><path d="M8 14h8"/>',
   cor: '<path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/>',
@@ -856,24 +859,21 @@ function organizarEdicao() {
   const lista = (id) => [...el(id).children];
   const [c0, c1, c2, c3] = lista("aba-cor");
   const e = lista("aba-efeitos");
-  el("aba-cor").replaceChildren();
-  ferramentas("aba-cor", [
-    ["Cor", "cor", [c0, c1]], ["Degradê", "degrade", [c2, c3]], ["Efeito", "efeito", [e[0], e[1]]],
-    ["Sombra", "sombra", [e[2], e[3]]], ["Contorno", "contorno", [e[4], e[5]]], ["Brilho", "brilho", [e[6], e[7]]]]);
-  el("aba-efeitos").remove();
-  const m = lista("aba-montar");
+  el("aba-cor").replaceChildren(
+    cartaoDeEdicao("Cor da letra", "frase e linha pequena", [c0, c1], true),
+    cartaoDeEdicao("Degradê", "duas cores misturadas", [c2, c3], false));
+  el("aba-efeitos").replaceChildren(e[0], e[1],
+    cartaoDeEdicao("Sombra", "força e suavidade", [e[2], e[3]], false),
+    cartaoDeEdicao("Contorno", "linha em volta da letra", [e[4], e[5]], false),
+    cartaoDeEdicao("Brilho neon", "luz em volta da letra", [e[6], e[7]], false));
   const n = lista("aba-enfeites");
   const emojis = lista("aba-emoji");
-  el("aba-montar").replaceChildren();
-  ferramentas("aba-montar", [
-    ["Posição", "montar", m], ["Letra", "estilos", lista("aba-letra")], ["Fundo", "fundo", n.slice(0, 3)], ["Desenhos", "desenhos", n.slice(3)], ["Emojis", "emojis", emojis]]);
-  el("aba-letra").remove();
-  el("aba-enfeites").remove();
+  el("aba-enfeites").replaceChildren();
+  ferramentas("aba-enfeites", [
+    ["Desenhos", "desenhos", n.slice(3)], ["Fundo", "fundo", n.slice(0, 3)], ["Emojis", "emojis", emojis]]);
   el("aba-emoji").remove();
-  for (const aba of ["temas", "estilos", "cor", "montar"]) {
-    const b = document.querySelector(`#subabas [data-aba="${aba}"]`);
-    b.insertAdjacentHTML("afterbegin", SVG(ICONES_EDICAO[aba]));
-  }
+  el("aba-estilos").append(cartaoDeEdicao("Combinações e espaçamento", "letra pequena, maiúsculas, espaço", lista("aba-letra"), false));
+  el("aba-letra").remove();
 }
 
 // Combinações prontas: letra grande + letra da linha pequena, como nas inspirações.
@@ -963,74 +963,97 @@ function montarControles() {
 
   sincronizar.forEach((f) => f());
 
-  document.querySelectorAll("[data-aba]").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.querySelectorAll("[data-aba]").forEach((o) => {
-        o.classList.toggle("ativo", o === b);
-        o.setAttribute("aria-selected", o === b);
-        el(`aba-${o.dataset.aba}`).hidden = o !== b;
-      });
-      mostrarGrupo(b.dataset.aba);
-      el("painel").scrollTop = 0;
-      desenharVisuais();
-      desenharCartoes();
-      redesenharSalvos();
-    });
-  });
-
-  // passos: cada um abre a última seção usada nele
-  document.querySelectorAll("[data-nav]").forEach((n) => {
-    n.addEventListener("click", () => abrirPasso(n.dataset.nav));
-  });
-  el("passoVoltar").addEventListener("click", () => abrirPasso(PASSOS[Math.max(0, passoAtual() - 1)]));
-  el("passoProximo").addEventListener("click", () => abrirPasso(PASSOS[Math.min(PASSOS.length - 1, passoAtual() + 1)]));
-
-  const expandir = el("botaoExpandir");
-  expandir.addEventListener("click", () => {
-    const aberto = el("barraPainel").closest(".app").toggleAttribute("data-expandido");
-    expandir.setAttribute("aria-expanded", aberto);
-    expandir.title = expandir.ariaLabel = aberto ? "Diminuir o painel" : "Aumentar o painel";
-  });
-  document.querySelector('#subabas [data-aba="texto"]').click();
+  montarNavegacao();
 }
 
-// ---------- os 3 passos ----------
+// ---------- telas e ferramentas ----------
 
-// Cada passo reúne algumas seções do painel.
-const PASSOS = ["escrever", "estilo", "salvar"];
-const SECOES = {
-  escrever: ["texto", "foto"],
-  estilo: ["temas", "estilos", "cor", "montar"],
-  salvar: ["salvar", "salvos"],
-};
-const ultimaAba = {};
-let grupoAtual = "escrever";
-const passoAtual = () => PASSOS.indexOf(grupoAtual);
+// Quatro telas: início, modelos, editor e salvar. No editor, uma ferramenta abre por vez.
+const TELAS = { inicio: "telaInicio", modelos: "telaModelos", editor: "telaEditor", salvar: "telaSalvar" };
+const FERRAMENTAS_DO_EDITOR = [
+  ["texto", "Texto", "texto", ["aba-texto"]],
+  ["letra", "Letra", "estilos", ["aba-estilos"]],
+  ["cor", "Cor", "cor", ["aba-cor"]],
+  ["efeitos", "Efeitos", "efeito", ["aba-efeitos"]],
+  ["enfeites", "Enfeites", "desenhos", ["aba-enfeites"]],
+  ["posicao", "Posição", "montar", ["aba-montar"]],
+  ["foto", "Foto", "foto", ["aba-foto"]],
+];
+let ferramentaAberta = null;
 
-function abrirPasso(grupo) {
-  const aba = ultimaAba[grupo] || SECOES[grupo][0];
-  document.querySelector(`#subabas [data-aba="${aba}"]`).click();
+function irPara(tela) {
+  for (const [nome, id] of Object.entries(TELAS)) el(id).hidden = nome !== tela;
+  el("app").dataset.tela = tela;
+  if (tela !== "editor") fecharFolha();
+  window.scrollTo(0, 0);
+  if (tela === "modelos") {
+    el("fraseRapida").value = el("linha1").value.replace(/\n/g, " ");
+    carregarFontes(lerOpcoes()).then(desenharVisuais);
+  }
+  if (tela === "editor") atualizar();
+  if (tela === "salvar") redesenharSalvos();
 }
 
-function mostrarGrupo(aba) {
-  const grupo = Object.keys(SECOES).find((g) => SECOES[g].includes(aba));
-  grupoAtual = grupo;
-  ultimaAba[grupo] = aba;
-  const posicao = PASSOS.indexOf(grupo);
-  document.querySelectorAll("[data-nav]").forEach((n, i) => {
-    n.classList.toggle("ativo", i === posicao);
-    n.classList.toggle("feito", i < posicao);
-    n.setAttribute("aria-selected", i === posicao);
+function abrirFerramenta(id) {
+  if (ferramentaAberta === id) { fecharFolha(); return; }
+  const def = FERRAMENTAS_DO_EDITOR.find((f) => f[0] === id);
+  ferramentaAberta = id;
+  for (const f of FERRAMENTAS_DO_EDITOR) for (const s of f[3]) el(s).hidden = f[0] !== id;
+  el("folhaTitulo").textContent = def[1];
+  el("folha").hidden = false;
+  el("painel").scrollTop = 0;
+  document.querySelectorAll("#barraFerramentas .ferramenta").forEach((b) => {
+    b.classList.toggle("ativo", b.dataset.ferramenta === id);
+    b.setAttribute("aria-selected", b.dataset.ferramenta === id);
   });
-  el("passos").style.setProperty("--progresso", posicao / (PASSOS.length - 1));
-  document.querySelectorAll("#subabas [data-aba]").forEach((s) => {
-    s.hidden = !SECOES[grupo].includes(s.dataset.aba);
-  });
-  const ultimo = posicao === PASSOS.length - 1;
-  el("passoVoltar").hidden = posicao === 0;
-  el("passoProximo").hidden = ultimo;
-  el("passoVoltar").classList.toggle("so-um", ultimo);
   sincronizar.forEach((f) => f());
+  desenharCartoes();
+}
+
+function fecharFolha() {
+  ferramentaAberta = null;
+  el("folha").hidden = true;
+  document.querySelectorAll("#barraFerramentas .ferramenta").forEach((b) => {
+    b.classList.remove("ativo");
+    b.setAttribute("aria-selected", "false");
+  });
+}
+
+// Chamada quando uma foto é aberta: vai escolher o modelo ou abre a aba da foto.
+function aoAbrirFoto() {
+  if (el("app").dataset.tela === "inicio") irPara("modelos");
+  else { irPara("editor"); abrirFerramenta("foto"); }
+}
+
+function montarNavegacao() {
+  const barra = el("barraFerramentas");
+  for (const [id, nome, icone] of FERRAMENTAS_DO_EDITOR) {
+    const b = criar("button", "ferramenta");
+    b.type = "button";
+    b.dataset.ferramenta = id;
+    b.setAttribute("role", "tab");
+    b.innerHTML = SVG(ICONES_EDICAO[icone]) + `<span>${nome}</span>`;
+    b.addEventListener("click", () => abrirFerramenta(id));
+    barra.append(b);
+  }
+  el("folhaFechar").addEventListener("click", fecharFolha);
+
+  el("inicioFigurinha").addEventListener("click", () => { if (foto) tirarFoto(); irPara("modelos"); });
+  el("inicioFoto").addEventListener("click", () => el("arquivoDaFoto").click());
+  el("modelosVoltar").addEventListener("click", () => irPara("inicio"));
+  el("modelosPular").addEventListener("click", () => irPara("editor"));
+  el("editorModelos").addEventListener("click", () => irPara("modelos"));
+  el("editorSalvar").addEventListener("click", () => irPara("salvar"));
+  el("salvarVoltar").addEventListener("click", () => irPara("editor"));
+  el("inicioContinuar").addEventListener("click", () => irPara("editor"));
+
+  el("fraseRapida").addEventListener("input", () => {
+    el("linha1").value = el("fraseRapida").value;
+    atualizar();
+  });
+  const ultimo = arrumarItem(lerGuardado(CHAVES.atual, null));
+  el("inicioContinuar").hidden = !(ultimo && temConteudo(ultimo));
+  for (const id of ["aba-texto", "aba-estilos", "aba-cor", "aba-efeitos", "aba-enfeites", "aba-montar", "aba-foto"]) el(id).hidden = true;
 }
 
 function montarTela() {

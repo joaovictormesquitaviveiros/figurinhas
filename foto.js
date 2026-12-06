@@ -31,7 +31,7 @@ async function abrirFoto(arquivo) {
     soltarFoto();
     foto = { base, mini, x: 0.5, y: 0.45, k: null, giro: 0, fixas: [], tracos: [] };
     mostrarModoFoto();
-    document.querySelector('[data-aba="foto"]').click();
+    aoAbrirFoto();
     atualizar();
   } catch {
     avisar("Não consegui abrir essa foto. Tente outra, em JPG ou PNG.");
