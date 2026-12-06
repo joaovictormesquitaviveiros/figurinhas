@@ -69,6 +69,66 @@ function mostrarModoFoto() {
 // Largura da figurinha em pontos da foto.
 const larguraNaFoto = () => (figuraNaPrevia.width / ESCALA_DA_PREVIA) * foto.k;
 
+// Desenha a linha do traço, suavizada.
+function linhaSuave(ctx, p, largura, altura) {
+  ctx.beginPath();
+  ctx.moveTo(p[0].x * largura, p[0].y * altura);
+  for (let i = 1; i < p.length - 1; i++) {
+    ctx.quadraticCurveTo(p[i].x * largura, p[i].y * altura,
+      ((p[i].x + p[i + 1].x) / 2) * largura, ((p[i].y + p[i + 1].y) / 2) * altura);
+  }
+  ctx.lineTo(p[p.length - 1].x * largura, p[p.length - 1].y * altura);
+  ctx.stroke();
+}
+
+// A frase segue o traço, letra por letra, girando junto com a linha.
+function textoNaLinha(ctx, t, largura, altura) {
+  let pts = t.pontos.map((p) => ({ x: p.x * largura, y: p.y * altura }));
+  for (let k = 0; k < 3; k++) {
+    const antes = pts;
+    pts = antes.map((p, i) => (i === 0 || i === antes.length - 1 ? p
+      : { x: (antes[i - 1].x + p.x * 2 + antes[i + 1].x) / 4, y: (antes[i - 1].y + p.y * 2 + antes[i + 1].y) / 4 }));
+  }
+  const acumulado = [0];
+  for (let i = 1; i < pts.length; i++) acumulado.push(acumulado[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+  const L = acumulado[acumulado.length - 1];
+  if (L < 8) return;
+  const ini = pts[0], fim = pts[pts.length - 1];
+  const fechada = Math.hypot(fim.x - ini.x, fim.y - ini.y) < L * 0.12;
+  if (!fechada && fim.x < ini.x) { pts.reverse(); const total = L; for (let i = 0; i < acumulado.length; i++) acumulado[i] = total - acumulado[i]; acumulado.reverse(); }
+  const letras = Array.from(t.texto);
+  let s = t.tam * largura;
+  const medirLetras = () => { ctx.font = fonteCss(t.parte, s); return letras.map((ch) => ctx.measureText(ch).width); };
+  let larg = medirLetras();
+  let W = larg.reduce((a, b) => a + b, 0);
+  if (W > L * 0.98) { s *= (L * 0.98) / W; larg = medirLetras(); W = larg.reduce((a, b) => a + b, 0); }
+  const extra = letras.length > 1 ? Math.min((L - W) / (letras.length - 1), s * 0.3) : 0;
+  let pos = (L - (W + extra * (letras.length - 1))) / 2;
+  const pontoEm = (d) => {
+    d = Math.max(0, Math.min(L, d));
+    let i = 1;
+    while (i < acumulado.length - 1 && acumulado[i] < d) i++;
+    const seg = acumulado[i] - acumulado[i - 1] || 1, u = (d - acumulado[i - 1]) / seg;
+    return { x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * u, y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * u };
+  };
+  ctx.save();
+  ctx.font = fonteCss(t.parte, s);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = t.cor;
+  letras.forEach((ch, i) => {
+    const meio = pos + larg[i] / 2;
+    const a = pontoEm(meio - larg[i] / 2), b = pontoEm(meio + larg[i] / 2), c = pontoEm(meio);
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+    if (ch.trim()) ctx.fillText(ch, 0, t.comLinha ? -s * 0.28 : s * 0.3);
+    ctx.restore();
+    pos += larg[i] + extra;
+  });
+  ctx.restore();
+}
+
 // Traços feitos à mão: pontos de 0 a 1, então valem para a prévia e para a foto inteira.
 function desenharTracos(ctx, largura, altura) {
   if (!foto.tracos.length) return;
@@ -80,6 +140,11 @@ function desenharTracos(ctx, largura, altura) {
     const p = t.pontos;
     ctx.strokeStyle = ctx.fillStyle = t.cor;
     ctx.lineWidth = Math.max(1, t.grossura * largura);
+    if (t.texto && p.length > 3) {
+      if (t.comLinha) linhaSuave(ctx, p, largura, altura);
+      textoNaLinha(ctx, t, largura, altura);
+      continue;
+    }
     ctx.beginPath();
     if (p.length === 1) {
       ctx.arc(p[0].x * largura, p[0].y * altura, ctx.lineWidth / 2, 0, Math.PI * 2);
@@ -210,7 +275,7 @@ function removerFrase() {
 
 // ---------- desenho à mão ----------
 
-const pincel = { ligado: false, cor: "#ffffff", grossura: 0.006 };
+const pincel = { ligado: false, modo: "linha", cor: "#ffffff", grossura: 0.006, tamLetra: 0.045, comLinha: true };
 
 // ---------- controles e gestos ----------
 
@@ -263,13 +328,27 @@ function ligarGestos() {
 
   let traco = null;
 
+  // Ao soltar o dedo, o traço do modo "Frase na linha" ganha a frase e a letra do estilo atual.
+  const fecharTraco = (t) => {
+    if (!t.modoTexto || t.texto) return;
+    const op = lerOpcoes();
+    const frase = semMarcas(op.linha1 || op.linha2 || "").trim();
+    if (!frase || t.pontos.length < 4) { foto.tracos.splice(foto.tracos.indexOf(t), 1); avisar("Desenhe uma linha mais longa e escreva uma frase."); mexeuNaFoto(); return; }
+    const g = ESTILOS[estado.estilo].grande;
+    t.texto = frase;
+    t.parte = { fonte: g.fonte, peso: g.peso, reserva: g.reserva };
+    t.tam = pincel.tamLetra;
+    t.comLinha = pincel.comLinha;
+    mexeuNaFoto();
+  };
+
   tela.addEventListener("pointerdown", (e) => {
     if (!foto) return;
     e.preventDefault();
     try { tela.setPointerCapture(e.pointerId); } catch { /* alguns navegadores não deixam */ }
     const ponto = pontoNaFoto(e);
     if (pincel.ligado) {
-      traco = { id: e.pointerId, cor: pincel.cor, grossura: pincel.grossura, pontos: [ponto] };
+      traco = { id: e.pointerId, cor: pincel.cor, grossura: pincel.grossura, pontos: [ponto], modoTexto: pincel.modo === "texto" };
       foto.tracos.push(traco);
       mexeuNaFoto();
       return;
@@ -309,7 +388,7 @@ function ligarGestos() {
   for (const fim of ["pointerup", "pointercancel", "lostpointercapture"]) {
     tela.addEventListener(fim, (e) => {
       dedos.delete(e.pointerId);
-      if (traco && e.pointerId === traco.id) traco = null;
+      if (traco && e.pointerId === traco.id) { fecharTraco(traco); traco = null; }
     });
   }
 
@@ -378,17 +457,29 @@ function montarFoto() {
 
   // desenho à mão: passe o dedo na foto, como o contorno de uma árvore
   const desenho = criar("div", "grupo");
-  const ligar = botao("Desenhar", () => {
-    pincel.ligado = !pincel.ligado;
-    ligar.textContent = pincel.ligado ? "Parar de desenhar" : "Desenhar";
-    ligar.classList.toggle("ativo", pincel.ligado);
+  const alternar = (modo) => {
+    if (pincel.ligado && pincel.modo === modo) pincel.ligado = false;
+    else { pincel.ligado = true; pincel.modo = modo; }
+    ligar.textContent = pincel.ligado && pincel.modo === "linha" ? "Parar de desenhar" : "Desenhar";
+    ligarTexto.textContent = pincel.ligado && pincel.modo === "texto" ? "Parar" : "Frase na linha";
+    ligar.classList.toggle("ativo", pincel.ligado && pincel.modo === "linha");
+    ligarTexto.classList.toggle("ativo", pincel.ligado && pincel.modo === "texto");
     el("palco").toggleAttribute("data-desenho", pincel.ligado);
-    avisar(pincel.ligado ? "Passe o dedo na foto para desenhar. Toque em Parar de desenhar para mover a frase." : "");
+    avisar(!pincel.ligado ? "" : pincel.modo === "texto"
+      ? "Passe o dedo na foto: a frase do Texto segue a linha. Pode contornar uma pessoa."
+      : "Passe o dedo na foto para desenhar. Toque em Parar de desenhar para mover a frase.");
+  };
+  const ligar = botao("Desenhar", () => alternar("linha"));
+  const ligarTexto = botao("Frase na linha", () => alternar("texto"));
+  const comLinha = botao("Com a linha", () => {
+    pincel.comLinha = !pincel.comLinha;
+    comLinha.classList.toggle("ativo", pincel.comLinha);
   });
+  comLinha.classList.add("ativo");
   const desfazerTraco = botao("Desfazer traço", () => { foto.tracos.pop(); mexeuNaFoto(); });
   const apagarTracos = botao("Apagar traços", () => { foto.tracos.length = 0; mexeuNaFoto(); });
   const filaDesenho = criar("div", "fila");
-  filaDesenho.append(ligar, desfazerTraco, apagarTracos);
+  filaDesenho.append(ligar, ligarTexto, comLinha, desfazerTraco, apagarTracos);
   const cores = criar("div", "cores");
   for (const [nome, cor] of CORES) {
     const b = criar("button", "bolinha");
@@ -406,6 +497,8 @@ function montarFoto() {
   desenho.append(criar("span", "rotulo", "Desenhar à mão"), filaDesenho, cores);
   const grossura = deslizar("Espessura do traço", 2, 30, () => pincel.grossura * 1000, (v) => { pincel.grossura = v / 1000; }, "", desenho);
   grossura();
+  const letraNaLinha = deslizar("Tamanho da letra na linha", 2, 12, () => pincel.tamLetra * 100, (v) => { pincel.tamLetra = v / 100; }, "", desenho);
+  letraNaLinha();
   controles.append(desenho);
 
   const topo = criar("div", "fila");

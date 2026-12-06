@@ -82,6 +82,54 @@ function medir(ctx, comMarcas, parte, tamanho, limite, fator, extra = {}) {
   };
 }
 
+// Linha com palavra de destaque em outra letra: *palavra* usa a fonte do destaque (e outro tamanho).
+function medirMisto(ctx, comMarcas, normal, destaque, tamanho, limite, fator, extra, escalaD) {
+  const sep = separarNegrito(extra.alta ? comMarcas.toUpperCase() : comMarcas);
+  const texto = sep.limpo;
+  const cortes = [0];
+  for (const [de, ate] of sep.trechos) cortes.push(de, ate);
+  cortes.push(texto.length);
+  const pedacos = [];
+  for (let i = 0; i < cortes.length - 1; i++) {
+    const a = cortes[i], b = cortes[i + 1];
+    if (b > a) pedacos.push({ texto: texto.slice(a, b), d: sep.trechos.some(([de, ate]) => a >= de && b <= ate) });
+  }
+  const medirEm = (t) => {
+    let x = 0, sobe = 0, desce = 0;
+    const runs = pedacos.map((p) => {
+      ctx.font = fonteCss(p.d ? destaque : normal, t * (p.d ? escalaD : 1));
+      if (LETRA_NATIVA) ctx.letterSpacing = "0px";
+      const m = ctx.measureText(p.texto);
+      const r = { texto: p.texto, fonte: ctx.font, x, w: m.width };
+      x += m.width;
+      sobe = Math.max(sobe, m.actualBoundingBoxAscent);
+      desce = Math.max(desce, m.actualBoundingBoxDescent);
+      return r;
+    });
+    return { runs, w: x, sobe, desce };
+  };
+  let r = medirEm(tamanho);
+  if (r.w > limite) tamanho *= limite / r.w;
+  tamanho *= fator;
+  r = medirEm(tamanho);
+  return { espacoPx: 0, texto, trechos: [], runs: r.runs, fonte: r.runs[0].fonte, tamanho, w: r.w, h: r.sobe + r.desce,
+    desvio: 0, sobe: r.sobe, desce: r.desce };
+}
+
+// Escreve uma linha (inteira ou em pedaços de letras diferentes).
+function escrever(c, l, x, y, tipo) {
+  const f = tipo === "fill" ? "fillText" : "strokeText";
+  if (!l.runs) { c[f](l.texto, x, y); return; }
+  const alinhamento = c.textAlign;
+  c.textAlign = "left";
+  for (const r of l.runs) {
+    c.font = r.fonte;
+    c[f](r.texto, x - l.w / 2 + r.x, y);
+  }
+  c.textAlign = alinhamento;
+  c.font = l.fonte;
+}
+
 // Escolhe letra escura ou branca conforme a cor do fundo da etiqueta.
 function corQueContrasta(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -150,28 +198,40 @@ function efeitoAtras(c, op, l, x, y, cor) {
   if (op.efeito === "relevo") {
     const passos = Math.max(4, Math.round(t * 0.07));
     c.fillStyle = escurecer(cor, 0.55);
-    for (let i = passos; i >= 1; i--) c.fillText(l.texto, x + i * 0.9, y + i * 0.9);
+    for (let i = passos; i >= 1; i--) escrever(c, l, x + i * 0.9, y + i * 0.9, "fill");
   } else if (op.efeito === "longa") {
     const passos = Math.round(t * 0.5);
     c.fillStyle = "rgba(60, 20, 60, 0.28)";
-    for (let i = passos; i >= 1; i--) c.fillText(l.texto, x + i, y + i);
+    for (let i = passos; i >= 1; i--) escrever(c, l, x + i, y + i, "fill");
   } else if (op.efeito === "eco" && l.numero === "1") {
     c.strokeStyle = cor;
     c.lineWidth = Math.max(1.5, t * 0.022);
     c.lineJoin = "round";
     [[1, 0.55], [2, 0.28]].forEach(([i, alfa]) => {
       c.globalAlpha = alfa;
-      c.strokeText(l.texto, x, y - i * t * 0.72);
+      escrever(c, l, x, y - i * t * 0.72, "stroke");
     });
     c.globalAlpha = 1;
   } else if (op.efeito === "adesivo") {
     c.lineJoin = "round";
     c.strokeStyle = op.corContorno;
     c.lineWidth = t * 0.3;
-    c.strokeText(l.texto, x, y);
+    escrever(c, l, x, y, "stroke");
     c.strokeStyle = "#ffffff";
     c.lineWidth = t * 0.22;
-    c.strokeText(l.texto, x, y);
+    escrever(c, l, x, y, "stroke");
+  } else if (op.efeito === "recorte") {
+    // contorno torto e grosso, como um adesivo recortado à tesoura
+    c.lineJoin = "round";
+    for (const [cor2, grossura] of [[op.corContorno, 0.34], ["#ffffff", 0.26]]) {
+      c.strokeStyle = cor2;
+      c.lineWidth = t * grossura;
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4 + 0.3;
+        const r = t * 0.045 * (1 + 0.6 * Math.sin(k * 2.3));
+        escrever(c, l, x + Math.cos(a) * r, y + Math.sin(a) * r, "stroke");
+      }
+    }
   }
 }
 
@@ -569,6 +629,87 @@ function etiquetaDePreco(ctx, x, y, s) {
   ctx.restore();
 }
 
+// Volta de caneta grande em volta de todo o texto (oval à mão, sem fechar direito).
+function ovalAMao(ctx, x0, y0, x1, y1, u) {
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const rx = (x1 - x0) / 2 + u * 0.22, ry = (y1 - y0) / 2 + u * 0.16;
+  ctx.beginPath();
+  const inicio = -2.2, voltas = Math.PI * 2 * 1.06;
+  for (let i = 0; i <= 90; i++) {
+    const t = i / 90, a = inicio + voltas * t;
+    const folga = 1 + 0.04 * t + 0.012 * Math.sin(t * 11);
+    const px = cx + Math.cos(a) * rx * folga, py = cy + Math.sin(a) * ry * folga;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+}
+
+function riscoOndulado(ctx, x0, x1, y, u) {
+  const ondas = Math.max(3, Math.round((x1 - x0) / (u * 0.3)));
+  ctx.beginPath();
+  for (let i = 0; i <= ondas * 12; i++) {
+    const t = i / (ondas * 12);
+    const px = x0 + (x1 - x0) * t, py = y + Math.sin(t * ondas * Math.PI * 2) * u * 0.035;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+}
+
+function setaCurva(ctx, x, y, u) {
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.bezierCurveTo(x + u * 0.1, y - u * 0.3, x - u * 0.2, y - u * 0.45, x - u * 0.45, y - u * 0.4);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x - u * 0.34, y - u * 0.5);
+  ctx.lineTo(x - u * 0.46, y - u * 0.4);
+  ctx.lineTo(x - u * 0.33, y - u * 0.3);
+  ctx.stroke();
+}
+
+function cameraDeTraco(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  retanguloRedondo(ctx, -s * 0.5, -s * 0.28, s, s * 0.62, s * 0.12);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, s * 0.03, s * 0.19, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.2, -s * 0.28); ctx.lineTo(-s * 0.12, -s * 0.42); ctx.lineTo(s * 0.12, -s * 0.42); ctx.lineTo(s * 0.2, -s * 0.28);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function novelo(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+  ctx.stroke();
+  for (const [a, b] of [[-0.3, 0.2], [0.1, 0.35], [-0.1, -0.3]]) {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, s * 0.42, s * (0.18 + Math.abs(a) * 0.3), a * 3, 0, Math.PI * 2 * (0.5 + b));
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(s * 0.3, s * 0.3);
+  ctx.bezierCurveTo(s * 0.6, s * 0.55, s * 0.8, s * 0.3, s * 1.0, s * 0.5);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function floreioComCoracao(ctx, x0, x1, y, u) {
+  const w = x1 - x0;
+  ctx.beginPath();
+  ctx.moveTo(x0 + w * 0.02, y + u * 0.02);
+  ctx.bezierCurveTo(x0 + w * 0.2, y + u * 0.2, x0 + w * 0.35, y - u * 0.12, x0 + w * 0.5, y + u * 0.04);
+  ctx.bezierCurveTo(x0 + w * 0.62, y + u * 0.16, x0 + w * 0.7, y - u * 0.02, x0 + w * 0.82, y);
+  ctx.bezierCurveTo(x0 + w * 0.9, y + u * 0.02, x0 + w * 0.94, y + u * 0.1, x0 + w * 0.9, y + u * 0.14);
+  ctx.stroke();
+  coracao(ctx, x0 + w * 0.97, y - u * 0.03, u * 0.12, 0.2);
+}
+
 function desenharEnfeites(ctx, lista, cor, caixa, u) {
   const { x0, y0, x1, y1 } = caixa;
   const w = x1 - x0;
@@ -609,6 +750,17 @@ function desenharEnfeites(ctx, lista, cor, caixa, u) {
     estrelaAMao(ctx, x0 + w * 0.45, y0 - u * 0.2, u * 0.07, 0.1);
   }
   if (lista.includes("rabisco")) rabiscoDeLaco(ctx, x0, x1, y1 + u * 0.2, u);
+  ctx.lineWidth = u * 0.026;
+  const meio = y0 + (y1 - y0) * 0.38;
+  if (lista.includes("oval")) ovalAMao(ctx, x0, y0, x1, y1, u);
+  if (lista.includes("estrelao")) estrelaAMao(ctx, x0 + u * 0.1, y0 - u * 0.02, u * 0.42, -0.25);
+  if (lista.includes("onda")) riscoOndulado(ctx, x0 + w * 0.12, x1 - w * 0.12, y1 + u * 0.2, u);
+  if (lista.includes("seta")) setaCurva(ctx, x1 - w * 0.05, y1 + u * 0.55, u);
+  if (lista.includes("camera")) cameraDeTraco(ctx, x0 - u * 0.36, meio, u * 0.4);
+  if (lista.includes("novelo")) novelo(ctx, x0 - u * 0.5, meio, u * 0.6);
+  if (lista.includes("floreio")) floreioComCoracao(ctx, x0, x1, y1 + u * 0.2, u);
+  if (lista.includes("bolinha")) { ctx.beginPath(); ctx.arc(x0 - u * 0.12, meio, u * 0.045, 0, Math.PI * 2); ctx.stroke(); }
+  if (lista.includes("coracaoAntes")) coracao(ctx, x0 - u * 0.14, meio, u * 0.1, 0);
   if (lista.includes("cupcake")) cupcake(ctx, x1 + u * 0.42, y1 - u * 0.14, u * 0.4);
   if (lista.includes("cafe")) xicara(ctx, x1 + u * 0.42, y1 - u * 0.18, u * 0.4);
   if (lista.includes("sacola")) sacola(ctx, x0 - u * 0.4, y1 - u * 0.1, u * 0.42);
@@ -686,7 +838,10 @@ function desenhar(estilo, op, escala) {
   const principais = linhasDaPrincipal(op.linha1);
   if (principais.length) {
     const extraG = { espaco: op.espaco1, alta: op.maiusc1 };
-    const medirPrincipal = (texto, tamanho, fator) => medir(regua, texto, estilo.grande, tamanho, limite, fator, extraG);
+    const estiloD = op.destaqueFonte ? ESTILOS.find((e) => e.nome === op.destaqueFonte) : null;
+    const medirPrincipal = (texto, tamanho, fator) => (estiloD && texto.includes("*")
+      ? medirMisto(regua, texto, estilo.grande, estiloD.grande, tamanho, limite, fator, extraG, (op.destaqueTam || 100) / 100)
+      : medir(regua, texto, estilo.grande, tamanho, limite, fator, extraG));
     let medidas = principais.map((t) => medirPrincipal(t, base, 1));
     // as duas linhas ficam com o mesmo tamanho de letra
     const comum = Math.min(...medidas.map((m) => m.tamanho));
@@ -763,7 +918,7 @@ function desenhar(estilo, op, escala) {
     if (op.contorno > 0 && !l.temEtiqueta) {
       c.strokeStyle = op.corContorno;
       c.lineWidth = (op.contorno / 100) * l.tamanho * 0.2;
-      c.strokeText(l.texto, x, y);
+      escrever(c, l, x, y, "stroke");
     }
     const vazada = l.temEtiqueta && ETIQUETAS_VAZADAS.includes(op.etiqueta);
     const cor = l.temEtiqueta && !vazada ? corQueContrasta(op.corEtiqueta) : l.cor;
@@ -773,12 +928,12 @@ function desenhar(estilo, op, escala) {
     if (comEfeito && METAIS[op.efeito]) tinta = tintaMetal(c, op.efeito, y - l.tamanho * 0.85, l.tamanho * 1.05);
     if (comEfeito) efeitoAtras(c, op, l, x, y, comDegrade ? op.degrade.split(",")[0] : cor);
     c.fillStyle = tinta;
-    c.fillText(l.texto, x, y);
+    escrever(c, l, x, y, "fill");
     if (l.trechos.length) engrossar(c, l, x, y, tinta);
     if (comEfeito && METAIS[op.efeito]) {
       c.strokeStyle = "rgba(90, 50, 10, .35)";
       c.lineWidth = Math.max(1, l.tamanho * 0.012);
-      c.strokeText(l.texto, x, y);
+      escrever(c, l, x, y, "stroke");
     }
     if (l.icone) alfinete(c, l.cx - l.bw / 2 + l.px + l.icone * 0.38, l.topo + l.py + l.sobe * 0.5, l.tamanho * 0.62, cor, l.tamanho * 0.045);
   }

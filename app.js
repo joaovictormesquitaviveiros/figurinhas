@@ -329,7 +329,7 @@ const PADRAO = {
   forca: 55, desfoque: 45, contorno: 0, corContorno: "#16161a", brilho: 0, corBrilho: "#f4a6b8",
   etiqueta: "nenhuma", etiquetaOnde: "2", corEtiqueta: "#f4a6b8",
   enfeites: [],
-  emojis: [], emojiPos: "depois", emojiTam: 100, borda: 40, corBorda: "#ffffff",
+  emojis: [], emojiPos: "depois", emojiTam: 100, borda: 40, corBorda: "#ffffff", destaqueFonte: "", destaqueTam: 130,
   degrade: "", anguloDegrade: 90, efeito: "nenhum", estrelas: 0,
   espaco1: 0, espaco2: 0, maiusc1: false, maiusc2: false, fontePequena: "", curva: 0,
 };
@@ -1008,7 +1008,7 @@ function organizarEdicao() {
   ferramentas("aba-enfeites", [
     ["Desenhos", "desenhos", n.slice(3)], ["Fundo", "fundo", n.slice(0, 3)], ["Emojis", "emojis", emojis]]);
   el("aba-emoji").remove();
-  el("aba-estilos").append(cartaoDeEdicao("Combinações e espaçamento", "letra pequena, maiúsculas, espaço", lista("aba-letra"), false));
+  el("aba-estilos").append(cartaoDeEdicao("Combinações, espaço e destaque", "maiúsculas, espaço, palavra de destaque", lista("aba-letra"), false));
   el("aba-letra").remove();
 }
 
@@ -1024,6 +1024,8 @@ const COMBINACOES = [
   ["Retrô de cinema", "Cinema", { fontePequena: "Gravura", espaco2: 40, maiusc2: true }],
   ["Letras abertas", "Gravura", { espaco1: 30, maiusc1: true, fontePequena: "Sereno", espaco2: 30 }],
 ];
+const LETRAS_DE_DESTAQUE = ["Floreio", "Pedra", "Tinta fina", "Altinha", "Garatuja", "Vitrine", "Sábado", "Balão",
+  "Pincelada", "Assinatura retrô", "Passarela", "Capa", "Cadernão", "Rascunho"];
 const LETRAS_DA_PEQUENA = ["Dançante", "Docinho", "Bilhete", "Sofisticada", "Moda", "Chique", "Suave", "Atual",
   "Limpa", "Sereno", "Gravura", "Caneta", "Rabiscada"];
 
@@ -1042,6 +1044,9 @@ function montarLetra() {
   deslizante("aba-letra", "Espaço entre letras (pequena)", "espaco2", 0, 100);
   escolha("aba-letra", "Linha pequena", "maiusc2", [[false, "Normal"], [true, "MAIÚSCULAS"]]);
   escolha("aba-letra", "Letra da linha pequena", "fontePequena", [["", "Padrão"], ...LETRAS_DA_PEQUENA.map((n) => [n, n])]);
+  escolha("aba-letra", "Palavra entre *asteriscos* (frase grande)", "destaqueFonte",
+    [["", "Negrito"], ...LETRAS_DE_DESTAQUE.map((n) => [n, n])]);
+  deslizante("aba-letra", "Tamanho da palavra de destaque", "destaqueTam", 60, 220);
 }
 
 function montarControles() {
@@ -1070,7 +1075,7 @@ function montarControles() {
   deslizante("aba-montar", "Curvar o texto", "curva", -100, 100);
   montarLetra();
 
-  escolha("aba-efeitos", "Efeito na letra", "efeito", [["nenhum", "Nenhum"], ["relevo", "Relevo 3D"], ["longa", "Sombra longa"], ["adesivo", "Adesivo"], ["eco", "Eco"], ["ouro", "Ouro"], ["prata", "Prata"], ["rose", "Ouro rosé"]]);
+  escolha("aba-efeitos", "Efeito na letra", "efeito", [["nenhum", "Nenhum"], ["relevo", "Relevo 3D"], ["longa", "Sombra longa"], ["adesivo", "Adesivo"], ["eco", "Eco"], ["ouro", "Ouro"], ["prata", "Prata"], ["rose", "Ouro rosé"], ["recorte", "Recorte torto"]]);
   deslizante("aba-efeitos", "Estrelinhas de brilho", "estrelas", 0, 100);
   deslizante("aba-efeitos", "Sombra: força", "forca", 0, 100);
   deslizante("aba-efeitos", "Sombra: desfoque", "desfoque", 0, 100);
@@ -1089,7 +1094,10 @@ function montarControles() {
     [["coracoes", "Corações"], ["brilhos", "Brilhos"], ["sublinhado", "Sublinhado"], ["tracinhos", "Tracinhos"],
      ["sol", "Sol"], ["carinha", "Carinha"], ["amor", "Coração com raios"],
      ["aviao", "Avião"], ["malas", "Mala"], ["estrelas", "Estrelas"], ["rabisco", "Rabisco"],
-     ["cupcake", "Cupcake"], ["cafe", "Café"], ["sacola", "Sacola"], ["preco", "Preço"]],
+     ["cupcake", "Cupcake"], ["cafe", "Café"], ["sacola", "Sacola"], ["preco", "Preço"],
+     ["oval", "Oval à mão"], ["estrelao", "Estrela grande"], ["onda", "Risco ondulado"], ["seta", "Seta"],
+     ["camera", "Câmera"], ["novelo", "Novelo"], ["floreio", "Floreio com coração"], ["bolinha", "Bolinha antes"],
+     ["coracaoAntes", "Coração antes"]],
     (v) => estado.ajustes.enfeites.includes(v),
     (v) => {
       const lista = estado.ajustes.enfeites;
