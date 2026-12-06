@@ -1,0 +1,670 @@
+// App de figurinhas de texto
+// Tudo acontece no aparelho: nada é enviado para servidor.
+// O desenho da figurinha fica em desenho.js.
+
+// grande = linha principal | pequena = linha secundária
+// proporcao = tamanho da pequena em relação à grande | vao = espaço entre as linhas
+const ESTILOS = [
+  { nome: "Manuscrito fino", grupo: "assinatura",
+    grande: { fonte: "F Sacramento", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Montserrat", peso: 500, reserva: "sans-serif" },
+    proporcao: 0.30, vao: 0.08 },
+  { nome: "Caligrafia", grupo: "assinatura",
+    grande: { fonte: "F Great Vibes", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Playfair", peso: 600, reserva: "serif" },
+    proporcao: 0.31, vao: 0.07 },
+  { nome: "Pincel", grupo: "mao",
+    grande: { fonte: "F Satisfy", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Caveat", peso: 700, reserva: "cursive" },
+    proporcao: 0.46, vao: 0.07 },
+  { nome: "Marcador", grupo: "mao",
+    grande: { fonte: "F Permanent Marker", peso: 400, reserva: "fantasy" },
+    pequena: { fonte: "F Kalam", peso: 400, reserva: "cursive" },
+    proporcao: 0.40, vao: 0.12 },
+  { nome: "Retrô", grupo: "grossa",
+    grande: { fonte: "F Lobster", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 600, reserva: "sans-serif" },
+    proporcao: 0.32, vao: 0.10 },
+  { nome: "Moderno", grupo: "grossa",
+    grande: { fonte: "F Montserrat", peso: 800, reserva: "sans-serif" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.38, vao: 0.14 },
+  { nome: "Assinatura", grupo: "assinatura",
+    grande: { fonte: "F Mrs Saint", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Gochi", peso: 400, reserva: "cursive" },
+    proporcao: 0.36, vao: 0.05 },
+  { nome: "Romântico", grupo: "assinatura",
+    grande: { fonte: "F Alex Brush", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F DM Serif", peso: 400, reserva: "serif" },
+    proporcao: 0.31, vao: 0.08 },
+  { nome: "Elegante", grupo: "assinatura",
+    grande: { fonte: "F Allura", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Marcellus", peso: 400, reserva: "serif" },
+    proporcao: 0.31, vao: 0.08 },
+  { nome: "Delicado", grupo: "assinatura",
+    grande: { fonte: "F Parisienne", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.30, vao: 0.09 },
+  { nome: "Caderno", grupo: "mao",
+    grande: { fonte: "F Gloria", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Nothing", peso: 400, reserva: "cursive" },
+    proporcao: 0.55, vao: 0.12 },
+  { nome: "Impacto", grupo: "grossa",
+    grande: { fonte: "F Anton", peso: 400, reserva: "sans-serif" },
+    pequena: { fonte: "F Sacramento", peso: 400, reserva: "cursive" },
+    proporcao: 0.62, vao: 0.06 },
+  { nome: "Título", grupo: "grossa",
+    grande: { fonte: "F Bebas", peso: 400, reserva: "sans-serif" },
+    pequena: { fonte: "F Allura", peso: 400, reserva: "cursive" },
+    proporcao: 0.60, vao: 0.06 },
+  { nome: "Fofinho", grupo: "grossa",
+    grande: { fonte: "F Fredoka", peso: 600, reserva: "sans-serif" },
+    pequena: { fonte: "F Caveat", peso: 700, reserva: "cursive" },
+    proporcao: 0.50, vao: 0.08 },
+  { nome: "Vintage", grupo: "grossa",
+    grande: { fonte: "F Shrikhand", peso: 400, reserva: "fantasy" },
+    pequena: { fonte: "F Poppins", peso: 600, reserva: "sans-serif" },
+    proporcao: 0.32, vao: 0.12 },
+  { nome: "Revista", grupo: "elegante",
+    grande: { fonte: "F Abril", peso: 400, reserva: "serif" },
+    pequena: { fonte: "F Alex Brush", peso: 400, reserva: "cursive" },
+    proporcao: 0.55, vao: 0.06 },
+  { nome: "Clássico", grupo: "elegante",
+    grande: { fonte: "F DM Serif", peso: 400, reserva: "serif" },
+    pequena: { fonte: "F Parisienne", peso: 400, reserva: "cursive" },
+    proporcao: 0.52, vao: 0.07 },
+  { nome: "Luxo", grupo: "elegante",
+    grande: { fonte: "F Marcellus", peso: 400, reserva: "serif" },
+    pequena: { fonte: "F Mrs Saint", peso: 400, reserva: "cursive" },
+    proporcao: 0.70, vao: 0.05 },
+];
+
+const GRUPOS = [
+  ["todos", "Todos"], ["assinatura", "Assinatura"], ["mao", "Letra de mão"],
+  ["grossa", "Grossas"], ["elegante", "Elegantes"],
+];
+
+const CORES = [
+  ["Branco", "#ffffff"], ["Preto", "#16161a"], ["Rosa", "#f4a6b8"], ["Vermelho", "#e5484d"],
+  ["Amarelo", "#ffd84d"], ["Verde", "#7bd88f"], ["Azul", "#6cb8ff"],
+];
+
+// Ajustes de partida
+const PADRAO = {
+  cor: "#ffffff", cor2: "",
+  arranjo: "abaixo", alinhar: "centro", tam1: 100, tam2: 100, vao: 0, desloc: 0, giro: 0,
+  forca: 55, desfoque: 45, contorno: 0, corContorno: "#16161a", brilho: 0, corBrilho: "#f4a6b8",
+  etiqueta: "nenhuma", etiquetaOnde: "2", corEtiqueta: "#f4a6b8",
+  enfeites: [],
+  emojis: [], emojiPos: "depois", emojiTam: 100, borda: 40, corBorda: "#ffffff",
+};
+
+// Montagens prontas: partem do PADRAO e mudam só o que está aqui.
+// O texto e o estilo de letra escolhidos continuam os mesmos.
+const MONTAGENS = [
+  ["Simples", {}],
+  ["Assinatura", { arranjo: "encaixada", giro: -4, tam2: 105 }],
+  ["Faixa", { etiqueta: "faixa", vao: 4 }],
+  ["Balão", { etiqueta: "balao", corEtiqueta: "#ffffff", vao: 6 }],
+  ["Fita", { etiqueta: "fita", corEtiqueta: "#b8923a", enfeites: ["brilhos"] }],
+  ["Neon", { forca: 0, brilho: 70, corBrilho: "#ff5fa2" }],
+  ["Contorno", { contorno: 55, forca: 40 }],
+  ["Fofo", { arranjo: "encaixada", cor2: "#f4a6b8", enfeites: ["coracoes", "sublinhado"] }],
+];
+
+const EMOJIS_PRONTOS = [
+  ["Treino", "💪 🏋️ 🏃 🚴 🧘 🤸 👟 🥇 🏆 🔥 ⚡ 💦 🥗 🍌 💧 ⏱️"],
+  ["Café e doces", "☕ 🍰 🧁 🍩 🍪 🍫 🍓 🍒 🥐 🍞 🧀 🍕 🍔 🍷 🍹 🍦"],
+  ["Beleza e moda", "💅 💄 💋 👗 👠 👜 🕶️ 💍 👒 🎀 🌸 🌷 🪞 🧴 💇 👑"],
+  ["Lojas", "🛍️ 🛒 📦 🎁 🏷️ 💸 💳 💰 📲 🔗 👇 👉 ✅ ❗ 🚚 🤑"],
+  ["Amor e brilho", "❤️ 🤍 🖤 💖 💕 💗 💘 💝 ✨ ⭐ 🌟 💫 🦋 🌈 ☀️ 🌙"],
+  ["Carinhas", "😍 🥰 😂 🤣 😉 😎 🤩 🥳 😋 🤤 😴 🥱 😅 🙈 🙏 👏"],
+  ["Casa e trabalho", "🏡 🧹 🧺 🧼 🛋️ 🪴 💻 📱 📅 📌 📝 📚 🚗 ✈️ 👶 🐶"],
+].map(([nome, lista]) => [nome, lista.split(" ")]);
+const MAXIMO_DE_EMOJIS = 6;
+const CHAVES_DE_EMOJI = ["emojis", "emojiPos", "emojiTam", "borda", "corBorda"];
+
+const el = (id) => document.getElementById(id);
+const estado = {
+  estilo: 0, grupo: "todos", ajustes: { ...PADRAO },
+  categoria: 0, noTexto: false, campo: "linha2", tema: 0,
+};
+
+// Uma montagem pronta não apaga os emojis que a pessoa escolheu.
+function comMontagem(i) {
+  const novo = { ...PADRAO, ...MONTAGENS[i][1] };
+  for (const chave of CHAVES_DE_EMOJI) novo[chave] = estado.ajustes[chave];
+  return novo;
+}
+
+function lerOpcoes() {
+  return {
+    ...estado.ajustes,
+    enfeites: [...estado.ajustes.enfeites],
+    emojis: [...estado.ajustes.emojis],
+    linha1: el("linha1").value.trim(),
+    linha2: el("linha2").value.trim(),
+  };
+}
+
+function mostrarEm(destino, figura) {
+  destino.width = figura ? figura.width : 1;
+  destino.height = figura ? figura.height : 1;
+  if (figura) destino.getContext("2d").drawImage(figura, 0, 0);
+}
+
+// ---------- fontes ----------
+
+const fontesComFalha = new Set();
+
+async function carregarFontes(op) {
+  const amostra = `${op.linha1}${op.linha2}` || "Aa";
+  const partes = ESTILOS.flatMap((e) => [e.grande, e.pequena]);
+  await Promise.all(partes.map(async (p) => {
+    try {
+      const achadas = await document.fonts.load(`${p.peso} 100px "${p.fonte}"`, amostra);
+      if (!achadas.length && /[a-z]/i.test(amostra)) fontesComFalha.add(p.fonte);
+    } catch {
+      fontesComFalha.add(p.fonte);
+    }
+  }));
+}
+
+// ---------- tela ----------
+
+let pronto = null;      // PNG já preparado para salvar/copiar/compartilhar
+let versao = 0;
+let esperaCartoes, esperaPng;
+let rodadaDeCartoes = 0;
+
+function avisar(mensagem) { el("aviso").textContent = mensagem; }
+
+function avisoDeFontes() {
+  return fontesComFalha.size
+    ? "Algumas fontes não foram encontradas: a prévia usa letras provisórias."
+    : "";
+}
+
+function desenharPrevia() {
+  const op = lerOpcoes();
+  const figura = desenhar(ESTILOS[estado.estilo], op, 0.4);
+  mostrarEm(el("previa"), figura);
+  el("vazio").hidden = Boolean(figura);
+  for (const id of ["salvar", "copiar", "compartilhar"]) el(id).disabled = !figura;
+}
+
+// Desenha um cartão por vez, para a digitação não travar com muitos estilos.
+function desenharCartoes() {
+  desenharVisuais();
+  const op = lerOpcoes();
+  if (!op.linha1 && !op.linha2 && !op.emojis.length) op.linha1 = "Aa";
+  const fila = [...document.querySelectorAll("#estilos .cartao")]
+    .map((cartao, i) => ({ cartao, i }))
+    .filter(({ cartao }) => !cartao.hidden);
+  const minhaVez = ++rodadaDeCartoes;
+  const proximo = () => {
+    if (minhaVez !== rodadaDeCartoes || !fila.length) return;
+    const { cartao, i } = fila.shift();
+    mostrarEm(cartao.querySelector("canvas"), desenhar(ESTILOS[i], op, 0.14));
+    setTimeout(proximo, 0);
+  };
+  proximo();
+}
+
+function filtrar(grupo) {
+  estado.grupo = grupo;
+  document.querySelectorAll("#filtros .chip").forEach((b) => {
+    b.classList.toggle("ativo", b.dataset.grupo === grupo);
+    b.setAttribute("aria-pressed", b.dataset.grupo === grupo);
+  });
+  document.querySelectorAll("#estilos .cartao").forEach((cartao, i) => {
+    cartao.hidden = grupo !== "todos" && ESTILOS[i].grupo !== grupo;
+  });
+  el("estilos").scrollLeft = 0;
+}
+
+let agendado = false;
+async function atualizar() {
+  versao++;
+  pronto = null;
+  clearTimeout(esperaPng);
+  clearTimeout(esperaCartoes);
+  if (agendado) return;
+  agendado = true;
+  await carregarFontes(lerOpcoes());
+  requestAnimationFrame(() => {
+    agendado = false;
+    desenharPrevia();
+    avisar(avisoDeFontes());
+    clearTimeout(esperaCartoes);
+    clearTimeout(esperaPng);
+    esperaCartoes = setTimeout(desenharCartoes, 120);
+    // O PNG é preparado antes do toque: o iPhone só compartilha se for na hora.
+    esperaPng = setTimeout(() => prepararPng().catch(() => {}), 450);
+  });
+}
+
+function nomeDoArquivo(op) {
+  const limpo = (op.linha1 || op.linha2)
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `figurinha-${limpo || "texto"}.png`;
+}
+
+async function prepararPng() {
+  if (pronto) return pronto;
+  const minhaVersao = versao;
+  const op = lerOpcoes();
+  await carregarFontes(op);
+  const figura = desenhar(ESTILOS[estado.estilo], op, 1);
+  if (!figura) throw new Error("sem texto");
+  const blob = await new Promise((ok, erro) =>
+    figura.toBlob((b) => (b ? ok(b) : erro(new Error("falha ao gerar PNG"))), "image/png"));
+  const resultado = {
+    blob,
+    arquivo: new File([blob], nomeDoArquivo(op), { type: "image/png" }),
+    largura: figura.width,
+    altura: figura.height,
+  };
+  if (minhaVersao === versao) pronto = resultado;
+  return resultado;
+}
+
+function baixar(r) {
+  const url = URL.createObjectURL(r.blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = r.arquivo.name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+el("salvar").addEventListener("click", async () => {
+  try {
+    const r = pronto || await prepararPng();
+    baixar(r);
+    avisar(`PNG salvo (${r.largura} × ${r.altura}). Procure em Downloads.`);
+  } catch {
+    avisar("Não consegui gerar o PNG. Tente de novo.");
+  }
+});
+
+el("copiar").addEventListener("click", async () => {
+  if (!navigator.clipboard || !window.ClipboardItem) {
+    avisar("Este navegador não deixa copiar imagem. Use Salvar PNG.");
+    return;
+  }
+  try {
+    // A promessa vai direto para a área de transferência (exigência do iPhone).
+    const blob = pronto ? Promise.resolve(pronto.blob) : prepararPng().then((r) => r.blob);
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    avisar("Figurinha copiada. Agora é só colar.");
+  } catch {
+    avisar("Não foi possível copiar. Use Salvar PNG.");
+  }
+});
+
+el("compartilhar").addEventListener("click", async () => {
+  let r;
+  try {
+    r = pronto || await prepararPng();
+    if (!navigator.canShare || !navigator.canShare({ files: [r.arquivo] })) {
+      baixar(r);
+      avisar("Compartilhar não está disponível aqui, então baixei o PNG.");
+      return;
+    }
+    await navigator.share({ files: [r.arquivo] });
+  } catch (erro) {
+    if (erro.name === "AbortError") return; // a pessoa fechou a janela
+    if (!r) { avisar("Não consegui gerar o PNG. Tente de novo."); return; }
+    baixar(r);
+    avisar("Não deu para compartilhar, então baixei o PNG.");
+  }
+});
+
+// ---------- controles ----------
+
+const sincronizar = []; // funções que redesenham os controles a partir do estado
+
+function mudar(chave, valor) {
+  estado.ajustes[chave] = valor;
+  sincronizar.forEach((f) => f());
+  atualizar();
+}
+
+function criar(tag, classe, texto) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto) e.textContent = texto;
+  return e;
+}
+
+function deslizante(secao, rotulo, chave, min, max) {
+  const caixa = criar("label", "ajuste");
+  const entrada = criar("input");
+  const saida = criar("output");
+  entrada.type = "range";
+  entrada.min = min;
+  entrada.max = max;
+  entrada.addEventListener("input", () => mudar(chave, Number(entrada.value)));
+  caixa.append(criar("span", "", rotulo), entrada, saida);
+  el(secao).append(caixa);
+  sincronizar.push(() => { entrada.value = saida.textContent = estado.ajustes[chave]; });
+}
+
+function opcoes(secao, rotulo, itens, marcado, aoTocar) {
+  const caixa = criar("div", "grupo");
+  const fila = criar("div", "fila");
+  caixa.setAttribute("role", "group");
+  caixa.setAttribute("aria-label", rotulo);
+  caixa.append(criar("span", "rotulo", rotulo), fila);
+  for (const [valor, texto] of itens) {
+    const b = criar("button", "chip", texto);
+    b.type = "button";
+    b.addEventListener("click", () => aoTocar(valor));
+    fila.append(b);
+    sincronizar.push(() => {
+      b.classList.toggle("ativo", marcado(valor));
+      b.setAttribute("aria-pressed", marcado(valor));
+    });
+  }
+  el(secao).append(caixa);
+}
+
+function escolha(secao, rotulo, chave, itens) {
+  opcoes(secao, rotulo, itens, (v) => estado.ajustes[chave] === v, (v) => mudar(chave, v));
+}
+
+function paleta(secao, rotulo, chave, semCor) {
+  const caixa = criar("div", "grupo");
+  const fila = criar("div", "cores");
+  caixa.setAttribute("role", "group");
+  caixa.setAttribute("aria-label", rotulo);
+  caixa.append(criar("span", "rotulo", rotulo), fila);
+  const botao = (valor, nome, texto) => {
+    const b = criar("button", texto ? "chip" : "bolinha", texto);
+    b.type = "button";
+    if (!texto) b.style.background = valor;
+    b.title = nome;
+    b.setAttribute("aria-label", `${rotulo}: ${nome}`);
+    b.addEventListener("click", () => mudar(chave, valor));
+    fila.append(b);
+    sincronizar.push(() => b.classList.toggle("ativo", estado.ajustes[chave] === valor));
+  };
+  if (semCor) botao("", semCor, semCor);
+  CORES.forEach(([nome, cor]) => botao(cor, nome));
+  const livre = criar("label", "bolinha cor-livre");
+  const entrada = criar("input");
+  entrada.type = "color";
+  entrada.setAttribute("aria-label", `${rotulo}: outra cor`);
+  entrada.addEventListener("input", () => mudar(chave, entrada.value));
+  livre.append(entrada);
+  fila.append(livre);
+  sincronizar.push(() => {
+    const atual = estado.ajustes[chave];
+    livre.classList.toggle("ativo", atual !== "" && !CORES.some(([, c]) => c === atual));
+    if (atual) entrada.value = atual;
+  });
+  el(secao).append(caixa);
+}
+
+function escreverNoTexto(emoji) {
+  const campo = el(estado.campo);
+  const inicio = campo.selectionStart ?? campo.value.length;
+  const fim = campo.selectionEnd ?? inicio;
+  if (campo.value.length - (fim - inicio) + emoji.length > campo.maxLength) {
+    avisar("Essa linha está cheia. Apague algo ou escolha outra posição.");
+    return;
+  }
+  campo.setRangeText(emoji, inicio, fim, "end");
+  atualizar();
+}
+
+function tocarEmoji(emoji) {
+  if (estado.noTexto) { escreverNoTexto(emoji); return; }
+  if (estado.ajustes.emojis.length >= MAXIMO_DE_EMOJIS) {
+    avisar(`Cabem até ${MAXIMO_DE_EMOJIS} emojis. Apague um para trocar.`);
+    return;
+  }
+  mudar("emojis", [...estado.ajustes.emojis, emoji]);
+}
+
+function montarEmojis() {
+  const grade = criar("div", "emojis");
+  const mostrarCategoria = () => {
+    grade.replaceChildren(...EMOJIS_PRONTOS[estado.categoria][1].map((emoji) => {
+      const b = criar("button", "", emoji);
+      b.type = "button";
+      b.addEventListener("click", () => tocarEmoji(emoji));
+      return b;
+    }));
+  };
+  opcoes("aba-emoji", "Assunto", EMOJIS_PRONTOS.map(([nome], i) => [i, nome]),
+    (i) => estado.categoria === i,
+    (i) => { estado.categoria = i; mostrarCategoria(); sincronizar.forEach((f) => f()); });
+  el("aba-emoji").append(grade);
+  mostrarCategoria();
+
+  opcoes("aba-emoji", "Onde colocar",
+    [["antes", "Antes"], ["depois", "Depois"], ["acima", "Acima"], ["abaixo", "Abaixo"], ["texto", "Dentro do texto"]],
+    (v) => (v === "texto" ? estado.noTexto : !estado.noTexto && estado.ajustes.emojiPos === v),
+    (v) => {
+      estado.noTexto = v === "texto";
+      if (estado.noTexto) sincronizar.forEach((f) => f());
+      else mudar("emojiPos", v);
+    });
+
+  const linha = criar("div", "escolhidos");
+  const lista = criar("span");
+  const apagar = criar("button", "chip", "Apagar último");
+  const limpar = criar("button", "chip", "Limpar");
+  apagar.type = limpar.type = "button";
+  apagar.addEventListener("click", () => mudar("emojis", estado.ajustes.emojis.slice(0, -1)));
+  limpar.addEventListener("click", () => mudar("emojis", []));
+  linha.append(lista, apagar, limpar);
+  el("aba-emoji").append(linha);
+  sincronizar.push(() => {
+    const escolhidos = estado.ajustes.emojis;
+    lista.textContent = escolhidos.length ? escolhidos.join(" ") : "Nenhum emoji solto";
+    apagar.disabled = limpar.disabled = !escolhidos.length;
+  });
+
+  deslizante("aba-emoji", "Tamanho do emoji", "emojiTam", 50, 250);
+  deslizante("aba-emoji", "Borda de adesivo", "borda", 0, 100);
+  paleta("aba-emoji", "Cor da borda", "corBorda");
+
+  for (const id of ["linha1", "linha2"]) el(id).addEventListener("focus", () => { estado.campo = id; });
+}
+
+// ---------- temas ----------
+
+function ajustesDoVisual([, , ajustes]) {
+  return { ...PADRAO, ...ajustes };
+}
+
+const estiloDoVisual = ([, nome]) => ESTILOS.findIndex((e) => e.nome === nome);
+
+function aplicarVisual(visual) {
+  estado.estilo = estiloDoVisual(visual);
+  estado.ajustes = ajustesDoVisual(visual);
+  filtrar("todos");
+  const cartoes = [...el("estilos").children];
+  cartoes.forEach((c, i) => c.classList.toggle("ativo", i === estado.estilo));
+  const faixa = el("estilos");
+  faixa.scrollLeft = cartoes[estado.estilo].offsetLeft - cartoes[0].offsetLeft;
+  sincronizar.forEach((f) => f());
+  atualizar();
+}
+
+function usarFrase([linha1, linha2]) {
+  el("linha1").value = linha1;
+  el("linha2").value = linha2;
+  sincronizar.forEach((f) => f());
+  atualizar();
+}
+
+let rodadaDeVisuais = 0;
+function desenharVisuais() {
+  const minhaVez = ++rodadaDeVisuais;
+  if (el("aba-temas").hidden) return;
+  const texto = lerOpcoes();
+  const fila = TEMAS[estado.tema].visuais.map((visual, i) => ({ visual, i }));
+  const proximo = () => {
+    if (minhaVez !== rodadaDeVisuais || !fila.length) return;
+    const { visual, i } = fila.shift();
+    const op = { ...ajustesDoVisual(visual), linha1: texto.linha1, linha2: texto.linha2 };
+    if (!op.linha1 && !op.linha2) op.linha1 = "Aa";
+    const destino = document.querySelectorAll(".visuais canvas")[i];
+    mostrarEm(destino, desenhar(ESTILOS[estiloDoVisual(visual)], op, 0.12));
+    setTimeout(proximo, 0);
+  };
+  proximo();
+}
+
+function montarTemas() {
+  const visuais = criar("div", "visuais");
+  const frases = criar("div", "frases");
+
+  const mostrarTema = () => {
+    const tema = TEMAS[estado.tema];
+    visuais.replaceChildren(...tema.visuais.map((visual) => {
+      const b = criar("button", "cartao");
+      b.type = "button";
+      b.append(criar("canvas"), criar("span", "", visual[0]));
+      b.addEventListener("click", () => aplicarVisual(visual));
+      return b;
+    }));
+    visuais.scrollLeft = 0;
+    frases.replaceChildren(...tema.frases.map((frase) => {
+      const b = criar("button", "chip", frase[0]);
+      b.type = "button";
+      b.append(criar("small", "", frase[1]));
+      b.addEventListener("click", () => usarFrase(frase));
+      return b;
+    }));
+  };
+
+  opcoes("aba-temas", "Tema", TEMAS.map((t, i) => [i, t.nome]),
+    (i) => estado.tema === i,
+    (i) => {
+      estado.tema = i;
+      mostrarTema();
+      sincronizar.forEach((f) => f());
+      carregarFontes(lerOpcoes()).then(desenharVisuais);
+    });
+  el("aba-temas").append(
+    criar("span", "rotulo", "Visuais (mudam letra, cores e efeitos)"), visuais,
+    criar("span", "rotulo", "Frases (edite na aba Texto)"), frases);
+  mostrarTema();
+  sincronizar.push(() => {
+    visuais.querySelectorAll(".cartao").forEach((b, i) => {
+      const visual = TEMAS[estado.tema].visuais[i];
+      b.classList.toggle("ativo", estado.estilo === estiloDoVisual(visual)
+        && JSON.stringify(estado.ajustes) === JSON.stringify(ajustesDoVisual(visual)));
+    });
+  });
+}
+
+function montarControles() {
+  opcoes("aba-texto", "Montagens prontas", MONTAGENS.map(([nome], i) => [i, nome]),
+    (i) => JSON.stringify(estado.ajustes) === JSON.stringify(comMontagem(i)),
+    (i) => {
+      estado.ajustes = comMontagem(i);
+      sincronizar.forEach((f) => f());
+      atualizar();
+    });
+
+  paleta("aba-cor", "Linha 1", "cor");
+  paleta("aba-cor", "Linha 2", "cor2", "Igual");
+
+  escolha("aba-montar", "Segunda linha", "arranjo",
+    [["abaixo", "Abaixo"], ["encaixada", "Encaixada"], ["acima", "Acima"]]);
+  escolha("aba-montar", "Alinhamento", "alinhar",
+    [["esquerda", "Esquerda"], ["centro", "Centro"], ["direita", "Direita"]]);
+  deslizante("aba-montar", "Tamanho linha 1", "tam1", 50, 160);
+  deslizante("aba-montar", "Tamanho linha 2", "tam2", 50, 200);
+  deslizante("aba-montar", "Espaço", "vao", -50, 60);
+  deslizante("aba-montar", "Empurrar linha 2", "desloc", -50, 50);
+  deslizante("aba-montar", "Girar", "giro", -30, 30);
+
+  deslizante("aba-efeitos", "Sombra: força", "forca", 0, 100);
+  deslizante("aba-efeitos", "Sombra: desfoque", "desfoque", 0, 100);
+  deslizante("aba-efeitos", "Contorno", "contorno", 0, 100);
+  paleta("aba-efeitos", "Cor do contorno", "corContorno");
+  deslizante("aba-efeitos", "Brilho", "brilho", 0, 100);
+  paleta("aba-efeitos", "Cor do brilho", "corBrilho");
+
+  escolha("aba-enfeites", "Atrás do texto", "etiqueta",
+    [["nenhuma", "Nada"], ["faixa", "Faixa"], ["balao", "Balão"], ["fita", "Fita"]]);
+  escolha("aba-enfeites", "Em qual linha", "etiquetaOnde",
+    [["1", "Linha 1"], ["2", "Linha 2"], ["ambas", "As duas"]]);
+  paleta("aba-enfeites", "Cor do fundo", "corEtiqueta");
+  opcoes("aba-enfeites", "Enfeites (pode marcar vários)",
+    [["coracoes", "Corações"], ["brilhos", "Brilhos"], ["sublinhado", "Sublinhado"], ["tracinhos", "Tracinhos"]],
+    (v) => estado.ajustes.enfeites.includes(v),
+    (v) => {
+      const lista = estado.ajustes.enfeites;
+      mudar("enfeites", lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
+    });
+
+  montarEmojis();
+  montarTemas();
+
+  sincronizar.forEach((f) => f());
+
+  document.querySelectorAll("[data-aba]").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("[data-aba]").forEach((o) => {
+        o.classList.toggle("ativo", o === b);
+        o.setAttribute("aria-selected", o === b);
+        el(`aba-${o.dataset.aba}`).hidden = o !== b;
+      });
+      el("painel").scrollTop = 0;
+      desenharVisuais();
+    });
+  });
+}
+
+function montarTela() {
+  montarControles();
+
+  ESTILOS.forEach((estilo, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "cartao" + (i === estado.estilo ? " ativo" : "");
+    const nome = document.createElement("span");
+    nome.textContent = estilo.nome;
+    b.append(document.createElement("canvas"), nome);
+    b.addEventListener("click", () => {
+      estado.estilo = i;
+      document.querySelectorAll("#estilos .cartao").forEach((c) => c.classList.toggle("ativo", c === b));
+      sincronizar.forEach((f) => f());
+      atualizar();
+    });
+    el("estilos").append(b);
+  });
+
+  for (const [grupo, nome] of GRUPOS) {
+    const b = criar("button", "chip", nome);
+    b.type = "button";
+    b.dataset.grupo = grupo;
+    b.addEventListener("click", () => { filtrar(grupo); desenharCartoes(); });
+    el("filtros").append(b);
+  }
+  filtrar(estado.grupo);
+
+  el("linha1").addEventListener("input", atualizar);
+  el("linha2").addEventListener("input", atualizar);
+
+  document.querySelectorAll("[data-fundo]").forEach((b) => {
+    b.addEventListener("click", () => {
+      el("palco").className = `palco ${b.dataset.fundo}`;
+      document.querySelectorAll("[data-fundo]").forEach((o) => o.classList.toggle("ativo", o === b));
+    });
+  });
+}
+
+montarTela();
+atualizar();

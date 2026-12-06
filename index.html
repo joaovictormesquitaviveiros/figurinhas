@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d1e22">
+  <title>Figurinhas</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topo">
+      <h1>Figurinhas</h1>
+      <div class="fundos" role="group" aria-label="Fundo da prévia">
+        <button type="button" data-fundo="quadriculado" class="ativo">Xadrez</button>
+        <button type="button" data-fundo="escuro">Escuro</button>
+        <button type="button" data-fundo="claro">Claro</button>
+      </div>
+    </header>
+
+    <section id="palco" class="palco quadriculado">
+      <canvas id="previa" aria-label="Prévia da figurinha"></canvas>
+      <p id="vazio" hidden>Digite um texto para ver a figurinha</p>
+    </section>
+
+    <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
+
+    <nav class="abas" role="tablist">
+      <button type="button" role="tab" data-aba="temas" aria-selected="false">Temas</button>
+      <button type="button" role="tab" data-aba="texto" class="ativo" aria-selected="true">Texto</button>
+      <button type="button" role="tab" data-aba="cor" aria-selected="false">Cor</button>
+      <button type="button" role="tab" data-aba="montar" aria-selected="false">Montar</button>
+      <button type="button" role="tab" data-aba="efeitos" aria-selected="false">Efeitos</button>
+      <button type="button" role="tab" data-aba="enfeites" aria-selected="false">Enfeites</button>
+      <button type="button" role="tab" data-aba="emoji" aria-selected="false">Emoji</button>
+    </nav>
+
+    <div id="painel" class="painel">
+      <section id="aba-temas" hidden></section>
+      <section id="aba-texto">
+        <input id="linha1" type="text" maxlength="40" placeholder="Linha principal" aria-label="Linha principal" value="Manhãzinha" autocomplete="off">
+        <input id="linha2" type="text" maxlength="60" placeholder="Linha secundária (opcional)" aria-label="Linha secundária" value="só um café e já vou ☕" autocomplete="off">
+      </section>
+      <section id="aba-cor" hidden></section>
+      <section id="aba-montar" hidden></section>
+      <section id="aba-efeitos" hidden></section>
+      <section id="aba-enfeites" hidden></section>
+      <section id="aba-emoji" hidden></section>
+    </div>
+
+    <div class="filtros" id="filtros" role="group" aria-label="Tipo de letra"></div>
+    <section class="estilos" id="estilos" aria-label="Estilos"></section>
+
+    <footer class="acoes">
+      <button type="button" id="salvar" class="principal">Salvar PNG</button>
+      <button type="button" id="copiar">Copiar</button>
+      <button type="button" id="compartilhar">Compartilhar</button>
+    </footer>
+  </main>
+
+  <script src="desenho.js"></script>
+  <script src="temas.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

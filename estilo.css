@@ -1,0 +1,232 @@
+/* Fontes guardadas na pasta "fontes" (veja fontes/LEIA-ME.md) */
+@font-face { font-family: "F Sacramento"; src: url("fontes/Sacramento-Regular.ttf"); }
+@font-face { font-family: "F Great Vibes"; src: url("fontes/GreatVibes-Regular.ttf"); }
+@font-face { font-family: "F Satisfy"; src: url("fontes/Satisfy-Regular.ttf"); }
+@font-face { font-family: "F Permanent Marker"; src: url("fontes/PermanentMarker-Regular.ttf"); }
+@font-face { font-family: "F Lobster"; src: url("fontes/Lobster-Regular.ttf"); }
+@font-face { font-family: "F Playfair"; src: url("fontes/PlayfairDisplay.ttf"); font-weight: 400 900; }
+@font-face { font-family: "F Montserrat"; src: url("fontes/Montserrat.ttf"); font-weight: 100 900; }
+@font-face { font-family: "F Poppins"; src: url("fontes/Poppins-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "F Poppins"; src: url("fontes/Poppins-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "F Caveat"; src: url("fontes/Caveat.ttf"); font-weight: 400 700; }
+@font-face { font-family: "F Kalam"; src: url("fontes/Kalam-Regular.ttf"); }
+@font-face { font-family: "F Mrs Saint"; src: url("fontes/MrsSaintDelafield-Regular.ttf"); }
+@font-face { font-family: "F Allura"; src: url("fontes/Allura-Regular.ttf"); }
+@font-face { font-family: "F Alex Brush"; src: url("fontes/AlexBrush-Regular.ttf"); }
+@font-face { font-family: "F Parisienne"; src: url("fontes/Parisienne-Regular.ttf"); }
+@font-face { font-family: "F Gochi"; src: url("fontes/GochiHand-Regular.ttf"); }
+@font-face { font-family: "F Nothing"; src: url("fontes/NothingYouCouldDo.ttf"); }
+@font-face { font-family: "F Gloria"; src: url("fontes/GloriaHallelujah.ttf"); }
+@font-face { font-family: "F Anton"; src: url("fontes/Anton-Regular.ttf"); }
+@font-face { font-family: "F Bebas"; src: url("fontes/BebasNeue-Regular.ttf"); }
+@font-face { font-family: "F Fredoka"; src: url("fontes/Fredoka.ttf"); font-weight: 300 700; }
+@font-face { font-family: "F Shrikhand"; src: url("fontes/Shrikhand-Regular.ttf"); }
+@font-face { font-family: "F DM Serif"; src: url("fontes/DMSerifDisplay-Regular.ttf"); }
+@font-face { font-family: "F Marcellus"; src: url("fontes/Marcellus-Regular.ttf"); }
+@font-face { font-family: "F Abril"; src: url("fontes/AbrilFatface-Regular.ttf"); }
+
+:root {
+  --grafite: #1d1e22;
+  --painel: #272930;
+  --borda: #3a3d46;
+  --branco: #f5f5f7;
+  --apagado: #a9acb8;
+  --rosa: #f4a6b8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  background: #121316;
+  color: var(--branco);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+  background: var(--grafite);
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--rosa); outline-offset: 2px; }
+
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.topo h1 { font-size: 18px; color: var(--rosa); }
+.fundos { display: flex; gap: 4px; }
+.fundos button {
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.fundos button.ativo { border-color: var(--rosa); color: var(--rosa); }
+
+.palco {
+  flex: 1;
+  min-height: 190px;
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.palco canvas {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  object-fit: contain;
+}
+.palco p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 0 6px #000;
+}
+.quadriculado {
+  background: repeating-conic-gradient(#4a4c55 0 25%, #36383f 0 50%) 0 0 / 22px 22px;
+}
+.escuro { background: #0c0d10; }
+.claro { background: #e9e6e1; }
+
+.aviso { font-size: 12px; color: var(--rosa); text-align: center; }
+.aviso:empty { display: none; }
+
+.abas { display: flex; gap: 2px; overflow-x: auto; flex: 0 0 auto; }
+.abas button {
+  flex: 1 0 auto;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid var(--borda);
+  padding: 8px 4px;
+  font-size: 12px;
+  color: var(--apagado);
+}
+.abas button.ativo { color: var(--rosa); border-color: var(--rosa); }
+
+.painel { height: 200px; overflow-y: auto; padding: 4px; }
+.painel section { display: flex; flex-direction: column; gap: 10px; }
+.painel input[type="text"] {
+  width: 100%;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  color: var(--branco);
+  font: inherit;
+  font-size: 16px; /* 16px evita o zoom automático no iPhone */
+  padding: 9px 12px;
+}
+
+.grupo { display: flex; flex-direction: column; gap: 5px; }
+.rotulo { font-size: 12px; color: var(--apagado); }
+.fila { display: flex; gap: 6px; overflow-x: auto; padding: 3px; }
+.chip {
+  flex: 0 0 auto;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 13px;
+}
+.chip.ativo { border-color: var(--rosa); color: var(--rosa); }
+
+.cores { display: flex; align-items: center; gap: 9px; overflow-x: auto; padding: 5px; }
+.bolinha {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--borda);
+}
+.bolinha.ativo { box-shadow: 0 0 0 2px var(--grafite), 0 0 0 4px var(--rosa); }
+.cor-livre {
+  position: relative;
+  background: conic-gradient(#f55, #fd5, #5d5, #5cf, #a6f, #f55);
+}
+.cor-livre input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+.ajuste {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 118px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--apagado);
+}
+.ajuste input { width: 100%; accent-color: var(--rosa); }
+.ajuste output { text-align: right; }
+
+.filtros { display: flex; gap: 6px; overflow-x: auto; padding: 3px; flex: 0 0 auto; }
+.filtros .chip { padding: 5px 11px; font-size: 12px; }
+
+.emojis { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; flex: 0 0 auto; }
+.emojis button {
+  background: var(--painel);
+  border: 0;
+  border-radius: 8px;
+  padding: 5px 0;
+  font-size: 21px;
+  line-height: 1.2;
+}
+.emojis button:active { background: var(--borda); }
+.escolhidos { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.escolhidos span { flex: 1; min-width: 0; font-size: 13px; color: var(--apagado); overflow: hidden; white-space: nowrap; }
+
+.visuais { display: flex; gap: 8px; overflow-x: auto; padding: 3px; flex: 0 0 auto; }
+.visuais .cartao { flex-basis: 108px; }
+.visuais .cartao canvas { height: 44px; }
+.frases { display: flex; flex-wrap: wrap; gap: 6px; }
+.frases .chip { border-radius: 10px; text-align: left; line-height: 1.35; flex: 1 1 140px; }
+.frases small { display: block; color: var(--apagado); }
+
+.estilos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 3px;
+}
+.cartao {
+  flex: 0 0 128px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: #44464f;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 6px;
+  transition: border-color .2s, transform .2s;
+}
+.cartao.ativo { border-color: var(--rosa); transform: translateY(-2px); }
+.cartao canvas { width: 100%; height: 66px; object-fit: contain; }
+.cartao span { font-size: 11px; }
+
+.acoes { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 8px; }
+.acoes button {
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 13px 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.acoes .principal { background: var(--rosa); border-color: var(--rosa); color: #2a1218; }
+.acoes button:disabled { opacity: .45; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cartao { transition: none; }
+}
