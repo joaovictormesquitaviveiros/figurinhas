@@ -530,3 +530,12 @@ button:active:not(:disabled) { filter: brightness(1.05); }
 
 #controlesDaFoto .fila { flex-wrap: wrap; overflow: visible; }
 #telaModelos .visuais { grid-auto-flow: row dense; }
+
+/* enfeites soltos na foto */
+.grade-soltos { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+.grade-soltos .solto { height: 52px; display: grid; place-items: center; padding: 2px; border: 1px solid var(--borda); border-radius: 12px; background: linear-gradient(135deg, #3d2e45, #241b2b); font-size: 26px; cursor: pointer; }
+.grade-soltos canvas { width: 44px; height: 44px; }
+.barra-solto { position: absolute; left: 0; right: 0; bottom: 56px; display: flex; justify-content: center; gap: 6px; z-index: 3; }
+.barra-solto[hidden] { display: none; }
+.barra-solto .chip { min-width: 44px; background: var(--superficie); }
+.barra-solto .chip.ativo { background: var(--degrade, var(--rosa)); }

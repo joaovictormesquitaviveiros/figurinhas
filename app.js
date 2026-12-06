@@ -435,7 +435,7 @@ function desenharPrevia() {
   if (foto) comporPrevia();
   else mostrarEm(el("previa"), figura);
   el("vazio").hidden = Boolean(figura || foto);
-  for (const id of ["salvar", "copiar", "compartilhar"]) el(id).disabled = !figura;
+  for (const id of ["salvar", "copiar", "compartilhar"]) el(id).disabled = !(figura || (foto && foto.soltos.length));
   if (foto) el("copiar").disabled = true;
 }
 

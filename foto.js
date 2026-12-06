@@ -29,7 +29,7 @@ async function abrirFoto(arquivo) {
     const base = reduzir(img, img.naturalWidth, img.naturalHeight, LADO_MAXIMO_DA_FOTO);
     const mini = reduzir(base, base.width, base.height, LADO_DA_PREVIA);
     soltarFoto();
-    foto = { base, mini, x: 0.5, y: 0.2, k: null, giro: 0, mexida: false, reforco: true, fixas: [], tracos: [] };
+    foto = { base, mini, x: 0.5, y: 0.2, k: null, giro: 0, mexida: false, reforco: true, fixas: [], tracos: [], soltos: [] };
     mostrarModoFoto();
     aoAbrirFoto();
     atualizar();
@@ -42,6 +42,7 @@ async function abrirFoto(arquivo) {
 
 function soltarFoto() {
   if (!foto) return;
+  selecionarSolto(null);
   pincel.ligado = false;
   el("palco").removeAttribute("data-desenho");
   foto.base.width = foto.mini.width = 0; // libera a memória do aparelho
@@ -200,6 +201,7 @@ function desenharSobre(ctx, fundo, figura, largura, fator, fixas = []) {
   desenharTracos(ctx, fundo.width, fundo.height);
   for (const o of fixas) desenharItem(ctx, fundo, o.figura, o.largura * fator, o.x, o.y, o.giro);
   if (figura) desenharItem(ctx, fundo, figura, largura * fator, foto.x, foto.y, foto.giro);
+  for (const s of foto.soltos) desenharItem(ctx, fundo, s.figura, s.w * fundo.width, s.x, s.y, s.giro);
 }
 
 const fixasDaPrevia = () => foto.fixas.map((o) => ({
@@ -216,6 +218,7 @@ function comporPrevia() {
   if (figuraNaPrevia && foto.k === null) ajustarAoCentro();
   desenharSobre(tela.getContext("2d"), foto.mini, figuraNaPrevia,
     figuraNaPrevia ? larguraNaFoto() : 0, foto.mini.width / foto.base.width, fixasDaPrevia());
+  marcarSolto(tela.getContext("2d"), foto.mini);
 }
 
 function ajustarAoCentro() {
@@ -254,7 +257,7 @@ function miniaturaNaFoto(figura) {
 function montarFotoPronta(op) {
   const escala = Math.min(1.6, Math.max(0.25, foto.k || 1));
   const figura = desenhar(ESTILOS[estado.estilo], op, escala);
-  if (!figura) return null;
+  if (!figura && !foto.soltos.length && !foto.fixas.length) return null;
   if (foto.k === null) comporPrevia();
   const saida = novoCanvas(foto.base.width, foto.base.height);
   const finais = foto.fixas.map((o) => {
@@ -264,7 +267,7 @@ function montarFotoPronta(op) {
     const fig = desenhar(ESTILOS.find((e) => e.nome === o.item.estilo), itemOp, esc);
     return { figura: fig, largura: (fig.width / esc) * o.k, x: o.x, y: o.y, giro: o.giro };
   });
-  desenharSobre(saida.getContext("2d"), foto.base, figura, (figura.width / escala) * foto.k, 1, finais);
+  desenharSobre(saida.getContext("2d"), foto.base, figura, figura ? (figura.width / escala) * foto.k : 0, 1, finais);
   return saida;
 }
 
@@ -398,7 +401,12 @@ function ligarGestos() {
       mexeuNaFoto();
       return;
     }
-    if (dedos.size === 0 && !pontoNaFrase(ponto, foto) ) {
+    if (dedos.size === 0) {
+      const antes = soltoAtivo;
+      selecionarSolto(soltoNoPonto(ponto));
+      if (antes !== soltoAtivo) mexeuNaFoto();
+    }
+    if (dedos.size === 0 && !soltoAtivo && !pontoNaFrase(ponto, foto) ) {
       const i = fraseNoPonto(ponto);
       if (i >= 0) { trocarDeFrase(i); return; }
     }
@@ -413,21 +421,25 @@ function ligarGestos() {
     }
     if (!foto || !dedos.has(e.pointerId)) return;
     const antes = dedos.get(e.pointerId);
+    const alvo = soltoAtivo || foto; // o enfeite escolhido ou a frase
     if (dedos.size === 1) {
       const agora = pontoNaFoto(e);
-      foto.x = limitar(foto.x + agora.x - antes.x);
-      foto.y = limitar(foto.y + agora.y - antes.y);
-      foto.mexida = true;
+      alvo.x = limitar(alvo.x + agora.x - antes.x);
+      alvo.y = limitar(alvo.y + agora.y - antes.y);
+      if (alvo === foto) foto.mexida = true;
       dedos.set(e.pointerId, agora);
     } else {
       const p0 = par();
       dedos.set(e.pointerId, pontoNaFoto(e));
       const p1 = par();
-      foto.mexida = true;
-      foto.x = limitar(foto.x + p1.x - p0.x);
-      foto.y = limitar(foto.y + p1.y - p0.y);
-      if (p0.dist > 0) aumentar(p1.dist / p0.dist);
-      foto.giro = darVolta(foto.giro + ((p1.ang - p0.ang) * 180) / Math.PI);
+      if (alvo === foto) foto.mexida = true;
+      alvo.x = limitar(alvo.x + p1.x - p0.x);
+      alvo.y = limitar(alvo.y + p1.y - p0.y);
+      if (p0.dist > 0) {
+        if (alvo === foto) aumentar(p1.dist / p0.dist);
+        else aumentarSolto(alvo, p1.dist / p0.dist);
+      }
+      alvo.giro = darVolta(alvo.giro + ((p1.ang - p0.ang) * 180) / Math.PI);
     }
     mexeuNaFoto();
   });
@@ -442,7 +454,9 @@ function ligarGestos() {
   tela.addEventListener("wheel", (e) => {
     if (!foto) return;
     e.preventDefault();
-    aumentar(e.deltaY < 0 ? 1.06 : 1 / 1.06);
+    const fator = e.deltaY < 0 ? 1.06 : 1 / 1.06;
+    if (soltoAtivo) aumentarSolto(soltoAtivo, fator);
+    else aumentar(fator);
     mexeuNaFoto();
   }, { passive: false });
 }
@@ -571,6 +585,7 @@ function montarFoto() {
   el("aba-foto").append(topo,
     criar("span", "rotulo", "Arraste o texto com um dedo. Com dois, aumente e gire. A foto não sai do aparelho."),
     controles);
+  montarSoltos(controles);
   montarSugestoes(el("aba-foto"));
 
   el("botaoFoto").addEventListener("click", () => (foto ? tirarFoto() : entrada.click()));
