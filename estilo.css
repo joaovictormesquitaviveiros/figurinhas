@@ -25,6 +25,19 @@
 @font-face { font-family: "F Bungee Shade"; src: url("fontes/BungeeShade-Regular.ttf"); font-weight: 400; font-style: normal; }
 @font-face { font-family: "F Fascinate"; src: url("fontes/Fascinate-Regular.ttf"); font-weight: 400; font-style: normal; }
 @font-face { font-family: "F Yellowtail"; src: url("fontes/Yellowtail-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Just Another"; src: url("fontes/JustAnotherHand-Regular.ttf"); }
+@font-face { font-family: "F Archivo"; src: url("fontes/ArchivoBlack-Regular.ttf"); }
+@font-face { font-family: "F Birthstone"; src: url("fontes/Birthstone-Regular.ttf"); }
+@font-face { font-family: "F Covered"; src: url("fontes/CoveredByYourGrace.ttf"); }
+@font-face { font-family: "F Forum"; src: url("fontes/Forum-Regular.ttf"); }
+@font-face { font-family: "F Gaegu"; src: url("fontes/Gaegu-Regular.ttf"); }
+@font-face { font-family: "F Gilda"; src: url("fontes/GildaDisplay-Regular.ttf"); }
+@font-face { font-family: "F Herr Von"; src: url("fontes/HerrVonMuellerhoff-Regular.ttf"); }
+@font-face { font-family: "F Mansalva"; src: url("fontes/Mansalva-Regular.ttf"); }
+@font-face { font-family: "F Mea Culpa"; src: url("fontes/MeaCulpa-Regular.ttf"); }
+@font-face { font-family: "F Nanum Pen"; src: url("fontes/NanumPenScript-Regular.ttf"); }
+@font-face { font-family: "F Sedgwick"; src: url("fontes/SedgwickAveDisplay-Regular.ttf"); }
+@font-face { font-family: "F Zeyada"; src: url("fontes/Zeyada.ttf"); }
 @font-face { font-family: "F Playfair"; src: url("fontes/PlayfairDisplay.ttf"); font-weight: 400 900; }
 @font-face { font-family: "F Montserrat"; src: url("fontes/Montserrat.ttf"); font-weight: 100 900; }
 @font-face { font-family: "F Poppins"; src: url("fontes/Poppins-Regular.ttf"); font-weight: 400; }
