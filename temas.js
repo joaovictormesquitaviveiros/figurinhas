@@ -357,3 +357,20 @@ const TEMAS = [
     ],
   },
 ];
+
+// Estilos básicos saíram da galeria: os modelos antigos usam letras mais diferentes.
+const SUBSTITUTOS = {
+  "Moderno": ["Bloco", "Estampa"], "Retrô": ["Cinema", "Sombra 3D"], "Impacto": ["Gordinha", "Bloco"],
+  "Título": ["Estampa", "Moda forte"], "Surf": ["Pincelada", "Pincel largo"], "Suave": ["Balão", "Bolhas"],
+  "Atual": ["Capa", "Editorial"], "Minimal": ["Charme", "Passarela"], "Limpa": ["Editorial", "Capa"],
+  "Sereno": ["Passarela", "Charme"], "Cartaz": ["Moda forte", "Teatro"], "Gibi": ["Bolhão", "Gordinha"],
+  "Pincel": ["Pincel largo", "Pincelada"], "Delicado": ["Assinatura retrô", "Pincel fino"],
+  "Dançante": ["Pincelada", "Assinatura retrô"], "Caligrafia": ["Assinatura retrô", "Pincel fino"],
+  "Fofinho": ["Balão", "Bolhas"], "Amiguinha": ["Bolhas", "Balão"], "Redondinha": ["Balão", "Pincel largo"],
+  "Praiana": ["Bolhas", "Pincelada"], "Marcador": ["Giz seco", "Pincel largo"],
+  "Manuscrito fino": ["Pincel fino", "Assinatura retrô"], "Fininha": ["Pincel fino", "Tinta"],
+  "Docinho": ["Assinatura retrô", "Pincelada"],
+};
+let contadorDeSubstitutos = 0;
+const trocarEstilo = (nome) => SUBSTITUTOS[nome] ? SUBSTITUTOS[nome][contadorDeSubstitutos++ % 2] : nome;
+for (const tema of TEMAS) for (const v of tema.visuais) v[1] = trocarEstilo(v[1]);

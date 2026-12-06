@@ -4,6 +4,27 @@
 @font-face { font-family: "F Satisfy"; src: url("fontes/Satisfy-Regular.ttf"); }
 @font-face { font-family: "F Permanent Marker"; src: url("fontes/PermanentMarker-Regular.ttf"); }
 @font-face { font-family: "F Lobster"; src: url("fontes/Lobster-Regular.ttf"); }
+@font-face { font-family: "F Fraunces I"; src: url("fontes/Fraunces-Italic.ttf"); font-weight: 100 900; font-style: italic; }
+@font-face { font-family: "F Playfair I"; src: url("fontes/PlayfairItalic.ttf"); font-weight: 400 900; font-style: italic; }
+@font-face { font-family: "F DM Serif I"; src: url("fontes/DMSerifItalic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "F Bodoni I"; src: url("fontes/BodoniItalic.ttf"); font-weight: 400 900; font-style: italic; }
+@font-face { font-family: "F Gloock"; src: url("fontes/Gloock-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Rozha"; src: url("fontes/RozhaOne-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Limelight"; src: url("fontes/Limelight-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Bagel"; src: url("fontes/BagelFatOne-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Chango"; src: url("fontes/Chango-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Modak"; src: url("fontes/Modak-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Rubik Bubbles"; src: url("fontes/RubikBubbles-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Gasoek"; src: url("fontes/GasoekOne-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Rock Salt"; src: url("fontes/RockSalt-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Nanum Brush"; src: url("fontes/NanumBrush-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Yuji Boku"; src: url("fontes/YujiBoku-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Kaushan"; src: url("fontes/Kaushan-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Caveat Brush"; src: url("fontes/CaveatBrush-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Monoton"; src: url("fontes/Monoton-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Bungee Shade"; src: url("fontes/BungeeShade-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Fascinate"; src: url("fontes/Fascinate-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Yellowtail"; src: url("fontes/Yellowtail-Regular.ttf"); font-weight: 400; font-style: normal; }
 @font-face { font-family: "F Playfair"; src: url("fontes/PlayfairDisplay.ttf"); font-weight: 400 900; }
 @font-face { font-family: "F Montserrat"; src: url("fontes/Montserrat.ttf"); font-weight: 100 900; }
 @font-face { font-family: "F Poppins"; src: url("fontes/Poppins-Regular.ttf"); font-weight: 400; }
