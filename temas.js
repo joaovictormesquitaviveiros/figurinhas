@@ -135,6 +135,8 @@ const TEMAS = [
       ["Verão", "Praiana", { cor: "#ffd84d", cor2: "#ffffff", enfeites: ["sol"], vao: 8 }],
       ["Look", "Redondinha", { etiqueta: "pilula", corEtiqueta: "#f4a6b8", enfeites: ["brilhos"], vao: 8 }],
       ["Neon", "Amiguinha", { forca: 0, brilho: 60, corBrilho: "#ff5fa2", vao: 8 }],
+      ["Pôr do sol", "Praiana", { degrade: "#ffd36b,#ff5f9e", anguloDegrade: 90, vao: 8 }],
+      ["Algodão-doce", "Amiguinha", { degrade: "#ff9ecb,#9ec5ff", anguloDegrade: 0, vao: 8 }],
       ["Viagem", "Redondinha", { etiqueta: "vidro", corEtiqueta: "#16161a", emojis: ["✈️"], emojiPos: "acima", vao: 8 }],
     ],
     frases: [

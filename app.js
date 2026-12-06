@@ -113,6 +113,7 @@ const PADRAO = {
   etiqueta: "nenhuma", etiquetaOnde: "2", corEtiqueta: "#f4a6b8",
   enfeites: [],
   emojis: [], emojiPos: "depois", emojiTam: 100, borda: 40, corBorda: "#ffffff",
+  degrade: "", anguloDegrade: 90,
 };
 
 // Montagens prontas: partem do PADRAO e mudam só o que está aqui.
@@ -610,6 +611,38 @@ function montarTemas() {
   });
 }
 
+// Pares de cores para o degradê do texto.
+const DEGRADES = [
+  ["Pôr do sol", "#ffb36b,#ff5f9e"], ["Algodão-doce", "#ff9ecb,#9ec5ff"], ["Aurora", "#8ef0d0,#a58bea"],
+  ["Ouro rosé", "#f9d29a,#e58aa8"], ["Oceano", "#6cb8ff,#7bf0e0"], ["Fogo", "#ffd84d,#ff5f4d"],
+  ["Lavanda", "#d9c2ff,#f9a8d4"], ["Menta", "#b8f2c8,#7bc0ff"],
+];
+
+function montarDegrades() {
+  const caixa = criar("div", "grupo");
+  const fila = criar("div", "cores");
+  caixa.setAttribute("role", "group");
+  caixa.setAttribute("aria-label", "Degradê no texto");
+  caixa.append(criar("span", "rotulo", "Degradê no texto"), fila);
+  const botao = (valor, nome, texto) => {
+    const b = criar("button", texto ? "chip" : "bolinha", texto);
+    b.type = "button";
+    if (!texto) b.style.background = `linear-gradient(135deg, ${valor.split(",")[0]}, ${valor.split(",")[1]})`;
+    b.title = nome;
+    b.setAttribute("aria-label", `Degradê: ${nome}`);
+    b.addEventListener("click", () => mudar("degrade", valor));
+    fila.append(b);
+    sincronizar.push(() => {
+      b.classList.toggle("ativo", estado.ajustes.degrade === valor);
+      b.setAttribute("aria-pressed", estado.ajustes.degrade === valor);
+    });
+  };
+  botao("", "sem degradê", "Sem");
+  DEGRADES.forEach(([nome, valor]) => botao(valor, nome));
+  el("aba-cor").append(caixa);
+  escolha("aba-cor", "Direção do degradê", "anguloDegrade", [[0, "Horizontal"], [90, "Vertical"], [45, "Diagonal"]]);
+}
+
 function montarControles() {
   opcoes("aba-texto", "Montagens prontas", MONTAGENS.map(([nome], i) => [i, nome]),
     (i) => JSON.stringify(estado.ajustes) === JSON.stringify(comMontagem(i)),
@@ -622,6 +655,7 @@ function montarControles() {
 
   paleta("aba-cor", "Frase principal", "cor");
   paleta("aba-cor", "Linha pequena", "cor2", "Igual");
+  montarDegrades();
 
   escolha("aba-montar", "Linha pequena", "arranjo",
     [["abaixo", "Abaixo"], ["encaixada", "Encaixada"], ["acima", "Acima"]]);
@@ -675,14 +709,12 @@ function montarControles() {
     });
   });
 
-  // menu do rodapé: Criar e Ajustar abrem a última seção usada em cada um
+  // passos: cada um abre a última seção usada nele
   document.querySelectorAll("[data-nav]").forEach((n) => {
-    if (n.dataset.aba) return; // Foto e Salvos já são seções
-    n.addEventListener("click", () => {
-      const aba = ultimaAba[n.dataset.nav] || SECOES[n.dataset.nav][0];
-      document.querySelector(`#subabas [data-aba="${aba}"]`).click();
-    });
+    n.addEventListener("click", () => abrirPasso(n.dataset.nav));
   });
+  el("passoVoltar").addEventListener("click", () => abrirPasso(PASSOS[Math.max(0, passoAtual() - 1)]));
+  el("passoProximo").addEventListener("click", () => abrirPasso(PASSOS[Math.min(PASSOS.length - 1, passoAtual() + 1)]));
 
   const expandir = el("botaoExpandir");
   expandir.addEventListener("click", () => {
@@ -693,33 +725,42 @@ function montarControles() {
   document.querySelector('#subabas [data-aba="texto"]').click();
 }
 
-// ---------- menu em dois níveis ----------
+// ---------- os 3 passos ----------
 
-// Cada botão do rodapé reúne algumas seções do painel.
+// Cada passo reúne algumas seções do painel.
+const PASSOS = ["escrever", "estilo", "salvar"];
 const SECOES = {
-  criar: ["texto", "estilos", "temas"],
-  ajustar: ["cor", "montar", "efeitos", "enfeites", "emoji"],
-  foto: ["foto"],
-  salvos: ["salvos"],
+  escrever: ["texto", "foto"],
+  estilo: ["temas", "estilos", "cor", "montar", "efeitos", "enfeites", "emoji"],
+  salvar: ["salvar", "salvos"],
 };
 const ultimaAba = {};
+let grupoAtual = "escrever";
+const passoAtual = () => PASSOS.indexOf(grupoAtual);
+
+function abrirPasso(grupo) {
+  const aba = ultimaAba[grupo] || SECOES[grupo][0];
+  document.querySelector(`#subabas [data-aba="${aba}"]`).click();
+}
 
 function mostrarGrupo(aba) {
   const grupo = Object.keys(SECOES).find((g) => SECOES[g].includes(aba));
+  grupoAtual = grupo;
   ultimaAba[grupo] = aba;
-  document.querySelectorAll("[data-nav]").forEach((n) => {
-    n.classList.toggle("ativo", n.dataset.nav === grupo);
-    n.setAttribute("aria-selected", n.dataset.nav === grupo);
+  const posicao = PASSOS.indexOf(grupo);
+  document.querySelectorAll("[data-nav]").forEach((n, i) => {
+    n.classList.toggle("ativo", i === posicao);
+    n.classList.toggle("feito", i < posicao);
+    n.setAttribute("aria-selected", i === posicao);
   });
-  const comSubabas = SECOES[grupo].length > 1;
-  el("barraPainel").hidden = false;
+  el("passos").style.setProperty("--progresso", posicao / (PASSOS.length - 1));
   document.querySelectorAll("#subabas [data-aba]").forEach((s) => {
     s.hidden = !SECOES[grupo].includes(s.dataset.aba);
   });
-  el("subabas").hidden = !comSubabas;
-  const titulo = el("tituloDaSecao");
-  titulo.hidden = comSubabas;
-  titulo.textContent = grupo === "foto" ? "Foto e sugestões" : grupo === "salvos" ? "Favoritos e últimos" : "";
+  const ultimo = posicao === PASSOS.length - 1;
+  el("passoVoltar").hidden = posicao === 0;
+  el("passoProximo").hidden = ultimo;
+  el("passoVoltar").classList.toggle("so-um", ultimo);
 }
 
 function montarTela() {

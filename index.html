@@ -19,13 +19,13 @@
     <header class="topo">
       <h1>Figurinhas</h1>
       <div class="fundos" role="group" aria-label="Fundo da prévia">
-        <button type="button" data-fundo="quadriculado" class="ativo">Xadrez</button>
-        <button type="button" data-fundo="escuro">Escuro</button>
+        <button type="button" data-fundo="quadriculado">Xadrez</button>
+        <button type="button" data-fundo="escuro" class="ativo">Escuro</button>
         <button type="button" data-fundo="claro">Claro</button>
       </div>
     </header>
 
-    <section id="palco" class="palco quadriculado">
+    <section id="palco" class="palco escuro">
       <canvas id="previa" aria-label="Prévia da figurinha"></canvas>
       <button type="button" id="botaoFavorito" class="botao-favorito">♡ Favoritar</button>
       <button type="button" id="botaoFoto" class="botao-foto">📷 Foto</button>
@@ -35,22 +35,38 @@
 
     <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
 
+    <nav class="passos" id="passos" role="tablist" aria-label="Passos">
+      <button type="button" role="tab" data-nav="escrever" class="ativo" aria-selected="true"><span class="numero">1</span>Escrever</button>
+      <button type="button" role="tab" data-nav="estilo" aria-selected="false"><span class="numero">2</span>Estilo</button>
+      <button type="button" role="tab" data-nav="salvar" aria-selected="false"><span class="numero">3</span>Salvar</button>
+    </nav>
+
     <div class="barra-painel" id="barraPainel">
       <nav class="subabas" id="subabas" role="tablist" aria-label="Seções">
         <button type="button" role="tab" data-aba="texto" class="ativo" aria-selected="true">Texto</button>
-        <button type="button" role="tab" data-aba="estilos" aria-selected="false">Letras</button>
-        <button type="button" role="tab" data-aba="temas" aria-selected="false">Temas</button>
-        <button type="button" role="tab" data-aba="cor" aria-selected="false" hidden>Cor</button>
-        <button type="button" role="tab" data-aba="montar" aria-selected="false" hidden>Montar</button>
+        <button type="button" role="tab" data-aba="foto" aria-selected="false">Foto</button>
+        <button type="button" role="tab" data-aba="temas" aria-selected="false" hidden>Modelos</button>
+        <button type="button" role="tab" data-aba="estilos" aria-selected="false" hidden>Letras</button>
+        <button type="button" role="tab" data-aba="cor" aria-selected="false" hidden>Cores</button>
+        <button type="button" role="tab" data-aba="montar" aria-selected="false" hidden>Posição</button>
         <button type="button" role="tab" data-aba="efeitos" aria-selected="false" hidden>Efeitos</button>
         <button type="button" role="tab" data-aba="enfeites" aria-selected="false" hidden>Enfeites</button>
-        <button type="button" role="tab" data-aba="emoji" aria-selected="false" hidden>Emoji</button>
+        <button type="button" role="tab" data-aba="emoji" aria-selected="false" hidden>Emojis</button>
+        <button type="button" role="tab" data-aba="salvar" aria-selected="false" hidden>Salvar</button>
+        <button type="button" role="tab" data-aba="salvos" aria-selected="false" hidden>Favoritos</button>
       </nav>
       <span class="titulo-da-secao" id="tituloDaSecao" hidden></span>
       <button type="button" id="botaoExpandir" class="expandir" aria-expanded="false" aria-label="Aumentar o painel" title="Aumentar o painel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
     </div>
 
     <div id="painel" class="painel">
+      <section id="aba-salvar" hidden>
+    <div class="acoes">
+      <button type="button" id="salvar" class="principal">Salvar PNG</button>
+      <button type="button" id="copiar">Copiar</button>
+      <button type="button" id="compartilhar">Compartilhar</button>
+    </div>
+      </section>
       <section id="aba-salvos" hidden></section>
       <section id="aba-foto" hidden></section>
       <section id="aba-temas" hidden></section>
@@ -70,18 +86,10 @@
       <section id="aba-emoji" hidden></section>
     </div>
 
-    <footer class="acoes">
-      <button type="button" id="salvar" class="principal">Salvar PNG</button>
-      <button type="button" id="copiar">Copiar</button>
-      <button type="button" id="compartilhar">Compartilhar</button>
-    </footer>
-
-    <nav class="nav" id="nav" role="tablist" aria-label="Menu principal">
-      <button type="button" role="tab" data-nav="criar" class="ativo" aria-selected="true"><span class="icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4 11-11 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></span>Criar</button>
-      <button type="button" role="tab" data-nav="ajustar" aria-selected="false"><span class="icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></span>Ajustar</button>
-      <button type="button" role="tab" data-nav="foto" data-aba="foto" aria-selected="false"><span class="icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></span>Foto</button>
-      <button type="button" role="tab" data-nav="salvos" data-aba="salvos" aria-selected="false"><span class="icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.3A4.2 4.2 0 0112 7.4a4.2 4.2 0 017.5 2.3C19.5 15.4 12 20 12 20z"/></svg></span>Salvos</button>
-    </nav>
+    <div class="rodape-passos" id="rodapePassos">
+      <button type="button" id="passoVoltar">Voltar</button>
+      <button type="button" id="passoProximo" class="principal">Continuar</button>
+    </div>
   </main>
 
   <script src="desenho.js"></script>

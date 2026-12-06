@@ -106,6 +106,21 @@ function posicionar(linhas, op) {
   b.cx += (op.desloc / 100) * larguraTotal;
 }
 
+// Degradê no texto: "#cor1,#cor2" na direção do ângulo (0 = da esquerda para a direita, 90 = de cima para baixo).
+const DEGRADE_VALIDO = /^#[0-9a-f]{6},#[0-9a-f]{6}$/i;
+
+function criarDegrade(ctx, texto, caixa, graus) {
+  if (!DEGRADE_VALIDO.test(texto)) return null;
+  const [cor1, cor2] = texto.split(",");
+  const a = (graus * Math.PI) / 180;
+  const cx = (caixa.x0 + caixa.x1) / 2, cy = (caixa.y0 + caixa.y1) / 2;
+  const raio = ((caixa.x1 - caixa.x0) / 2) * Math.abs(Math.cos(a)) + ((caixa.y1 - caixa.y0) / 2) * Math.abs(Math.sin(a));
+  const g = ctx.createLinearGradient(cx - Math.cos(a) * raio, cy - Math.sin(a) * raio, cx + Math.cos(a) * raio, cy + Math.sin(a) * raio);
+  g.addColorStop(0, cor1);
+  g.addColorStop(1, cor2);
+  return g;
+}
+
 // Engrossa só os trechos marcados, recortando a própria linha para não mudar o formato das letras.
 function engrossar(ctx, l, x, y, cor) {
   const inicio = x - ctx.measureText(l.texto).width / 2;
@@ -459,6 +474,7 @@ function desenhar(estilo, op, escala) {
   if (op.enfeites.length) desenharEnfeites(c, op.enfeites, op.cor, caixa, u);
   c.textAlign = "center";
   c.lineJoin = "round";
+  const degrade = op.degrade ? criarDegrade(c, op.degrade, caixa, op.anguloDegrade) : null;
   for (const l of linhas) {
     const x = l.cx + l.desvio + l.icone / 2;
     const y = l.topo + l.py + l.sobe;
@@ -470,9 +486,11 @@ function desenhar(estilo, op, escala) {
     }
     const vazada = l.temEtiqueta && ETIQUETAS_VAZADAS.includes(op.etiqueta);
     const cor = l.temEtiqueta && !vazada ? corQueContrasta(op.corEtiqueta) : l.cor;
-    c.fillStyle = cor;
+    const comDegrade = degrade && !(l.temEtiqueta && !vazada) && (l.numero === "1" || !op.cor2);
+    const tinta = comDegrade ? degrade : cor;
+    c.fillStyle = tinta;
     c.fillText(l.texto, x, y);
-    if (l.trechos.length) engrossar(c, l, x, y, cor);
+    if (l.trechos.length) engrossar(c, l, x, y, tinta);
     if (l.icone) alfinete(c, l.cx - l.bw / 2 + l.px + l.icone * 0.38, l.topo + l.py + l.sobe * 0.5, l.tamanho * 0.62, cor, l.tamanho * 0.045);
   }
 
