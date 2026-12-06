@@ -829,6 +829,54 @@ function posicionarEmojis(a, onde, caixa, u) {
 
 // Devolve um canvas sem fundo, recortado no tamanho do desenho.
 // escala 1 = tamanho final; valores menores deixam a prévia mais rápida.
+// ---------- modelos compostos: várias letras na mesma figurinha ----------
+// modelo = { linhas: [ { s: [peças], dy, x } ] }. Cada peça: { slot: 1|2|3 ou t: "texto fixo", f: "estilo da letra",
+// z: tamanho, c: 1 (cor) | 2 (cor2) | "#hex", u: maiúsculas, e: espaço, y: deslocamento, bg: "pilula"... }.
+// slot 1 e 2 = as duas linhas da frase principal; slot 3 = linha pequena.
+function linhasDoModelo(op, regua, base, limite) {
+  const principais = linhasDaPrincipal(op.linha1);
+  const slots = { 1: principais[0] || "", 2: principais[1] || "", 3: op.linha2 || "" };
+  const saida = [];
+  let topo = 0;
+  for (const linha of op.modelo.linhas) {
+    const pecas = [];
+    for (const p of linha.s) {
+      const texto = p.t !== undefined ? p.t : slots[p.slot];
+      if (!texto) continue;
+      const estilo = ESTILOS.find((e) => e.nome === p.f) || ESTILOS[0];
+      const fatorTam = p.slot === 3 ? op.tam2 / 100 : op.tam1 / 100;
+      const l = medir(regua, texto, estilo.grande, base * (p.z || 1) * fatorTam, limite, 1, { espaco: p.e || 0, alta: !!p.u });
+      l.numero = p.slot === 3 || p.t !== undefined ? "2" : "1";
+      l.cor = p.c === 2 ? (op.cor2 || op.cor) : (typeof p.c === "string" ? p.c : op.cor);
+      l.icone = 0;
+      l.px = l.py = 0;
+      if (p.bg) {
+        l.temEtiqueta = true;
+        l.etiquetaTipo = p.bg;
+        l.px = l.tamanho * 0.34;
+        l.py = l.tamanho * 0.2;
+      }
+      l.bw = l.w + l.px * 2;
+      l.bh = l.h + l.py * 2;
+      l.dy = (p.y || 0) * base;
+      pecas.push(l);
+    }
+    if (!pecas.length) continue;
+    const vao = base * (linha.g === undefined ? 0.1 : linha.g);
+    const largura = pecas.reduce((a, l) => a + l.bw, 0) + vao * (pecas.length - 1);
+    const sobe = Math.max(...pecas.map((l) => l.sobe)), desce = Math.max(...pecas.map((l) => l.desce));
+    let x = -largura / 2 + (linha.x || 0) * base;
+    for (const l of pecas) {
+      l.cx = x + l.bw / 2;
+      l.topo = topo + (sobe - l.sobe) - l.py + l.dy;
+      x += l.bw + vao;
+      saida.push(l);
+    }
+    topo += sobe + desce + base * 0.06 + (linha.dy || 0) * base;
+  }
+  return saida;
+}
+
 function desenhar(estilo, op, escala) {
   const regua = novoCanvas(1, 1).getContext("2d");
   regua.textAlign = "center";
@@ -836,7 +884,9 @@ function desenhar(estilo, op, escala) {
   const limite = LARGURA_MAXIMA * escala;
   const linhas = [];
   const principais = linhasDaPrincipal(op.linha1);
-  if (principais.length) {
+  if (op.modelo && op.modelo.linhas) {
+    linhas.push(...linhasDoModelo(op, regua, base, limite));
+  } else if (principais.length) {
     const extraG = { espaco: op.espaco1, alta: op.maiusc1 };
     const estiloD = op.destaqueFonte ? ESTILOS.find((e) => e.nome === op.destaqueFonte) : null;
     const medirPrincipal = (texto, tamanho, fator) => (estiloD && texto.includes("*")
@@ -848,7 +898,7 @@ function desenhar(estilo, op, escala) {
     medidas = principais.map((t) => medirPrincipal(t, comum, op.tam1 / 100));
     for (const l of medidas) linhas.push({ ...l, numero: "1", cor: op.cor });
   }
-  if (op.linha2) {
+  if (op.linha2 && !(op.modelo && op.modelo.linhas)) {
     const outra = op.fontePequena ? ESTILOS.find((e) => e.nome === op.fontePequena) : null;
     const l = medir(regua, op.linha2, outra ? outra.grande : estilo.pequena, base * estilo.proporcao, limite, op.tam2 / 100,
       { espaco: op.espaco2, alta: op.maiusc2 });
@@ -857,7 +907,8 @@ function desenhar(estilo, op, escala) {
   if (!linhas.length && !op.emojis.length) return null;
 
   const soUmCampo = new Set(linhas.map((l) => l.numero)).size === 1;
-  for (const l of linhas) {
+  const composto = Boolean(op.modelo && op.modelo.linhas);
+  for (const l of composto ? [] : linhas) {
     l.temEtiqueta = op.etiqueta !== "nenhuma" && (op.etiquetaOnde === "ambas" || op.etiquetaOnde === l.numero
       || soUmCampo);
     l.px = l.temEtiqueta ? l.tamanho * 0.32 : 0;
@@ -873,7 +924,7 @@ function desenhar(estilo, op, escala) {
     l.bh = l.h + l.py * 2;
     l.estiloVao = estilo.vao;
   }
-  if (linhas.length) posicionar(linhas, op);
+  if (linhas.length && !composto) posicionar(linhas, op);
 
   let caixa = {
     x0: Math.min(...linhas.map((l) => l.cx - l.bw / 2)),
@@ -904,7 +955,7 @@ function desenhar(estilo, op, escala) {
 
   // 1) etiquetas, enfeites e texto
   for (const l of linhas) {
-    if (l.temEtiqueta) desenharEtiqueta(c, op.etiqueta, op.corEtiqueta, l.cx - l.bw / 2, l.topo, l.bw, l.bh);
+    if (l.temEtiqueta) desenharEtiqueta(c, l.etiquetaTipo || op.etiqueta, op.corEtiqueta, l.cx - l.bw / 2, l.topo, l.bw, l.bh);
   }
   if (op.enfeites.length) desenharEnfeites(c, op.enfeites, op.cor, caixa, u);
   c.textAlign = "center";
@@ -920,7 +971,7 @@ function desenhar(estilo, op, escala) {
       c.lineWidth = (op.contorno / 100) * l.tamanho * 0.2;
       escrever(c, l, x, y, "stroke");
     }
-    const vazada = l.temEtiqueta && ETIQUETAS_VAZADAS.includes(op.etiqueta);
+    const vazada = l.temEtiqueta && ETIQUETAS_VAZADAS.includes(l.etiquetaTipo || op.etiqueta);
     const cor = l.temEtiqueta && !vazada ? corQueContrasta(op.corEtiqueta) : l.cor;
     const comDegrade = degrade && !(l.temEtiqueta && !vazada) && (l.numero === "1" || !op.cor2);
     let tinta = comDegrade ? degrade : cor;

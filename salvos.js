@@ -59,6 +59,7 @@ const temConteudo = (i) => Boolean(i.linha1.trim() || i.linha2.trim() || i.ajust
 const indiceDoEstilo = (item) => ESTILOS.findIndex((e) => e.nome === item.estilo);
 
 function colocarNaTela(item) {
+  estado.textoMexido = true;
   el("linha1").value = item.linha1;
   el("linha2").value = item.linha2;
   estado.ajustes = { ...item.ajustes };

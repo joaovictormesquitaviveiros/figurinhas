@@ -329,7 +329,7 @@ const PADRAO = {
   forca: 55, desfoque: 45, contorno: 0, corContorno: "#16161a", brilho: 0, corBrilho: "#f4a6b8",
   etiqueta: "nenhuma", etiquetaOnde: "2", corEtiqueta: "#f4a6b8",
   enfeites: [],
-  emojis: [], emojiPos: "depois", emojiTam: 100, borda: 40, corBorda: "#ffffff", destaqueFonte: "", destaqueTam: 130,
+  emojis: [], emojiPos: "depois", emojiTam: 100, borda: 40, corBorda: "#ffffff", destaqueFonte: "", destaqueTam: 130, modelo: null,
   degrade: "", anguloDegrade: 90, efeito: "nenhum", estrelas: 0,
   espaco1: 0, espaco2: 0, maiusc1: false, maiusc2: false, fontePequena: "", curva: 0,
 };
@@ -814,7 +814,8 @@ function montarEmojis() {
 // ---------- temas ----------
 
 function ajustesDoVisual([, , ajustes]) {
-  return { ...PADRAO, ...ajustes };
+  const { exemplo, ...resto } = ajustes || {};
+  return { ...PADRAO, ...resto };
 }
 
 const estiloDoVisual = ([, nome]) => ESTILOS.findIndex((e) => e.nome === nome);
@@ -831,11 +832,17 @@ function escolherEstilo(indice) {
 }
 
 function aplicarVisual(visual) {
+  const exemplo = visual[2] && visual[2].exemplo;
+  if (exemplo && !estado.textoMexido) {
+    el("linha1").value = exemplo[0];
+    el("linha2").value = exemplo[1] || "";
+  }
   estado.ajustes = ajustesDoVisual(visual);
   escolherEstilo(estiloDoVisual(visual));
 }
 
 function usarFrase([linha1, linha2]) {
+  estado.textoMexido = true;
   el("linha1").value = linha1;
   el("linha2").value = linha2;
   sincronizar.forEach((f) => f());
@@ -852,6 +859,8 @@ function desenharVisuais() {
     if (minhaVez !== rodadaDeVisuais || !fila.length) return;
     const { visual, i } = fila.shift();
     const op = { ...ajustesDoVisual(visual), linha1: texto.linha1, linha2: texto.linha2 };
+    const exemplo = visual[2] && visual[2].exemplo;
+    if (exemplo && !estado.textoMexido) { op.linha1 = exemplo[0]; op.linha2 = exemplo[1] || ""; }
     if (!op.linha1 && !op.linha2) op.linha1 = "Aa";
     const destino = document.querySelectorAll(".visuais canvas")[i];
     mostrarEm(destino, desenhar(ESTILOS[estiloDoVisual(visual)], op, 0.12));
@@ -1036,7 +1045,7 @@ function montarLetra() {
   el("aba-montar").after(secao);
   opcoes("aba-letra", "Combinações prontas", COMBINACOES.map(([nome], i) => [i, nome]), () => false, (i) => {
     const [, estilo, extra] = COMBINACOES[i];
-    estado.ajustes = { ...estado.ajustes, espaco1: 0, espaco2: 0, maiusc1: false, maiusc2: false, fontePequena: "", ...extra };
+    estado.ajustes = { ...estado.ajustes, modelo: null, espaco1: 0, espaco2: 0, maiusc1: false, maiusc2: false, fontePequena: "", ...extra };
     escolherEstilo(ESTILOS.findIndex((e) => e.nome === estilo));
   });
   deslizante("aba-letra", "Espaço entre letras (grande)", "espaco1", 0, 100);
@@ -1134,7 +1143,7 @@ function irPara(tela) {
   if (tela !== "editor") fecharFolha();
   window.scrollTo(0, 0);
   if (tela === "modelos") {
-    el("fraseRapida").value = el("linha1").value.replace(/\n/g, " ");
+    el("fraseRapida").value = estado.textoMexido ? el("linha1").value.replace(/\n/g, " ") : "";
     carregarFontes(lerOpcoes()).then(desenharVisuais);
   }
   if (tela === "editor") atualizar();
@@ -1195,6 +1204,7 @@ function montarNavegacao() {
   el("inicioContinuar").addEventListener("click", () => irPara("editor"));
 
   el("fraseRapida").addEventListener("input", () => {
+    estado.textoMexido = true;
     el("linha1").value = el("fraseRapida").value;
     atualizar();
   });
@@ -1220,6 +1230,7 @@ function montarTela() {
     b.append(document.createElement("canvas"), nome);
     b.addEventListener("click", () => {
       estado.estilo = i;
+      estado.ajustes.modelo = null;
       document.querySelectorAll("#estilos .cartao").forEach((c) => c.classList.toggle("ativo", c === b));
       sincronizar.forEach((f) => f());
       animarPrevia();
@@ -1261,8 +1272,8 @@ function montarTela() {
     t.setSelectionRange(a + 1, a + 1);
     atualizar();
   });
-  el("linha1").addEventListener("input", atualizar);
-  el("linha2").addEventListener("input", atualizar);
+  el("linha1").addEventListener("input", () => { estado.textoMexido = true; atualizar(); });
+  el("linha2").addEventListener("input", () => { estado.textoMexido = true; atualizar(); });
 
   document.querySelectorAll("[data-fundo]").forEach((b) => {
     b.addEventListener("click", () => {
@@ -1274,5 +1285,6 @@ function montarTela() {
 
 montarTela();
 continuarDeOndeParou();
+estado.textoMexido = false; // o texto guardado não conta: os modelos mostram as próprias frases
 atualizar();
 setTimeout(() => el("abertura")?.remove(), 2600);
