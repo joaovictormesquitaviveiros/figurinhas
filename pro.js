@@ -41,6 +41,38 @@ function pintarEmFila(tarefas, valeAinda) {
 
 let rodadaDoInicio = 0;
 let caixaDoInicio;
+let trocaDoDestaque; // relógio que troca a figurinha em destaque
+let olheiro; // faz os blocos surgirem quando entram na tela
+const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Bloco do início: número romano, título e conteúdo.
+function bloco(numero, titulo, classe, ...nos) {
+  const s = criar("section", `bloco ${classe}`);
+  const h = criar("h3");
+  h.append(criar("i", "", numero), titulo);
+  s.append(h, ...nos);
+  return s;
+}
+
+function surgirAoRolar(blocos) {
+  olheiro?.disconnect();
+  if (semMovimento() || !("IntersectionObserver" in window)) return;
+  olheiro = new IntersectionObserver((vistos) => {
+    for (const v of vistos) if (v.isIntersecting) { v.target.classList.add("visivel"); olheiro.unobserve(v.target); }
+  }, { threshold: 0.08 });
+  for (const b of blocos) { b.classList.add("surgir"); olheiro.observe(b); }
+}
+
+// Faixa de palavras passando, como em site de revista (duas cópias para não ter buraco).
+function faixaDePalavras() {
+  const faixa = criar("div", "faixa");
+  faixa.setAttribute("aria-hidden", "true");
+  const trilho = criar("div");
+  const palavras = TEMAS.slice(0, 4).map((t) => t.nome.replace("Pacote ", "").toLowerCase()).join("  ·  ");
+  trilho.append(criar("span", "", `${palavras}  ·  `.repeat(2)), criar("span", "", `${palavras}  ·  `.repeat(2)));
+  faixa.append(trilho);
+  return faixa;
+}
 
 function abrirModelo(visual) {
   if (foto) tirarFoto();
@@ -59,11 +91,6 @@ function abrirCategoria(nome) {
 function desenharInicio() {
   const minhaVez = ++rodadaDoInicio;
   const tarefas = [];
-  const secao = (titulo, ...nos) => {
-    const s = criar("div", "secao");
-    s.append(criar("h3", "", titulo), ...nos);
-    return s;
-  };
   const cartao = (rotulo, aoTocar, pintar) => {
     const b = botaoSimples("cartao", "", aoTocar);
     const tela = criar("canvas");
@@ -74,12 +101,30 @@ function desenharInicio() {
   const comExemplo = (v) => ({ ...ajustesDoVisual(v), linha1: v[2].exemplo[0], linha2: v[2].exemplo[1] || "" });
 
   const vitrine = TEMAS.slice(0, 4).flatMap((t) => t.visuais);
-  const doDia = vitrine[Math.floor(Date.now() / 86400000) % vitrine.length];
-  const destaque = botaoSimples("destaque", "", () => abrirModelo(doDia));
-  destaque.setAttribute("aria-label", `Destaque de hoje: ${doDia[0]}`);
+  // começa na figurinha do dia e vai trocando sozinho
+  let vez = Math.floor(Date.now() / 86400000) % vitrine.length;
+  const destaque = botaoSimples("destaque", "", () => abrirModelo(vitrine[vez]));
   const telaDestaque = criar("canvas");
   destaque.append(telaDestaque);
-  tarefas.push(() => mostrarEm(telaDestaque, desenhar(ESTILOS[estiloDoVisual(doDia)], comExemplo(doDia), 0.35)));
+  const pintarDestaque = () => {
+    const v = vitrine[vez];
+    destaque.setAttribute("aria-label", `Em destaque: ${v[0]}`);
+    mostrarEm(telaDestaque, desenhar(ESTILOS[estiloDoVisual(v)], comExemplo(v), 0.35));
+  };
+  tarefas.push(pintarDestaque);
+  const usar = botaoSimples("usar-este", "Usar este →", () => abrirModelo(vitrine[vez]));
+  clearInterval(trocaDoDestaque);
+  if (!semMovimento()) {
+    trocaDoDestaque = setInterval(() => {
+      if (document.hidden || el("app").dataset.tela !== "inicio") return;
+      destaque.classList.add("trocando");
+      setTimeout(() => {
+        vez = (vez + 1) % vitrine.length;
+        pintarDestaque();
+        destaque.classList.remove("trocando");
+      }, 350);
+    }, 3800);
+  }
 
   // seções numeradas, como num site
   const pacotes = criar("div", "lista-pacotes");
@@ -88,8 +133,17 @@ function desenharInicio() {
     b.append(criar("b", "", numero), criar("strong", "", nome), criar("small", "", detalhe));
     return b;
   };
+  // o primeiro pacote vira um cartão grande com amostra
+  const [primeiro, ...outros] = TEMAS.slice(0, 4);
+  const grande = botaoSimples("pacote-grande", "", () => abrirCategoria(primeiro.nome));
+  const amostra = criar("canvas");
+  const legenda = criar("span", "legenda");
+  legenda.append(criar("b", "", "01"), criar("strong", "", primeiro.nome.replace("Pacote ", "")), criar("small", "", `${primeiro.visuais.length} modelos →`));
+  grande.append(amostra, legenda);
+  const modeloDaAmostra = primeiro.visuais[0];
+  tarefas.push(() => mostrarEm(amostra, desenhar(ESTILOS[estiloDoVisual(modeloDaAmostra)], comExemplo(modeloDaAmostra), 0.3)));
   pacotes.append(
-    ...TEMAS.slice(0, 4).map((t, i) => linha(`0${i + 1}`, t.nome.replace("Pacote ", ""), `${t.visuais.length} modelos →`, () => abrirCategoria(t.nome))),
+    ...outros.map((t, i) => linha(`0${i + 2}`, t.nome.replace("Pacote ", ""), `${t.visuais.length} modelos →`, () => abrirCategoria(t.nome))),
     linha("05", "Todos os modelos", `${TEMAS.length} categorias →`, () => { if (foto) tirarFoto(); irPara("modelos"); }));
 
   const comoFunciona = criar("div", "passos-site");
@@ -108,11 +162,14 @@ function desenharInicio() {
     (tela) => mostrarEm(tela, desenhar(ESTILOS[indiceDoEstilo(item)],
       { ...item.ajustes, linha1: item.linha1.trim(), linha2: item.linha2.trim() }, 0.15)))));
 
-  caixaDoInicio.replaceChildren(
-    secao("Destaque de hoje", destaque),
-    secao("Pacotes", pacotes),
-    secao("Seus trabalhos", vistos.length ? trabalhos : criar("p", "rotulo", "O que você salvar ou favoritar aparece aqui.")),
-    secao("Como funciona", comoFunciona));
+  const blocos = [
+    bloco("I", "Em destaque", "escuro", destaque, usar),
+    bloco("II", "Pacotes", "claro", grande, pacotes),
+    bloco("III", "Seus trabalhos", "creme", vistos.length ? trabalhos : criar("p", "rotulo", "O que você salvar ou favoritar aparece aqui.")),
+    bloco("IV", "Como funciona", "claro", comoFunciona),
+  ];
+  caixaDoInicio.replaceChildren(faixaDePalavras(), ...blocos);
+  surgirAoRolar(blocos);
   pintarEmFila(tarefas, () => minhaVez === rodadaDoInicio);
 }
 
@@ -468,7 +525,7 @@ function montarPro() {
   el("inicioFigurinha").querySelector("strong").textContent = "Criar figurinha";
   el("inicioFoto").querySelector("strong").textContent = "Usar uma foto";
   caixaDoInicio = criar("div", "secao");
-  caixaDoInicio.style.gap = "14px";
+  caixaDoInicio.style.gap = "22px";
   const rodape = inicio.querySelector(":scope > p.rotulo");
   rodape.textContent = "Sua foto fica só no seu aparelho. Nada é enviado.";
   rodape.before(caixaDoInicio);

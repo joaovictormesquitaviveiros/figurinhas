@@ -68,3 +68,52 @@ body { font-family: "F Jost", "F Poppins", system-ui, sans-serif; }
 /* explicações em letra normal; só os títulos ficam destacados */
 .grupo > p.rotulo, #aba-salvos > p.rotulo { text-transform: none; font-weight: 400; letter-spacing: 0; font-size: 13px; color: var(--apagado); }
 #aba-salvos > span.rotulo, #aba-salvos .grupo > span.rotulo { font-family: var(--titulo); font-weight: 400; font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--texto); margin-top: 6px; }
+
+/* ---------- blocos separados e destaques ---------- */
+.tela-inicio .secao { min-width: 0; }
+.bloco { display: flex; flex-direction: column; gap: 12px; padding: 18px 14px; border-radius: 12px; min-width: 0; }
+.bloco.claro { background: var(--superficie); border: 1px solid var(--borda); }
+.bloco.creme { background: var(--creme); }
+.bloco h3 { font-family: var(--titulo); font-weight: 400; font-size: 22px; color: var(--texto); }
+.bloco h3 i { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 2px; color: var(--rosa); margin-bottom: 4px; }
+.bloco h3 i::before { content: ""; width: 28px; height: 2px; background: var(--rosa); }
+.bloco.escuro { background: #1f1b18; padding-bottom: 16px; }
+.bloco.escuro h3 { color: #f6f1ea; }
+.bloco.escuro h3 i { color: #e58a6b; }
+.bloco.escuro h3 i::before { background: #e58a6b; }
+.bloco.escuro .destaque { height: 215px; transition: opacity .35s ease, transform .35s ease; }
+.bloco.escuro .destaque.trocando { opacity: 0; transform: scale(.96); }
+.usar-este { align-self: center; padding: 11px 26px; border: 0; border-radius: 999px; background: #f6f1ea; color: #1f1b18; font: inherit; font-size: 14px; font-weight: 500; }
+:root[data-tema="escuro"] .bloco.escuro { border: 1px solid var(--borda); }
+
+.pacote-grande { display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--rosa); color: #fff; text-align: left; }
+.pacote-grande canvas { width: 100%; height: 150px; object-fit: contain; padding: 14px; background: var(--palco); }
+.pacote-grande .legenda { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
+.pacote-grande b, .pacote-grande strong { font-family: var(--titulo); font-weight: 400; }
+.pacote-grande strong { font-size: 21px; }
+.pacote-grande small { margin-left: auto; font-size: 12px; }
+
+/* botão principal ocupa a linha toda */
+.inicio-acoes { grid-template-columns: 1fr; }
+.inicio-acoes .opcao-inicio:first-child { padding: 17px 8px; }
+.inicio-acoes .opcao-inicio:first-child strong { font-size: 17px; }
+
+/* faixa de palavras */
+.faixa { flex: 0 0 auto; overflow: hidden; white-space: nowrap; border-top: 1px solid var(--texto); border-bottom: 1px solid var(--texto); padding: 9px 0; min-width: 0; }
+.faixa > div { display: flex; width: max-content; animation: passar 22s linear infinite; }
+.faixa span { white-space: pre; font-family: "F Playfair I", var(--titulo); font-style: italic; font-size: 17px; }
+@keyframes passar { to { transform: translateX(-50%); } }
+
+/* movimentos suaves */
+.heroi h2, .heroi p, .inicio-acoes { animation: subir .7s ease .45s both; }
+.heroi p { animation-delay: .6s; }
+.inicio-acoes { animation-delay: .75s; }
+@keyframes subir { from { opacity: 0; transform: translateY(18px); } }
+.bloco.surgir { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+.bloco.surgir.visivel { opacity: 1; transform: none; }
+.tela-inicio button, .chip, .principal, .nav-baixo button { transition: transform .12s ease; }
+.tela-inicio button:active, .chip:active, .principal:active, .nav-baixo button:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) {
+  .heroi h2, .heroi p, .inicio-acoes, .faixa > div { animation: none; }
+  .tela-inicio button, .chip, .principal, .nav-baixo button, .bloco.escuro .destaque { transition: none; }
+}
