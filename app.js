@@ -77,6 +77,22 @@ const ESTILOS = [
     grande: { fonte: "F Marcellus", peso: 400, reserva: "serif" },
     pequena: { fonte: "F Mrs Saint", peso: 400, reserva: "cursive" },
     proporcao: 0.70, vao: 0.05 },
+  { nome: "Amiguinha", grupo: "mao",
+    grande: { fonte: "F Delius", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.34, vao: 0.10 },
+  { nome: "Praiana", grupo: "grossa",
+    grande: { fonte: "F Chelsea", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.30, vao: 0.08 },
+  { nome: "Redondinha", grupo: "mao",
+    grande: { fonte: "F Patrick", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.40, vao: 0.08 },
+  { nome: "Fininha", grupo: "assinatura",
+    grande: { fonte: "F Belle Aurore", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.30, vao: 0.08 },
 ];
 
 const GRUPOS = [
@@ -185,6 +201,14 @@ function avisoDeFontes() {
     : "";
 }
 
+// Pequeno "aparecer" na prévia quando troca o estilo ou a montagem.
+function animarPrevia() {
+  if (foto) return;
+  const tela = el("previa");
+  tela.classList.remove("trocou");
+  requestAnimationFrame(() => requestAnimationFrame(() => tela.classList.add("trocou")));
+}
+
 function desenharPrevia() {
   const op = lerOpcoes();
   const figura = desenhar(ESTILOS[estado.estilo], op, 0.4);
@@ -199,6 +223,7 @@ function desenharPrevia() {
 // Desenha um cartão por vez, para a digitação não travar com muitos estilos.
 function desenharCartoes() {
   desenharVisuais();
+  if (el("aba-estilos").hidden) return;
   const op = lerOpcoes();
   if (!op.linha1 && !op.linha2 && !op.emojis.length) op.linha1 = "Aa";
   const fila = [...document.querySelectorAll("#estilos .cartao")]
@@ -228,6 +253,7 @@ function filtrar(grupo) {
 
 let agendado = false;
 async function atualizar() {
+  aoMudar();
   versao++;
   pronto = null;
   clearTimeout(esperaPng);
@@ -248,7 +274,7 @@ async function atualizar() {
 }
 
 function nomeDoArquivo(op, comFoto) {
-  const limpo = (op.linha1 || op.linha2)
+  const limpo = semMarcas(op.linha1 || op.linha2)
     .normalize("NFD").replace(/[̀-ͯ]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return comFoto ? `foto-${limpo || "texto"}.jpg` : `figurinha-${limpo || "texto"}.png`;
@@ -293,6 +319,7 @@ el("salvar").addEventListener("click", async () => {
   try {
     const r = pronto || await prepararPng();
     baixar(r);
+    registrarRecente();
     avisar(`${r.comFoto ? "Foto salva" : "PNG salvo"} (${r.largura} × ${r.altura}). Procure em Downloads.`);
   } catch {
     avisar("Não consegui gerar a imagem. Tente de novo.");
@@ -308,6 +335,7 @@ el("copiar").addEventListener("click", async () => {
     // A promessa vai direto para a área de transferência (exigência do iPhone).
     const blob = pronto ? Promise.resolve(pronto.blob) : prepararPng().then((r) => r.blob);
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    registrarRecente();
     avisar("Figurinha copiada. Agora é só colar.");
   } catch {
     avisar("Não foi possível copiar. Use Salvar PNG.");
@@ -320,14 +348,17 @@ el("compartilhar").addEventListener("click", async () => {
     r = pronto || await prepararPng();
     if (!navigator.canShare || !navigator.canShare({ files: [r.arquivo] })) {
       baixar(r);
+      registrarRecente();
       avisar("Compartilhar não está disponível aqui, então baixei o arquivo.");
       return;
     }
     await navigator.share({ files: [r.arquivo] });
+    registrarRecente();
   } catch (erro) {
     if (erro.name === "AbortError") return; // a pessoa fechou a janela
     if (!r) { avisar("Não consegui gerar a imagem. Tente de novo."); return; }
     baixar(r);
+    registrarRecente();
     avisar("Não deu para compartilhar, então baixei o arquivo.");
   }
 });
@@ -494,16 +525,20 @@ function ajustesDoVisual([, , ajustes]) {
 
 const estiloDoVisual = ([, nome]) => ESTILOS.findIndex((e) => e.nome === nome);
 
-function aplicarVisual(visual) {
-  estado.estilo = estiloDoVisual(visual);
-  estado.ajustes = ajustesDoVisual(visual);
+function escolherEstilo(indice) {
+  estado.estilo = indice;
   filtrar("todos");
   const cartoes = [...el("estilos").children];
-  cartoes.forEach((c, i) => c.classList.toggle("ativo", i === estado.estilo));
-  const faixa = el("estilos");
-  faixa.scrollLeft = cartoes[estado.estilo].offsetLeft - cartoes[0].offsetLeft;
+  cartoes.forEach((c, i) => c.classList.toggle("ativo", i === indice));
+  el("estilos").scrollLeft = cartoes[indice].offsetLeft - cartoes[0].offsetLeft;
   sincronizar.forEach((f) => f());
+  animarPrevia();
   atualizar();
+}
+
+function aplicarVisual(visual) {
+  estado.ajustes = ajustesDoVisual(visual);
+  escolherEstilo(estiloDoVisual(visual));
 }
 
 function usarFrase([linha1, linha2]) {
@@ -546,9 +581,9 @@ function montarTemas() {
     }));
     visuais.scrollLeft = 0;
     frases.replaceChildren(...tema.frases.map((frase) => {
-      const b = criar("button", "chip", frase[0]);
+      const b = criar("button", "chip", semMarcas(frase[0]));
       b.type = "button";
-      b.append(criar("small", "", frase[1]));
+      b.append(criar("small", "", semMarcas(frase[1])));
       b.addEventListener("click", () => usarFrase(frase));
       return b;
     }));
@@ -580,21 +615,22 @@ function montarControles() {
     (i) => JSON.stringify(estado.ajustes) === JSON.stringify(comMontagem(i)),
     (i) => {
       estado.ajustes = comMontagem(i);
+      animarPrevia();
       sincronizar.forEach((f) => f());
       atualizar();
     });
 
-  paleta("aba-cor", "Linha 1", "cor");
-  paleta("aba-cor", "Linha 2", "cor2", "Igual");
+  paleta("aba-cor", "Frase principal", "cor");
+  paleta("aba-cor", "Linha pequena", "cor2", "Igual");
 
-  escolha("aba-montar", "Segunda linha", "arranjo",
+  escolha("aba-montar", "Linha pequena", "arranjo",
     [["abaixo", "Abaixo"], ["encaixada", "Encaixada"], ["acima", "Acima"]]);
   escolha("aba-montar", "Alinhamento", "alinhar",
     [["esquerda", "Esquerda"], ["centro", "Centro"], ["direita", "Direita"]]);
-  deslizante("aba-montar", "Tamanho linha 1", "tam1", 50, 160);
-  deslizante("aba-montar", "Tamanho linha 2", "tam2", 50, 200);
+  deslizante("aba-montar", "Tamanho principal", "tam1", 50, 160);
+  deslizante("aba-montar", "Tamanho pequena", "tam2", 50, 200);
   deslizante("aba-montar", "Espaço", "vao", -50, 60);
-  deslizante("aba-montar", "Empurrar linha 2", "desloc", -50, 50);
+  deslizante("aba-montar", "Empurrar pequena", "desloc", -50, 50);
   deslizante("aba-montar", "Girar", "giro", -30, 30);
 
   deslizante("aba-efeitos", "Sombra: força", "forca", 0, 100);
@@ -605,12 +641,14 @@ function montarControles() {
   paleta("aba-efeitos", "Cor do brilho", "corBrilho");
 
   escolha("aba-enfeites", "Atrás do texto", "etiqueta",
-    [["nenhuma", "Nada"], ["faixa", "Faixa"], ["balao", "Balão"], ["fita", "Fita"]]);
+    [["nenhuma", "Nada"], ["faixa", "Faixa"], ["balao", "Balão"], ["fita", "Fita"],
+     ["pilula", "Pílula"], ["vidro", "Vidro + alfinete"], ["circulo", "Círculo"]]);
   escolha("aba-enfeites", "Em qual linha", "etiquetaOnde",
-    [["1", "Linha 1"], ["2", "Linha 2"], ["ambas", "As duas"]]);
+    [["1", "Principal"], ["2", "Pequena"], ["ambas", "As duas"]]);
   paleta("aba-enfeites", "Cor do fundo", "corEtiqueta");
   opcoes("aba-enfeites", "Enfeites (pode marcar vários)",
-    [["coracoes", "Corações"], ["brilhos", "Brilhos"], ["sublinhado", "Sublinhado"], ["tracinhos", "Tracinhos"]],
+    [["coracoes", "Corações"], ["brilhos", "Brilhos"], ["sublinhado", "Sublinhado"], ["tracinhos", "Tracinhos"],
+     ["sol", "Sol"], ["carinha", "Carinha"], ["amor", "Coração com raios"]],
     (v) => estado.ajustes.enfeites.includes(v),
     (v) => {
       const lista = estado.ajustes.enfeites;
@@ -629,15 +667,66 @@ function montarControles() {
         o.setAttribute("aria-selected", o === b);
         el(`aba-${o.dataset.aba}`).hidden = o !== b;
       });
+      mostrarGrupo(b.dataset.aba);
       el("painel").scrollTop = 0;
       desenharVisuais();
+      desenharCartoes();
+      redesenharSalvos();
     });
   });
+
+  // menu do rodapé: Criar e Ajustar abrem a última seção usada em cada um
+  document.querySelectorAll("[data-nav]").forEach((n) => {
+    if (n.dataset.aba) return; // Foto e Salvos já são seções
+    n.addEventListener("click", () => {
+      const aba = ultimaAba[n.dataset.nav] || SECOES[n.dataset.nav][0];
+      document.querySelector(`#subabas [data-aba="${aba}"]`).click();
+    });
+  });
+
+  const expandir = el("botaoExpandir");
+  expandir.addEventListener("click", () => {
+    const aberto = el("barraPainel").closest(".app").toggleAttribute("data-expandido");
+    expandir.setAttribute("aria-expanded", aberto);
+    expandir.title = expandir.ariaLabel = aberto ? "Diminuir o painel" : "Aumentar o painel";
+  });
+  document.querySelector('#subabas [data-aba="texto"]').click();
+}
+
+// ---------- menu em dois níveis ----------
+
+// Cada botão do rodapé reúne algumas seções do painel.
+const SECOES = {
+  criar: ["texto", "estilos", "temas"],
+  ajustar: ["cor", "montar", "efeitos", "enfeites", "emoji"],
+  foto: ["foto"],
+  salvos: ["salvos"],
+};
+const ultimaAba = {};
+
+function mostrarGrupo(aba) {
+  const grupo = Object.keys(SECOES).find((g) => SECOES[g].includes(aba));
+  ultimaAba[grupo] = aba;
+  document.querySelectorAll("[data-nav]").forEach((n) => {
+    n.classList.toggle("ativo", n.dataset.nav === grupo);
+    n.setAttribute("aria-selected", n.dataset.nav === grupo);
+  });
+  const comSubabas = SECOES[grupo].length > 1;
+  el("barraPainel").hidden = false;
+  document.querySelectorAll("#subabas [data-aba]").forEach((s) => {
+    s.hidden = !SECOES[grupo].includes(s.dataset.aba);
+  });
+  el("subabas").hidden = !comSubabas;
+  const titulo = el("tituloDaSecao");
+  titulo.hidden = comSubabas;
+  titulo.textContent = grupo === "foto" ? "Foto e sugestões" : grupo === "salvos" ? "Favoritos e últimos" : "";
 }
 
 function montarTela() {
   montarFoto();
   montarControles();
+  montarSalvos();
+  montarExtras();
 
   ESTILOS.forEach((estilo, i) => {
     const b = document.createElement("button");
@@ -650,6 +739,7 @@ function montarTela() {
       estado.estilo = i;
       document.querySelectorAll("#estilos .cartao").forEach((c) => c.classList.toggle("ativo", c === b));
       sincronizar.forEach((f) => f());
+      animarPrevia();
       atualizar();
     });
     el("estilos").append(b);
@@ -664,6 +754,10 @@ function montarTela() {
   }
   filtrar(estado.grupo);
 
+  // a frase principal aceita uma quebra só (duas linhas)
+  el("linha1").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && el("linha1").value.includes("\n")) e.preventDefault();
+  });
   el("linha1").addEventListener("input", atualizar);
   el("linha2").addEventListener("input", atualizar);
 
@@ -676,4 +770,5 @@ function montarTela() {
 }
 
 montarTela();
+continuarDeOndeParou();
 atualizar();

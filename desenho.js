@@ -16,9 +16,34 @@ function novoCanvas(largura, altura) {
   return c;
 }
 
+// Negrito: a palavra entre asteriscos (*assim*) fica mais grossa.
+const MARCA_DE_NEGRITO = /\*([^*\n]+)\*/g;
+
+const semMarcas = (texto) => texto.replace(MARCA_DE_NEGRITO, "$1").replace(/\n/g, " ");
+
+// Tira os asteriscos e anota onde começa e termina cada trecho em negrito.
+function separarNegrito(texto) {
+  const trechos = [];
+  let limpo = "", fim = 0;
+  for (const achado of texto.matchAll(MARCA_DE_NEGRITO)) {
+    limpo += texto.slice(fim, achado.index);
+    trechos.push([limpo.length, limpo.length + achado[1].length]);
+    limpo += achado[1];
+    fim = achado.index + achado[0].length;
+  }
+  return { limpo: limpo + texto.slice(fim), trechos };
+}
+
+// A frase principal vira no máximo duas linhas (o que passar disso vai para a segunda).
+function linhasDaPrincipal(texto) {
+  const partes = texto.split("\n").map((p) => p.trim()).filter(Boolean);
+  return partes.length > 2 ? [partes[0], partes.slice(1).join(" ")] : partes;
+}
+
 // Mede uma linha pelo desenho real das letras.
 // fator = ajuste de tamanho escolhido pela pessoa (1 = normal).
-function medir(ctx, texto, parte, tamanho, limite, fator) {
+function medir(ctx, comMarcas, parte, tamanho, limite, fator) {
+  const { limpo: texto, trechos } = separarNegrito(comMarcas);
   const larguraDe = (m) => m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
   ctx.font = fonteCss(parte, tamanho);
   const largura = larguraDe(ctx.measureText(texto));
@@ -28,12 +53,14 @@ function medir(ctx, texto, parte, tamanho, limite, fator) {
   const m = ctx.measureText(texto);
   return {
     texto,
+    trechos,
     fonte: ctx.font,
     tamanho,
     w: larguraDe(m),
     h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent,
     desvio: (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2,
     sobe: m.actualBoundingBoxAscent,
+    desce: m.actualBoundingBoxDescent,
   };
 }
 
@@ -52,20 +79,52 @@ function posicionar(linhas, op) {
     else if (op.alinhar === "direita") l.cx = larguraTotal - l.bw / 2;
     else l.cx = larguraTotal / 2;
   }
-  const [a, b] = linhas;
+  const grandes = linhas.filter((l) => l.numero === "1");
+  const b = linhas.find((l) => l.numero === "2");
+  if (!grandes.length) { b.topo = 0; return; }
+
+  const a = grandes[0];
+  const z = grandes[grandes.length - 1];
   a.topo = 0;
+  if (z !== a) {
+    // segunda linha da frase principal: conta a distância entre as bases das letras
+    z.topo = z.temEtiqueta
+      ? a.bh + a.tamanho * 0.06
+      : a.py + a.sobe + a.desce * 0.6 + a.tamanho * 0.1 - z.py;
+  }
   if (!b) return;
   const ajuste = (op.vao / 100) * a.tamanho;
   if (op.arranjo === "encaixada") {
-    // a segunda linha sobe até a base das letras grandes e vai para a direita
-    b.topo = a.py + a.sobe + a.tamanho * 0.02 + ajuste;
+    // a linha pequena sobe até a base das letras grandes e vai para a direita
+    b.topo = z.topo + z.py + z.sobe + z.tamanho * 0.02 + ajuste;
     b.cx += larguraTotal * 0.16;
   } else if (op.arranjo === "acima") {
     b.topo = -(b.bh + a.estiloVao * a.tamanho + ajuste);
   } else {
-    b.topo = a.bh + a.estiloVao * a.tamanho + ajuste;
+    b.topo = z.topo + z.bh + z.estiloVao * z.tamanho + ajuste;
   }
   b.cx += (op.desloc / 100) * larguraTotal;
+}
+
+// Engrossa só os trechos marcados, recortando a própria linha para não mudar o formato das letras.
+function engrossar(ctx, l, x, y, cor) {
+  const inicio = x - ctx.measureText(l.texto).width / 2;
+  const largura = (ate) => ctx.measureText(l.texto.slice(0, ate)).width;
+  const grossura = l.tamanho * 0.045;
+  ctx.save();
+  ctx.beginPath();
+  for (const [de, ate] of l.trechos) {
+    const e = de === 0 ? l.tamanho : grossura / 2;
+    const d = ate === l.texto.length ? l.tamanho : grossura / 2;
+    const x0 = inicio + largura(de) - e;
+    ctx.rect(x0, y - l.tamanho * 2, inicio + largura(ate) + d - x0, l.tamanho * 3);
+  }
+  ctx.clip();
+  ctx.strokeStyle = cor;
+  ctx.lineWidth = grossura;
+  ctx.strokeText(l.texto, x, y);
+  ctx.fillText(l.texto, x, y);
+  ctx.restore();
 }
 
 function retanguloRedondo(ctx, x, y, w, h, r) {
@@ -77,6 +136,48 @@ function retanguloRedondo(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
+}
+
+// Etiquetas que não pedem letra com contraste: o texto mantém a cor escolhida.
+const ETIQUETAS_VAZADAS = ["vidro", "circulo"];
+
+// Volta de caneta em volta do texto: não fecha direito, como se fosse feita à mão.
+function circuloAMao(ctx, cor, x, y, w, h) {
+  const cx = x + w / 2, cy = y + h / 2;
+  const rx = (w / 2) * 1.04, ry = (h / 2) * 1.08;
+  ctx.save();
+  ctx.strokeStyle = cor;
+  ctx.lineWidth = Math.max(2, h * 0.055);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  const inicio = -2.6, voltas = Math.PI * 2 * 1.07;
+  for (let i = 0; i <= 80; i++) {
+    const t = i / 80;
+    const a = inicio + voltas * t;
+    const folga = 1 - 0.035 * t + 0.015 * Math.sin(t * 9);
+    const px = cx + Math.cos(a) * rx * folga, py = cy + Math.sin(a) * ry * folga;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Alfinete de localização, só o contorno.
+function alfinete(ctx, x, y, s, cor, grossura) {
+  ctx.save();
+  ctx.strokeStyle = cor;
+  ctx.lineWidth = grossura;
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.55);
+  ctx.bezierCurveTo(x - s * 0.62, y - s * 0.02, x - s * 0.48, y - s * 0.55, x, y - s * 0.55);
+  ctx.bezierCurveTo(x + s * 0.48, y - s * 0.55, x + s * 0.62, y - s * 0.02, x, y + s * 0.55);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y - s * 0.14, s * 0.15, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
 }
 
 function desenharEtiqueta(ctx, tipo, cor, x, y, w, h) {
@@ -92,6 +193,17 @@ function desenharEtiqueta(ctx, tipo, cor, x, y, w, h) {
     ctx.lineTo(x + w / 2, y - bico);
     ctx.lineTo(x + w / 2 + bico, y + 1);
     ctx.fill();
+  } else if (tipo === "pilula") {
+    retanguloRedondo(ctx, x, y, w, h, h / 2);
+    ctx.fill();
+  } else if (tipo === "vidro") {
+    ctx.save();
+    ctx.globalAlpha = 0.32;
+    retanguloRedondo(ctx, x, y, w, h, h * 0.3);
+    ctx.fill();
+    ctx.restore();
+  } else if (tipo === "circulo") {
+    circuloAMao(ctx, cor, x, y, w, h);
   } else if (tipo === "fita") {
     const ponta = h * 0.35;
     ctx.beginPath();
@@ -117,6 +229,54 @@ function coracao(ctx, x, y, s, giro) {
   ctx.bezierCurveTo(-s * 0.75, -s * 0.05, -s * 0.4, -s * 0.65, 0, -s * 0.22);
   ctx.bezierCurveTo(s * 0.4, -s * 0.65, s * 0.75, -s * 0.05, 0, s * 0.45);
   ctx.fill();
+  ctx.restore();
+}
+
+function caminhoDoCoracao(ctx, s) {
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.45);
+  ctx.bezierCurveTo(-s * 0.75, -s * 0.05, -s * 0.4, -s * 0.65, 0, -s * 0.22);
+  ctx.bezierCurveTo(s * 0.4, -s * 0.65, s * 0.75, -s * 0.05, 0, s * 0.45);
+}
+
+// Sol de traço: um arco quase fechado e raios em cima.
+function solDeTraco(ctx, x, y, r) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, Math.PI * 0.75, Math.PI * 2.1);
+  ctx.stroke();
+  for (let i = 0; i <= 5; i++) {
+    const a = Math.PI + (Math.PI * i) / 5;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r * 1.4);
+    ctx.lineTo(x + Math.cos(a) * r * (i % 2 ? 1.75 : 1.9), y + Math.sin(a) * r * (i % 2 ? 1.75 : 1.9));
+    ctx.stroke();
+  }
+}
+
+// Carinha piscando: dois olhinhos fechados e um sorriso.
+function carinha(ctx, x, y, s) {
+  ctx.beginPath();
+  ctx.arc(x, y, s * 0.5, Math.PI * 0.2, Math.PI * 0.8);
+  ctx.stroke();
+  for (const lado of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(x + lado * s * 0.27, y - s * 0.12, s * 0.11, Math.PI, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+// Coração de traço com três raios em cima.
+function amorComRaios(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  caminhoDoCoracao(ctx, s);
+  ctx.stroke();
+  for (const a of [-2.55, -Math.PI / 2, -0.59]) {
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * s * 0.78, -s * 0.12 + Math.sin(a) * s * 0.78);
+    ctx.lineTo(Math.cos(a) * s * 1.02, -s * 0.12 + Math.sin(a) * s * 1.02);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -147,6 +307,11 @@ function desenharEnfeites(ctx, lista, cor, caixa, u) {
     ctx.fill();
     ctx.stroke();
   }
+  ctx.lineJoin = "round";
+  ctx.lineWidth = u * 0.03;
+  if (lista.includes("sol")) solDeTraco(ctx, x1 + u * 0.36, y0 + u * 0.04, u * 0.21);
+  if (lista.includes("carinha")) carinha(ctx, x0 - u * 0.26, y0 + u * 0.14, u * 0.33);
+  if (lista.includes("amor")) amorComRaios(ctx, (x0 + x1) / 2, y1 + u * 0.46, u * 0.36);
   if (lista.includes("coracoes")) {
     coracao(ctx, x1 + u * 0.12, y0 + u * 0.12, u * 0.22, 0.3);
     coracao(ctx, x1 + u * 0.28, y0 - u * 0.06, u * 0.13, -0.2);
@@ -226,9 +391,14 @@ function desenhar(estilo, op, escala) {
   const base = TAMANHO_BASE * escala;
   const limite = LARGURA_MAXIMA * escala;
   const linhas = [];
-  if (op.linha1) {
-    const l = medir(regua, op.linha1, estilo.grande, base, limite, op.tam1 / 100);
-    linhas.push({ ...l, numero: "1", cor: op.cor });
+  const principais = linhasDaPrincipal(op.linha1);
+  if (principais.length) {
+    const medirPrincipal = (texto, tamanho, fator) => medir(regua, texto, estilo.grande, tamanho, limite, fator);
+    let medidas = principais.map((t) => medirPrincipal(t, base, 1));
+    // as duas linhas ficam com o mesmo tamanho de letra
+    const comum = Math.min(...medidas.map((m) => m.tamanho));
+    medidas = principais.map((t) => medirPrincipal(t, comum, op.tam1 / 100));
+    for (const l of medidas) linhas.push({ ...l, numero: "1", cor: op.cor });
   }
   if (op.linha2) {
     const l = medir(regua, op.linha2, estilo.pequena, base * estilo.proporcao, limite, op.tam2 / 100);
@@ -236,12 +406,20 @@ function desenhar(estilo, op, escala) {
   }
   if (!linhas.length && !op.emojis.length) return null;
 
+  const soUmCampo = new Set(linhas.map((l) => l.numero)).size === 1;
   for (const l of linhas) {
     l.temEtiqueta = op.etiqueta !== "nenhuma" && (op.etiquetaOnde === "ambas" || op.etiquetaOnde === l.numero
-      || linhas.length === 1);
+      || soUmCampo);
     l.px = l.temEtiqueta ? l.tamanho * 0.32 : 0;
     l.py = l.temEtiqueta ? l.tamanho * 0.2 : 0;
-    l.bw = l.w + l.px * 2;
+    l.icone = 0;
+    if (l.temEtiqueta && op.etiqueta === "circulo") {
+      l.px = l.tamanho * 0.62;
+      l.py = l.tamanho * 0.36;
+    } else if (l.temEtiqueta && op.etiqueta === "vidro") {
+      l.icone = l.tamanho * 0.8; // espaço do alfinete
+    }
+    l.bw = l.w + l.px * 2 + l.icone;
     l.bh = l.h + l.py * 2;
     l.estiloVao = estilo.vao;
   }
@@ -282,7 +460,7 @@ function desenhar(estilo, op, escala) {
   c.textAlign = "center";
   c.lineJoin = "round";
   for (const l of linhas) {
-    const x = l.cx + l.desvio;
+    const x = l.cx + l.desvio + l.icone / 2;
     const y = l.topo + l.py + l.sobe;
     c.font = l.fonte;
     if (op.contorno > 0 && !l.temEtiqueta) {
@@ -290,8 +468,12 @@ function desenhar(estilo, op, escala) {
       c.lineWidth = (op.contorno / 100) * l.tamanho * 0.2;
       c.strokeText(l.texto, x, y);
     }
-    c.fillStyle = l.temEtiqueta ? corQueContrasta(op.corEtiqueta) : l.cor;
+    const vazada = l.temEtiqueta && ETIQUETAS_VAZADAS.includes(op.etiqueta);
+    const cor = l.temEtiqueta && !vazada ? corQueContrasta(op.corEtiqueta) : l.cor;
+    c.fillStyle = cor;
     c.fillText(l.texto, x, y);
+    if (l.trechos.length) engrossar(c, l, x, y, cor);
+    if (l.icone) alfinete(c, l.cx - l.bw / 2 + l.px + l.icone * 0.38, l.topo + l.py + l.sobe * 0.5, l.tamanho * 0.62, cor, l.tamanho * 0.045);
   }
 
   if (adesivo) c.drawImage(adesivo.canvas, adesivo.x - adesivo.folga, adesivo.y - adesivo.folga);

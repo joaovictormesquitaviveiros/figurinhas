@@ -122,4 +122,27 @@ const TEMAS = [
       ["Domingo", "de pijama"], ["Plantinhas", "regadas e felizes"],
     ],
   },
+  {
+    // Estilo "blogueira": letra de mão e desenhinhos. Nas frases, \n quebra a linha e *palavra* fica em negrito.
+    nome: "Blogueira",
+    visuais: [
+      ["Bom dia", "Amiguinha", { etiqueta: "pilula", corEtiqueta: "#ffffff", vao: 8 }],
+      ["Praia", "Praiana", { etiqueta: "vidro", corEtiqueta: "#ffffff", enfeites: ["sol"], vao: 8 }],
+      ["Nosso dia", "Fininha", { arranjo: "acima", enfeites: ["amor"], tam2: 90, vao: 10 }],
+      ["Pausa", "Fininha", { etiqueta: "circulo", corEtiqueta: "#ffffff", enfeites: ["carinha"], vao: 12 }],
+      ["Cinema", "Redondinha", { alinhar: "esquerda", emojis: ["🍿"], emojiPos: "depois" }],
+      ["Leve", "Amiguinha", { enfeites: ["carinha", "coracoes"], vao: 6 }],
+      ["Verão", "Praiana", { cor: "#ffd84d", cor2: "#ffffff", enfeites: ["sol"], vao: 8 }],
+      ["Look", "Redondinha", { etiqueta: "pilula", corEtiqueta: "#f4a6b8", enfeites: ["brilhos"], vao: 8 }],
+      ["Neon", "Amiguinha", { forca: 0, brilho: 60, corBrilho: "#ff5fa2", vao: 8 }],
+      ["Viagem", "Redondinha", { etiqueta: "vidro", corEtiqueta: "#16161a", emojis: ["✈️"], emojiPos: "acima", vao: 8 }],
+    ],
+    frases: [
+      ["Hoje eu *acordei*\nbem disposta", "bora fazer acontecer"], ["Esse céu.\nEssa *paz*.", "gratidão"],
+      ["Dia de *sol*,\ncabelo ao vento", "praia garantida"], ["Nosso *dia* 10", "feliz mês da gente"],
+      ["Pausa pra respirar\ne *recomeçar*", "um dia de cada vez"], ["Sessão *cinema*\nem casa", "pipoca e edredom"],
+      ["Look de *hoje*\nsimples e leve", "do meu jeitinho"], ["Sexta-feira\nchegou *chegando*", "agora é só alegria"],
+      ["Mala pronta,\n*bora* viajar", "destino: descansar"], ["Domingo\nde *nada*", "e tá tudo bem"],
+    ],
+  },
 ];

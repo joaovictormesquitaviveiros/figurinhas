@@ -58,6 +58,8 @@ function mostrarModoFoto() {
   el("botaoFoto").textContent = ativa ? "✕ Tirar foto" : "📷 Foto";
   el("escolherFoto").textContent = ativa ? "Trocar foto" : "Escolher foto";
   el("controlesDaFoto").hidden = !ativa;
+  el("sugestoes").hidden = !ativa;
+  limparSugestoes();
   el("salvar").textContent = ativa ? "Salvar foto" : "Salvar PNG";
   el("copiar").title = ativa ? "Copiar vale só para a figurinha sem foto" : "";
 }
@@ -249,6 +251,7 @@ function montarFoto() {
   el("aba-foto").append(topo,
     criar("span", "rotulo", "Arraste o texto com um dedo. Com dois, aumente e gire. A foto não sai do aparelho."),
     controles);
+  montarSugestoes(el("aba-foto"));
 
   el("botaoFoto").addEventListener("click", () => (foto ? tirarFoto() : entrada.click()));
   ligarGestos();
