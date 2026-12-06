@@ -7,12 +7,13 @@ const ASSUNTOS = [
   ["Qualquer", ["Blogueira/*"]],
   ["Praia e céu", ["Blogueira/Praia", "Blogueira/Verão", "Blogueira/Nosso dia", "Blogueira/Pausa", "Blogueira/Leve"]],
   ["Café e comida", ["Café, doces e comida/*", "Comida e doces/*", "Blogueira/Pausa"]],
-  ["Treino", ["Treino e dia a dia/*"]],
-  ["Casal e amor", ["Blogueira/Nosso dia", "Blogueira/Cinema", "Blogueira/Neon", "Blogueira/Leve", "Maternidade/Carinho"]],
+  ["Treino", ["Treino e dia a dia/*", "Gamer e neon/*"]],
+  ["Festa", ["Festa e aniversário/*", "Natal e datas/*"]],
+  ["Casal e amor", ["Blogueira/Nosso dia", "Blogueira/Cinema", "Blogueira/Neon", "Blogueira/Leve", "Amor e casal/*"]],
   ["Look e beleza", ["Beleza e moda/*", "Loja (editorial)/*", "Blogueira/Look"]],
   ["Editorial", ["Editorial terra/*"]],
   ["Viagem", ["Viagem (cursiva)/*", "Blogueira/Viagem", "Blogueira/Praia", "Blogueira/Verão", "Blogueira/Bom dia"]],
-  ["Casa e família", ["Casa/*", "Maternidade/Diário", "Maternidade/Nuvem", "Maternidade/Memória"]],
+  ["Casa e família", ["Casa/*", "Maternidade/*"]],
 ];
 
 const LARGURA_DA_ANALISE = 48;
