@@ -94,6 +94,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: #fff;
   text-shadow: 0 0 6px #000;
 }
+.palco[data-foto] canvas { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.botao-foto {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  background: rgba(20, 21, 25, .85);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+/* posicionando na foto: a prévia ganha o espaço dos cartões de estilo */
+.app:has(.palco[data-foto]):has(#aba-foto:not([hidden])) :is(.filtros, .estilos) { display: none; }
+.app:has(.palco[data-foto]):has(#aba-foto:not([hidden])) { height: 100vh; height: 100dvh; }
+.app:has(.palco[data-foto]):has(#aba-foto:not([hidden])) .painel { height: 184px; }
+
 .quadriculado {
   background: repeating-conic-gradient(#4a4c55 0 25%, #36383f 0 50%) 0 0 / 22px 22px;
 }

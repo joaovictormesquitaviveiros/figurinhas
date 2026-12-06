@@ -20,12 +20,15 @@
 
     <section id="palco" class="palco quadriculado">
       <canvas id="previa" aria-label="Prévia da figurinha"></canvas>
+      <button type="button" id="botaoFoto" class="botao-foto">📷 Foto</button>
+      <input id="arquivoDaFoto" type="file" accept="image/*" hidden>
       <p id="vazio" hidden>Digite um texto para ver a figurinha</p>
     </section>
 
     <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
 
     <nav class="abas" role="tablist">
+      <button type="button" role="tab" data-aba="foto" aria-selected="false">Foto</button>
       <button type="button" role="tab" data-aba="temas" aria-selected="false">Temas</button>
       <button type="button" role="tab" data-aba="texto" class="ativo" aria-selected="true">Texto</button>
       <button type="button" role="tab" data-aba="cor" aria-selected="false">Cor</button>
@@ -36,6 +39,7 @@
     </nav>
 
     <div id="painel" class="painel">
+      <section id="aba-foto" hidden></section>
       <section id="aba-temas" hidden></section>
       <section id="aba-texto">
         <input id="linha1" type="text" maxlength="40" placeholder="Linha principal" aria-label="Linha principal" value="Manhãzinha" autocomplete="off">
@@ -60,6 +64,7 @@
 
   <script src="desenho.js"></script>
   <script src="temas.js"></script>
+  <script src="foto.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

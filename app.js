@@ -188,9 +188,12 @@ function avisoDeFontes() {
 function desenharPrevia() {
   const op = lerOpcoes();
   const figura = desenhar(ESTILOS[estado.estilo], op, 0.4);
-  mostrarEm(el("previa"), figura);
-  el("vazio").hidden = Boolean(figura);
+  figuraNaPrevia = figura;
+  if (foto) comporPrevia();
+  else mostrarEm(el("previa"), figura);
+  el("vazio").hidden = Boolean(figura || foto);
   for (const id of ["salvar", "copiar", "compartilhar"]) el(id).disabled = !figura;
+  if (foto) el("copiar").disabled = true;
 }
 
 // Desenha um cartão por vez, para a digitação não travar com muitos estilos.
@@ -244,11 +247,11 @@ async function atualizar() {
   });
 }
 
-function nomeDoArquivo(op) {
+function nomeDoArquivo(op, comFoto) {
   const limpo = (op.linha1 || op.linha2)
     .normalize("NFD").replace(/[̀-ͯ]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return `figurinha-${limpo || "texto"}.png`;
+  return comFoto ? `foto-${limpo || "texto"}.jpg` : `figurinha-${limpo || "texto"}.png`;
 }
 
 async function prepararPng() {
@@ -256,15 +259,20 @@ async function prepararPng() {
   const minhaVersao = versao;
   const op = lerOpcoes();
   await carregarFontes(op);
-  const figura = desenhar(ESTILOS[estado.estilo], op, 1);
+  const comFoto = Boolean(foto);
+  const tipo = comFoto ? "image/jpeg" : "image/png";
+  const figura = comFoto ? montarFotoPronta(op) : desenhar(ESTILOS[estado.estilo], op, 1);
   if (!figura) throw new Error("sem texto");
+  const { width: largura, height: altura } = figura;
   const blob = await new Promise((ok, erro) =>
-    figura.toBlob((b) => (b ? ok(b) : erro(new Error("falha ao gerar PNG"))), "image/png"));
+    figura.toBlob((b) => (b ? ok(b) : erro(new Error("falha ao gerar a imagem"))), tipo, 0.95));
+  if (comFoto) figura.width = 0; // libera a memória do aparelho
   const resultado = {
     blob,
-    arquivo: new File([blob], nomeDoArquivo(op), { type: "image/png" }),
-    largura: figura.width,
-    altura: figura.height,
+    arquivo: new File([blob], nomeDoArquivo(op, comFoto), { type: tipo }),
+    largura,
+    altura,
+    comFoto,
   };
   if (minhaVersao === versao) pronto = resultado;
   return resultado;
@@ -285,9 +293,9 @@ el("salvar").addEventListener("click", async () => {
   try {
     const r = pronto || await prepararPng();
     baixar(r);
-    avisar(`PNG salvo (${r.largura} × ${r.altura}). Procure em Downloads.`);
+    avisar(`${r.comFoto ? "Foto salva" : "PNG salvo"} (${r.largura} × ${r.altura}). Procure em Downloads.`);
   } catch {
-    avisar("Não consegui gerar o PNG. Tente de novo.");
+    avisar("Não consegui gerar a imagem. Tente de novo.");
   }
 });
 
@@ -312,15 +320,15 @@ el("compartilhar").addEventListener("click", async () => {
     r = pronto || await prepararPng();
     if (!navigator.canShare || !navigator.canShare({ files: [r.arquivo] })) {
       baixar(r);
-      avisar("Compartilhar não está disponível aqui, então baixei o PNG.");
+      avisar("Compartilhar não está disponível aqui, então baixei o arquivo.");
       return;
     }
     await navigator.share({ files: [r.arquivo] });
   } catch (erro) {
     if (erro.name === "AbortError") return; // a pessoa fechou a janela
-    if (!r) { avisar("Não consegui gerar o PNG. Tente de novo."); return; }
+    if (!r) { avisar("Não consegui gerar a imagem. Tente de novo."); return; }
     baixar(r);
-    avisar("Não deu para compartilhar, então baixei o PNG.");
+    avisar("Não deu para compartilhar, então baixei o arquivo.");
   }
 });
 
@@ -628,6 +636,7 @@ function montarControles() {
 }
 
 function montarTela() {
+  montarFoto();
   montarControles();
 
   ESTILOS.forEach((estilo, i) => {
@@ -660,7 +669,7 @@ function montarTela() {
 
   document.querySelectorAll("[data-fundo]").forEach((b) => {
     b.addEventListener("click", () => {
-      el("palco").className = `palco ${b.dataset.fundo}`;
+      el("palco").className = `palco ${b.dataset.fundo}`; // a foto, se houver, continua por cima
       document.querySelectorAll("[data-fundo]").forEach((o) => o.classList.toggle("ativo", o === b));
     });
   });
