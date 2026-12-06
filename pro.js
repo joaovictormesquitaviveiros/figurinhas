@@ -81,9 +81,24 @@ function desenharInicio() {
   destaque.append(telaDestaque);
   tarefas.push(() => mostrarEm(telaDestaque, desenhar(ESTILOS[estiloDoVisual(doDia)], comExemplo(doDia), 0.35)));
 
-  const pacotes = criar("div", "grade-inicio");
-  pacotes.append(...TEMAS.slice(0, 4).map((t) => cartao(t.nome, () => abrirCategoria(t.nome),
-    (tela) => mostrarEm(tela, desenhar(ESTILOS[estiloDoVisual(t.visuais[0])], comExemplo(t.visuais[0]), 0.2)))));
+  // seções numeradas, como num site
+  const pacotes = criar("div", "lista-pacotes");
+  const linha = (numero, nome, detalhe, aoTocar) => {
+    const b = botaoSimples("linha-pacote", "", aoTocar);
+    b.append(criar("b", "", numero), criar("strong", "", nome), criar("small", "", detalhe));
+    return b;
+  };
+  pacotes.append(
+    ...TEMAS.slice(0, 4).map((t, i) => linha(`0${i + 1}`, t.nome.replace("Pacote ", ""), `${t.visuais.length} modelos →`, () => abrirCategoria(t.nome))),
+    linha("05", "Todos os modelos", `${TEMAS.length} categorias →`, () => { if (foto) tirarFoto(); irPara("modelos"); }));
+
+  const comoFunciona = criar("div", "passos-site");
+  for (const [nome, texto] of [["Escolha", "Pegue um modelo pronto ou comece pela sua foto."],
+    ["Personalize", "Troque a frase, as cores e coloque enfeites."], ["Publique", "Salve a imagem e use nos seus stories."]]) {
+    const caixa = criar("div");
+    caixa.append(criar("strong", "", nome), criar("span", "", texto));
+    comoFunciona.append(caixa);
+  }
 
   const vistos = [];
   for (const item of [...favoritos, ...recentes]) if (!vistos.some((o) => igual(o, item))) vistos.push(item);
@@ -96,7 +111,8 @@ function desenharInicio() {
   caixaDoInicio.replaceChildren(
     secao("Destaque de hoje", destaque),
     secao("Pacotes", pacotes),
-    secao("Seus trabalhos", vistos.length ? trabalhos : criar("p", "rotulo", "O que você salvar ou favoritar aparece aqui.")));
+    secao("Seus trabalhos", vistos.length ? trabalhos : criar("p", "rotulo", "O que você salvar ou favoritar aparece aqui.")),
+    secao("Como funciona", comoFunciona));
   pintarEmFila(tarefas, () => minhaVez === rodadaDoInicio);
 }
 
@@ -442,15 +458,20 @@ function montarInstalar() {
 function montarPro() {
   const inicio = el("telaInicio");
   const titulo = inicio.querySelector("h2");
-  titulo.textContent = "Criar";
+  titulo.innerHTML = "Frases que contam <em>a sua história</em>";
+  const heroi = criar("div", "heroi");
+  titulo.before(heroi);
+  heroi.append(titulo, criar("p", "", "Crie figurinhas e escreva nas suas fotos."));
   const acoes = criar("div", "inicio-acoes");
-  titulo.after(acoes);
+  heroi.after(acoes);
   acoes.append(el("inicioFigurinha"), el("inicioFoto"));
-  el("inicioFigurinha").querySelector("span").textContent = "Texto sem fundo";
-  el("inicioFoto").querySelector("span").textContent = "Escrever na foto";
+  el("inicioFigurinha").querySelector("strong").textContent = "Criar figurinha";
+  el("inicioFoto").querySelector("strong").textContent = "Usar uma foto";
   caixaDoInicio = criar("div", "secao");
   caixaDoInicio.style.gap = "14px";
-  inicio.querySelector(":scope > p.rotulo").before(caixaDoInicio);
+  const rodape = inicio.querySelector(":scope > p.rotulo");
+  rodape.textContent = "Sua foto fica só no seu aparelho. Nada é enviado.";
+  rodape.before(caixaDoInicio);
 
   montarMenuDeBaixo();
   montarBusca();

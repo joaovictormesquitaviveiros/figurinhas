@@ -1,0 +1,70 @@
+/* Editorial claro: creme, terracota, letra de revista. Vem por cima de estilo.css e pro.css. */
+:root, :root[data-tema="claro"] {
+  --fundo: #f6f1ea; --superficie: #fdfaf6; --creme: #eee6da; --borda: #ddd2c3; --texto: #1f1b18; --apagado: #6e6259;
+  --rosa: #a4432a; --rosa-forte: #8c3822; --rosa-claro: #f2e0d8; --degrade: #a4432a; --degrade-suave: #f2e0d8;
+  --palco: #2b2420; --titulo: "F Playfair", Georgia, serif;
+}
+:root[data-tema="escuro"] {
+  --fundo: #171311; --superficie: #201b18; --creme: #2a2420; --borda: #3a322c; --texto: #f4eee6; --apagado: #b3a69a;
+  --rosa: #c8603f; --rosa-forte: #e58a6b; --rosa-claro: #3a251e; --degrade: #c8603f; --degrade-suave: #3a251e;
+  --palco: #2b2420;
+}
+body { font-family: "F Jost", "F Poppins", system-ui, sans-serif; }
+.abertura { background: #f6f1ea; color: #1f1b18; }
+.abertura-marca strong { font-family: var(--titulo); font-weight: 400; letter-spacing: 3px; text-transform: lowercase; }
+.abertura-estrela { display: none; }
+
+.topo { border-bottom: 1px solid var(--borda); padding-bottom: 8px; }
+.topo h1 { font-family: var(--titulo); font-weight: 400; font-size: 21px; letter-spacing: 3px; text-transform: lowercase; color: var(--texto); }
+.barra-tela strong { font-family: var(--titulo); font-size: 18px; font-weight: 400; }
+
+.chip, .acoes button, .principal, .ferramenta, .nav-baixo button, .fundos, .fundos button { font-family: inherit; }
+.chip { border-width: 1px; }
+.chip.ativo, .principal, .acoes .principal { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+.painel, :root[data-tema="escuro"] .painel { border-radius: 8px; }
+.ferramenta { border-radius: 8px; border-width: 1px; }
+.cartao { border-radius: 8px; }
+.cartao canvas, .grade-soltos .solto { background: var(--palco); border-radius: 4px; }
+#telaModelos .visuais.com-foto canvas { background: none; }
+.palco, .palco.escuro { border-radius: 8px; }
+.palco.escuro { background: var(--palco); }
+#telaModelos > input, .busca input { border-radius: 6px; background: var(--superficie); }
+
+/* menu de baixo */
+.nav-baixo button { text-transform: uppercase; letter-spacing: 1.5px; font-size: 10.5px; }
+.nav-baixo button.ativo { color: var(--rosa-forte); }
+
+/* início como uma página de site */
+.tela-inicio { gap: 16px; padding: 4px 2px 0; }
+.heroi h2 { font-family: var(--titulo); font-weight: 400; font-size: 34px; line-height: 1.12; text-align: left; margin: 6px 0 8px; }
+.heroi h2 em { font-family: "F Playfair I", var(--titulo); font-style: italic; color: var(--rosa); }
+.heroi p { font-size: 15px; color: var(--apagado); }
+.inicio-acoes { grid-template-columns: 1fr 1fr; gap: 8px; }
+.inicio-acoes .opcao-inicio { padding: 13px 8px; border-radius: 999px; border: 1px solid var(--texto); background: transparent; justify-content: center; }
+:root[data-tema="escuro"] .inicio-acoes .opcao-inicio { background: transparent; }
+.inicio-acoes .opcao-inicio:first-child, :root[data-tema="escuro"] .inicio-acoes .opcao-inicio:first-child { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+.inicio-acoes .opcao-inicio svg, .inicio-acoes .opcao-inicio span { display: none; }
+.inicio-acoes .opcao-inicio strong { font-size: 15px; font-weight: 500; }
+.secao h3 { font-family: var(--titulo); font-weight: 400; font-size: 20px; color: var(--texto); }
+.destaque { background: var(--palco); border-radius: 6px; height: 170px; }
+
+.lista-pacotes { display: flex; flex-direction: column; }
+.linha-pacote { display: flex; align-items: center; gap: 14px; padding: 12px 0; border: 0; border-top: 1px solid var(--borda); background: none; text-align: left; }
+.linha-pacote:last-child { border-bottom: 1px solid var(--borda); }
+.linha-pacote b { font-family: var(--titulo); font-weight: 400; color: var(--rosa); font-size: 15px; min-width: 22px; }
+.linha-pacote strong { font-family: var(--titulo); font-weight: 400; font-size: 19px; }
+.linha-pacote small { margin-left: auto; font-size: 12px; color: var(--apagado); white-space: nowrap; }
+
+.passos-site { display: grid; gap: 12px; }
+.passos-site div { background: var(--creme); border-radius: 6px; padding: 14px; }
+.passos-site strong { font-family: var(--titulo); font-weight: 400; font-size: 17px; display: block; }
+.passos-site span { font-size: 13.5px; color: var(--apagado); }
+
+.tela-inicio > p.rotulo { background: #1f1b18; color: #f6f1ea; border-radius: 6px; padding: 20px 14px; margin-top: 4px; font-size: 13px; }
+:root[data-tema="escuro"] .tela-inicio > p.rotulo { background: #f4eee6; color: #1f1b18; }
+.dicas > div { border-radius: 10px; }
+.dicas strong { font-family: var(--titulo); font-weight: 400; font-size: 20px; }
+
+/* explicações em letra normal; só os títulos ficam destacados */
+.grupo > p.rotulo, #aba-salvos > p.rotulo { text-transform: none; font-weight: 400; letter-spacing: 0; font-size: 13px; color: var(--apagado); }
+#aba-salvos > span.rotulo, #aba-salvos .grupo > span.rotulo { font-family: var(--titulo); font-weight: 400; font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--texto); margin-top: 6px; }

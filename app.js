@@ -570,7 +570,7 @@ function montarFormatos() {
 function montarModoEscuro() {
   const raiz = document.documentElement;
   const guardado = lerGuardado("figurinhas.tema", null);
-  const escuro = guardado ? guardado === "escuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const escuro = guardado === "escuro"; // começa claro (estilo editorial); o botão do topo troca
   raiz.dataset.tema = escuro ? "escuro" : "claro";
   const direita = criar("div", "topo-direita");
   const fundos = document.querySelector(".fundos");
