@@ -774,7 +774,7 @@ function desenharEnfeites(ctx, lista, cor, caixa, u) {
   if (lista.includes("estrelao")) estrelaAMao(ctx, x0 + u * 0.1, y0 - u * 0.02, u * 0.42, -0.25);
   if (lista.includes("onda")) riscoOndulado(ctx, x0 + w * 0.12, x1 - w * 0.12, y1 + u * 0.2, u);
   if (lista.includes("seta")) setaCurva(ctx, x1 - w * 0.05, y1 + u * 0.55, u);
-  if (lista.includes("camera")) cameraDeTraco(ctx, x0 - u * 0.36, meio, u * 0.4);
+  if (lista.includes("camera")) cameraDeTraco(ctx, x0 - u * 0.46, meio, u * 0.6);
   if (lista.includes("novelo")) novelo(ctx, x0 - u * 0.5, meio, u * 0.6);
   if (lista.includes("floreio")) floreioComCoracao(ctx, x0, x1, y1 + u * 0.2, u);
   // desenhos por tema: o 1º vai no alto à direita, o 2º embaixo à esquerda, o 3º no alto à esquerda

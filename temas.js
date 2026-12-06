@@ -499,3 +499,108 @@ for (const [nome, p0] of Object.entries(PERFIS)) {
     }];
   });
 }
+
+// ---------- Pacotes de frases (estilo dos pacotes do Pinterest: branco + 1 cor de destaque) ----------
+// Cada figurinha do pacote tem a própria frase e o próprio desenho.
+// Letras: sans = forte, cur = cursiva fina, ser = serifa, fina = maiúsculas finas, leg = legenda.
+(() => {
+  const sans = "Sábado", cur = "Floreio", ser = "Vitrine", fina = "Fórum", leg = "Caneta fina";
+  const L = (s, dy) => (dy === undefined ? { s } : { dy, s });
+  const JEITOS = {
+    // palavra forte + legenda
+    titulo: [L([{ slot: 1, f: sans, z: 1.05 }]), L([{ slot: 3, f: sans, z: 0.34 }], -0.1)],
+    // frase forte + linha na faixa colorida
+    faixa: [L([{ slot: 1, f: sans, z: 0.7 }]), L([{ slot: 3, f: sans, z: 0.42, bg: "faixa" }], -0.04)],
+    // forte em cima, cursiva na faixa embaixo
+    marcada: [L([{ slot: 1, f: sans, z: 0.7 }]), L([{ slot: 3, f: cur, z: 0.9, bg: "faixa" }], 0.02)],
+    // uma cursiva grande
+    cursiva: [L([{ slot: 1, f: cur, z: 1.5 }]), L([{ slot: 3, f: leg, z: 0.34, c: 2 }], -0.16)],
+    // serifa em maiúsculas + cursiva por cima
+    serifa: [L([{ slot: 1, f: ser, z: 1, u: 1, e: 8 }]), L([{ slot: 3, f: cur, z: 0.8 }], -0.3)],
+    // forte minúscula + cursiva deslocada
+    dupla: [L([{ slot: 1, f: sans, z: 0.95 }]), { dy: -0.28, x: 0.35, s: [{ slot: 3, f: cur, z: 0.85 }] }],
+    // maiúsculas finas + cursiva pequena
+    finas: [L([{ slot: 1, f: fina, z: 0.95, u: 1, e: 6 }]), { dy: -0.3, x: 0.5, s: [{ slot: 3, f: cur, z: 0.6, c: 2 }] }],
+    // palavra repetida com a cursiva no meio
+    repetida: [L([{ slot: 1, f: sans, z: 1, u: 1 }]), L([{ slot: 3, f: cur, z: 0.7, bg: "faixa" }], -0.12), L([{ slot: 1, f: sans, z: 1, u: 1 }], -0.1)],
+    // frase em três tamanhos, calma
+    recado: [L([{ slot: 1, f: sans, z: 0.55 }]), L([{ slot: 2, f: sans, z: 0.55, c: 2 }], -0.08), L([{ slot: 3, f: ser, z: 0.55 }], -0.06)],
+    // começo em maiúsculas finas e a palavra final circulada
+    circulo: [L([{ slot: 1, f: fina, z: 0.65, u: 1, e: 6 }]), L([{ slot: 3, f: fina, z: 0.85, u: 1, bg: "circulo" }], 0.2)],
+    // lista de dias com o dia de hoje circulado
+    semana: (antes, depois) => [L([{ t: antes, f: fina, z: 0.38 }]), L([{ slot: 1, f: fina, z: 0.6, bg: "circulo" }], 0.02), L([{ t: depois, f: fina, z: 0.38 }], 0.02)],
+  };
+
+  // [nome, jeito, frase grande, linha pequena, desenhos, emojis]
+  const PACOTES = [
+    ["Pacote Fotografia", "#3d9aa0", [
+      ["Obrigada", "titulo", "obrigada", "por confiar no meu trabalho!", ["camera"]],
+      ["Imagem fala", "faixa", "uma imagem fala", "o que palavras não dizem", ["camera"]],
+      ["Experiência", "marcada", "mais que fotos", "uma experiência", ["camera"]],
+      ["Bastidores", "cursiva", "bastidores", "dessa produção", ["camera"]],
+      ["Editar", "repetida", "editar", "hoje é dia de", []],
+      ["Ensaio casal", "serifa", "ensaio", "de casal", ["coracaoAntes"]],
+      ["Momentos", "serifa", "momentos", "eternizados", []],
+      ["O tempo", "recado", "o tempo passa\nmas a fotografia", "faz ele voltar", ["sublinhado"]],
+      ["Cada foto", "faixa", "cada foto é", "uma história sem legenda", ["camera"]],
+      ["Ensaio externo", "dupla", "ensaio", "externo", ["coracoes"]],
+      ["Ensaio gestante", "dupla", "ensaio", "gestante", ["camera"]],
+      ["Pré-wedding", "dupla", "ensaio", "pré wedding", ["coracoes"]],
+    ]],
+    ["Pacote Dias", "#c9a27e", [
+      ["Segunda", "semana:domingo:terça", "segunda", "", []],
+      ["Sexta", "semana:quinta:sábado", "sexta", "", []],
+      ["Novo dia", "finas", "um novo dia", "esperando por você", []],
+      ["Segunda de foco", "finas", "segunda-feira", "hora de começar", ["sublinhado"]],
+      ["Começar o dia", "circulo", "comece o dia com", "gratidão", []],
+      ["A rotina", "cursiva", "a rotina", "começou. bom dia!", ["coracoes"]],
+      ["Deus é bom", "finas", "que lindo dia", "Deus é bom", []],
+      ["Bom dia", "dupla", "bom dia", "meu povo", ["sol"]],
+      ["Sextou", "cursiva", "sextou", "com calma e café", [], ["☕"]],
+      ["Sábado", "serifa", "sábado", "do meu jeito", ["coracoes"]],
+      ["Domingo", "serifa", "domingo", "de descanso", ["sol"]],
+      ["Faz sol", "faixa", "faz um sol", "e a gente aproveita", ["sol"]],
+    ]],
+    ["Pacote Loja", "#b9737f", [
+      ["Novidade", "cursiva", "novidade", "acabou de chegar", ["brilhos"]],
+      ["Chegou", "marcada", "o que você pediu", "chegou", []],
+      ["Vitrine", "serifa", "vitrine", "do dia", []],
+      ["Pedido", "titulo", "pedido pronto", "embalado com carinho", ["sacola"]],
+      ["Obrigada loja", "dupla", "obrigada", "pela preferência", ["coracoes"]],
+      ["Entrega", "faixa", "saiu para entrega", "fica de olho no portão", ["seta"]],
+      ["Últimas", "repetida", "últimas", "corre que são as", []],
+      ["Promo", "serifa", "oferta", "só hoje", ["preco"]],
+      ["Feito à mão", "dupla", "feito", "à mão com amor", ["coracoes"]],
+      ["Agenda aberta", "finas", "agenda aberta", "garanta seu horário", ["sublinhado"]],
+      ["Peça já", "circulo", "chama no direct e", "peça já", []],
+      ["Reposição", "faixa", "voltou ao estoque", "aquele que esgotou", ["brilhos"]],
+    ]],
+    ["Pacote Bastidores", "#8a9a7b", [
+      ["Por trás", "marcada", "por trás de tudo", "tem dedicação", []],
+      ["Trabalhando", "titulo", "trabalhando", "já volto com novidades", ["sublinhado"]],
+      ["Processo", "serifa", "o processo", "também é bonito", []],
+      ["Mão na massa", "dupla", "mão", "na massa", ["tracinhos"]],
+      ["Organizando", "cursiva", "organizando", "tudo no seu lugar", ["brilhos"]],
+      ["Meu dia", "finas", "um pouco", "do meu dia", []],
+      ["Foco", "repetida", "foco", "hoje é só", []],
+      ["Pausa", "faixa", "pausa rápida", "para um cafezinho", [], ["☕"]],
+      ["Spoiler", "circulo", "vem coisa boa por", "aí", ["brilhos"]],
+      ["Com amor", "recado", "cada detalhe\nfeito com", "muito amor", ["coracoes"]],
+    ]],
+  ];
+
+  const novos = PACOTES.map(([nome, destaque, itens]) => ({
+    nome,
+    frases: itens.filter((it) => it[3]).map((it) => [it[2].replace(/\n/g, " "), it[3]]),
+    visuais: itens.map(([rotulo, jeito, l1, l2, enfeites, emojis = []]) => {
+      const [tipo, antes, depois] = jeito.split(":");
+      const linhas = tipo === "semana" ? JEITOS.semana(antes, depois) : JEITOS[tipo];
+      return [rotulo, cur, {
+        modelo: { linhas }, exemplo: [l1, l2], cor: "#ffffff", cor2: destaque,
+        corEtiqueta: tipo === "circulo" || tipo === "semana" ? "#ffffff" : destaque,
+        forca: 30, desfoque: 60, enfeites, emojis, emojiPos: "depois", emojiTam: 100, borda: 0,
+      }];
+    }),
+  }));
+  TEMAS.unshift(...novos);
+})();
