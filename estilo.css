@@ -423,3 +423,18 @@ button:active:not(:disabled) { filter: brightness(1.05); }
   .fundos button { padding: 5px 8px; font-size: 11px; }
   .botao-tema { width: 30px; height: 30px; }
 }
+
+/* ferramentas: uma de cada vez */
+.ferramentas { display: flex; gap: 8px; overflow-x: auto; padding: 4px 3px 6px; flex: 0 0 auto; scrollbar-width: none; }
+.ferramentas::-webkit-scrollbar { display: none; }
+.ferramenta { flex: 0 0 auto; min-width: 68px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 8px 7px; background: var(--superficie); border: 1.5px solid var(--borda); border-radius: 16px; font-size: 11.5px; color: var(--apagado); transition: background .25s, color .25s, border-color .25s, transform .15s, box-shadow .25s; }
+.ferramenta svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ferramenta.ativo { background: var(--degrade); border-color: transparent; color: #fff; font-weight: 600; box-shadow: 0 6px 16px rgba(217, 114, 143, .32); transform: translateY(-1px); }
+.ferramenta:active { transform: scale(.95); }
+.ferramenta-corpo { display: flex; flex-direction: column; gap: 14px; padding: 4px 3px 8px; animation: entrar .28s cubic-bezier(.2, .8, .3, 1); }
+.subabas button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; margin-right: 5px; }
+/* modelos e letras: cartões maiores, categorias em uma linha */
+.visuais .cartao { flex-basis: 140px; }
+.visuais .cartao canvas { height: 72px; }
+.filtros { -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent); }
+#aba-temas { gap: 10px; }

@@ -730,9 +730,7 @@ function montarTemas() {
       sincronizar.forEach((f) => f());
       carregarFontes(lerOpcoes()).then(desenharVisuais);
     });
-  el("aba-temas").append(
-    criar("span", "rotulo", "Modelos (mudam letra, cor e efeitos)"), visuais,
-    criar("span", "rotulo", "Frases prontas (toque para usar)"), frases);
+  el("aba-temas").append(visuais, cartaoDeEdicao("Frases prontas", "toque para usar no seu texto", [frases], false));
   mostrarTema();
   sincronizar.push(() => {
     visuais.querySelectorAll(".cartao").forEach((b, i) => {
@@ -789,28 +787,67 @@ function cartaoDeEdicao(titulo, dica, nos, aberto) {
   return c;
 }
 
+const ICONES_EDICAO = {
+  temas: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  estilos: '<path d="M5 19L12 5l7 14"/><path d="M8 14h8"/>',
+  cor: '<path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/>',
+  montar: '<path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
+  degrade: '<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
+  efeito: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+  sombra: '<circle cx="12" cy="9" r="5"/><ellipse cx="12" cy="19" rx="7" ry="2"/>',
+  contorno: '<rect x="5" y="5" width="14" height="14" rx="4" stroke-dasharray="3 2.5"/>',
+  brilho: '<circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M5.6 18.4l2-2M16.4 7.6l2-2"/>',
+  fundo: '<rect x="3" y="8" width="18" height="8" rx="2"/>',
+  desenhos: '<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',
+  emojis: '<circle cx="12" cy="12" r="8"/><path d="M8.5 14.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2"/><path d="M9 10h.01M15 10h.01"/>',
+};
+
+// Uma ferramenta por vez: botões com ícone em cima e só os controles da escolhida embaixo.
+function ferramentas(secao, defs) {
+  const barra = criar("div", "ferramentas");
+  barra.setAttribute("role", "tablist");
+  const corpos = [], botoes = [];
+  const abrir = (n) => {
+    botoes.forEach((b, i) => { b.classList.toggle("ativo", i === n); b.setAttribute("aria-selected", i === n); });
+    corpos.forEach((c, i) => { c.hidden = i !== n; });
+  };
+  defs.forEach(([titulo, icone, nos], i) => {
+    const b = criar("button", "ferramenta");
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.innerHTML = SVG(ICONES_EDICAO[icone]) + `<span>${titulo}</span>`;
+    b.addEventListener("click", () => abrir(i));
+    barra.append(b);
+    botoes.push(b);
+    const corpo = criar("div", "ferramenta-corpo");
+    corpo.append(...nos);
+    corpos.push(corpo);
+  });
+  el(secao).append(barra, ...corpos);
+  abrir(0);
+}
+
 function organizarEdicao() {
   const lista = (id) => [...el(id).children];
   const [c0, c1, c2, c3] = lista("aba-cor");
   const e = lista("aba-efeitos");
-  el("aba-cor").append(
-    cartaoDeEdicao("Cor da letra", "frase e linha pequena", [c0, c1], true),
-    cartaoDeEdicao("Degradê", "duas cores misturadas", [c2, c3], true),
-    cartaoDeEdicao("Efeito na letra", "3D, adesivo, ouro, prata", [e[0], e[1]], true),
-    cartaoDeEdicao("Sombra", "força e suavidade", [e[2], e[3]], false),
-    cartaoDeEdicao("Contorno", "linha em volta da letra", [e[4], e[5]], false),
-    cartaoDeEdicao("Brilho neon", "luz em volta da letra", [e[6], e[7]], false));
+  el("aba-cor").replaceChildren();
+  ferramentas("aba-cor", [
+    ["Cor", "cor", [c0, c1]], ["Degradê", "degrade", [c2, c3]], ["Efeito", "efeito", [e[0], e[1]]],
+    ["Sombra", "sombra", [e[2], e[3]]], ["Contorno", "contorno", [e[4], e[5]]], ["Brilho", "brilho", [e[6], e[7]]]]);
   el("aba-efeitos").remove();
   const m = lista("aba-montar");
   const n = lista("aba-enfeites");
   const emojis = lista("aba-emoji");
-  el("aba-montar").append(
-    cartaoDeEdicao("Posição e tamanho", "alinhar, girar, espaço", m, true),
-    cartaoDeEdicao("Fundo atrás do texto", "faixa, balão, fita, vidro", n.slice(0, 3), false),
-    cartaoDeEdicao("Desenhos", "corações, brilhos, sol", n.slice(3), false),
-    cartaoDeEdicao("Emojis", "figurinhas e adesivos", emojis, false));
+  el("aba-montar").replaceChildren();
+  ferramentas("aba-montar", [
+    ["Posição", "montar", m], ["Fundo", "fundo", n.slice(0, 3)], ["Desenhos", "desenhos", n.slice(3)], ["Emojis", "emojis", emojis]]);
   el("aba-enfeites").remove();
   el("aba-emoji").remove();
+  for (const aba of ["temas", "estilos", "cor", "montar"]) {
+    const b = document.querySelector(`#subabas [data-aba="${aba}"]`);
+    b.insertAdjacentHTML("afterbegin", SVG(ICONES_EDICAO[aba]));
+  }
 }
 
 function montarControles() {
