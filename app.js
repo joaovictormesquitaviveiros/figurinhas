@@ -804,7 +804,9 @@ function montarTela() {
     const a = t.selectionStart, b = t.selectionEnd;
     const sel = t.value.slice(a, b);
     if (!sel.trim()) { avisar("Selecione uma palavra da frase e toque em Negrito."); return; }
-    t.value = t.value.slice(0, a) + (/^\*.*\*$/.test(sel) ? sel.slice(1, -1) : `*${sel}*`) + t.value.slice(b);
+    t.value = t.value.slice(0, a) + (sel.includes("*")
+      ? sel.replaceAll("*", "")
+      : sel.split("\n").map((p) => (p.trim() ? p.replace(/^(\s*)(.*?)(\s*)$/, "$1*$2*$3") : p)).join("\n")) + t.value.slice(b);
     t.focus();
     atualizar();
   });
