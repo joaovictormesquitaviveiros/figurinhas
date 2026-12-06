@@ -710,6 +710,24 @@ function floreioComCoracao(ctx, x0, x1, y, u) {
   coracao(ctx, x0 + w * 0.97, y - u * 0.03, u * 0.12, 0.2);
 }
 
+// ---------- desenhos pequenos por tema (contorno, como rabisco) ----------
+const RABISCOS = {
+  raio: (c, s) => { c.beginPath(); c.moveTo(s * 0.1, -s * 0.5); c.lineTo(-s * 0.25, s * 0.05); c.lineTo(0, s * 0.05); c.lineTo(-s * 0.1, s * 0.5); c.lineTo(s * 0.28, -s * 0.1); c.lineTo(s * 0.02, -s * 0.1); c.closePath(); c.stroke(); },
+  haltere: (c, s) => { c.beginPath(); c.moveTo(-s * 0.3, 0); c.lineTo(s * 0.3, 0); c.stroke(); for (const k of [-1, 1]) { retanguloRedondo(c, k * s * 0.4 - s * 0.07, -s * 0.28, s * 0.14, s * 0.56, s * 0.04); c.stroke(); retanguloRedondo(c, k * s * 0.27 - s * 0.05, -s * 0.18, s * 0.1, s * 0.36, s * 0.03); c.stroke(); } },
+  flor: (c, s) => { for (let i = 0; i < 5; i++) { const a = (i * Math.PI * 2) / 5 - Math.PI / 2; c.beginPath(); c.arc(Math.cos(a) * s * 0.24, Math.sin(a) * s * 0.24, s * 0.17, 0, Math.PI * 2); c.stroke(); } c.beginPath(); c.arc(0, 0, s * 0.09, 0, Math.PI * 2); c.stroke(); },
+  folha: (c, s) => { c.beginPath(); c.moveTo(-s * 0.4, s * 0.4); c.bezierCurveTo(-s * 0.5, -s * 0.2, s * 0.1, -s * 0.5, s * 0.4, -s * 0.4); c.bezierCurveTo(s * 0.5, s * 0.1, -s * 0.1, s * 0.5, -s * 0.4, s * 0.4); c.stroke(); c.beginPath(); c.moveTo(-s * 0.4, s * 0.4); c.lineTo(s * 0.2, -s * 0.2); c.stroke(); },
+  balaofesta: (c, s) => { c.beginPath(); c.ellipse(0, -s * 0.12, s * 0.28, s * 0.36, 0, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(0, s * 0.24); c.lineTo(-s * 0.05, s * 0.32); c.lineTo(s * 0.05, s * 0.32); c.closePath(); c.stroke(); c.beginPath(); c.moveTo(0, s * 0.32); c.bezierCurveTo(s * 0.12, s * 0.42, -s * 0.12, s * 0.52, 0, s * 0.62); c.stroke(); },
+  lapis: (c, s) => { c.save(); c.rotate(-0.7); c.beginPath(); c.moveTo(-s * 0.5, -s * 0.09); c.lineTo(s * 0.3, -s * 0.09); c.lineTo(s * 0.5, 0); c.lineTo(s * 0.3, s * 0.09); c.lineTo(-s * 0.5, s * 0.09); c.closePath(); c.stroke(); c.beginPath(); c.moveTo(s * 0.3, -s * 0.09); c.lineTo(s * 0.3, s * 0.09); c.stroke(); c.restore(); },
+  livro: (c, s) => { c.beginPath(); c.moveTo(0, -s * 0.25); c.quadraticCurveTo(-s * 0.25, -s * 0.38, -s * 0.5, -s * 0.28); c.lineTo(-s * 0.5, s * 0.3); c.quadraticCurveTo(-s * 0.25, s * 0.2, 0, s * 0.33); c.quadraticCurveTo(s * 0.25, s * 0.2, s * 0.5, s * 0.3); c.lineTo(s * 0.5, -s * 0.28); c.quadraticCurveTo(s * 0.25, -s * 0.38, 0, -s * 0.25); c.lineTo(0, s * 0.33); c.stroke(); },
+  concha: (c, s) => { c.beginPath(); c.moveTo(0, s * 0.4); c.bezierCurveTo(-s * 0.6, s * 0.1, -s * 0.4, -s * 0.45, 0, -s * 0.4); c.bezierCurveTo(s * 0.4, -s * 0.45, s * 0.6, s * 0.1, 0, s * 0.4); c.stroke(); for (const x of [-0.25, 0, 0.25]) { c.beginPath(); c.moveTo(0, s * 0.4); c.lineTo(s * x * 1.2, -s * 0.38); c.stroke(); } },
+  pinheiro: (c, s) => { c.beginPath(); c.moveTo(0, -s * 0.5); c.lineTo(-s * 0.22, -s * 0.15); c.lineTo(-s * 0.1, -s * 0.15); c.lineTo(-s * 0.32, s * 0.2); c.lineTo(-s * 0.12, s * 0.2); c.lineTo(-s * 0.4, s * 0.45); c.lineTo(s * 0.4, s * 0.45); c.lineTo(s * 0.12, s * 0.2); c.lineTo(s * 0.32, s * 0.2); c.lineTo(s * 0.1, -s * 0.15); c.lineTo(s * 0.22, -s * 0.15); c.closePath(); c.stroke(); },
+  controle: (c, s) => { retanguloRedondo(c, -s * 0.5, -s * 0.25, s, s * 0.5, s * 0.2); c.stroke(); c.beginPath(); c.moveTo(-s * 0.3, -s * 0.1); c.lineTo(-s * 0.3, s * 0.1); c.moveTo(-s * 0.4, 0); c.lineTo(-s * 0.2, 0); c.stroke(); for (const [x, y] of [[0.25, -0.06], [0.35, 0.06]]) { c.beginPath(); c.arc(s * x, s * y, s * 0.045, 0, Math.PI * 2); c.stroke(); } },
+  coroa: (c, s) => { c.beginPath(); c.moveTo(-s * 0.45, s * 0.3); c.lineTo(-s * 0.5, -s * 0.25); c.lineTo(-s * 0.22, 0); c.lineTo(0, -s * 0.35); c.lineTo(s * 0.22, 0); c.lineTo(s * 0.5, -s * 0.25); c.lineTo(s * 0.45, s * 0.3); c.closePath(); c.stroke(); },
+  batom: (c, s) => { retanguloRedondo(c, -s * 0.16, s * 0.0, s * 0.32, s * 0.45, s * 0.04); c.stroke(); retanguloRedondo(c, -s * 0.13, -s * 0.12, s * 0.26, s * 0.12, s * 0.02); c.stroke(); c.beginPath(); c.moveTo(-s * 0.11, -s * 0.12); c.lineTo(-s * 0.11, -s * 0.4); c.lineTo(s * 0.11, -s * 0.5); c.lineTo(s * 0.11, -s * 0.12); c.stroke(); },
+  lua: (c, s) => { c.beginPath(); c.arc(0, 0, s * 0.4, -Math.PI * 0.35, Math.PI * 1.35); c.bezierCurveTo(s * 0.1, s * 0.3, s * 0.1, -s * 0.3, s * 0.28, -s * 0.28); c.stroke(); },
+  nuvem: (c, s) => { c.beginPath(); c.moveTo(-s * 0.4, s * 0.2); c.bezierCurveTo(-s * 0.6, s * 0.2, -s * 0.55, -s * 0.15, -s * 0.3, -s * 0.12); c.bezierCurveTo(-s * 0.3, -s * 0.45, s * 0.15, -s * 0.5, s * 0.2, -s * 0.15); c.bezierCurveTo(s * 0.5, -s * 0.2, s * 0.6, s * 0.2, s * 0.35, s * 0.2); c.closePath(); c.stroke(); },
+};
+
 function desenharEnfeites(ctx, lista, cor, caixa, u) {
   const { x0, y0, x1, y1 } = caixa;
   const w = x1 - x0;
@@ -759,6 +777,19 @@ function desenharEnfeites(ctx, lista, cor, caixa, u) {
   if (lista.includes("camera")) cameraDeTraco(ctx, x0 - u * 0.36, meio, u * 0.4);
   if (lista.includes("novelo")) novelo(ctx, x0 - u * 0.5, meio, u * 0.6);
   if (lista.includes("floreio")) floreioComCoracao(ctx, x0, x1, y1 + u * 0.2, u);
+  // desenhos por tema: o 1º vai no alto à direita, o 2º embaixo à esquerda, o 3º no alto à esquerda
+  const lugares = [[x1 + u * 0.38, y0 + u * 0.02], [x0 - u * 0.36, y1 - u * 0.05], [x0 - u * 0.3, y0 - u * 0.08]];
+  let n = 0;
+  for (const nome of lista) {
+    if (!RABISCOS[nome] || n > 2) continue;
+    const [px, py] = lugares[n++];
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(n === 1 ? 0.12 : n === 2 ? -0.15 : 0.1);
+    ctx.lineWidth = u * 0.028;
+    RABISCOS[nome](ctx, u * 0.42);
+    ctx.restore();
+  }
   if (lista.includes("bolinha")) { ctx.beginPath(); ctx.arc(x0 - u * 0.12, meio, u * 0.045, 0, Math.PI * 2); ctx.stroke(); }
   if (lista.includes("coracaoAntes")) coracao(ctx, x0 - u * 0.14, meio, u * 0.1, 0);
   if (lista.includes("cupcake")) cupcake(ctx, x1 + u * 0.42, y1 - u * 0.14, u * 0.4);
