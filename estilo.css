@@ -42,6 +42,12 @@
 @font-face { font-family: "F Josefin"; src: url("fontes/JosefinSans.ttf"); font-weight: 100 700; }
 @font-face { font-family: "F Amatic"; src: url("fontes/AmaticSC-Regular.ttf"); }
 @font-face { font-family: "F Protest"; src: url("fontes/ProtestRevolution-Regular.ttf"); }
+@font-face { font-family: "F Italiana"; src: url("fontes/Italiana-Regular.ttf"); }
+@font-face { font-family: "F Cinzel"; src: url("fontes/Cinzel.ttf"); font-weight: 400 900; }
+@font-face { font-family: "F Tenor"; src: url("fontes/TenorSans-Regular.ttf"); }
+@font-face { font-family: "F Jost"; src: url("fontes/Jost.ttf"); font-weight: 100 900; }
+@font-face { font-family: "F Reenie"; src: url("fontes/ReenieBeanie.ttf"); }
+@font-face { font-family: "F Homemade"; src: url("fontes/HomemadeApple-Regular.ttf"); }
 
 /* ---------- visual claro, em degradê (redesenho) ---------- */
 :root {
@@ -438,3 +444,5 @@ button:active:not(:disabled) { filter: brightness(1.05); }
 .visuais .cartao canvas { height: 72px; }
 .filtros { -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent); }
 #aba-temas { gap: 10px; }
+
+.palco[data-desenho] canvas { cursor: crosshair; outline: 2px dashed rgba(255, 255, 255, .55); outline-offset: -4px; }

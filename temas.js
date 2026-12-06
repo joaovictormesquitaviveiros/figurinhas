@@ -258,6 +258,86 @@ const TEMAS = [
     ],
   },
   {
+    // Letra fina em branco e desenhos de viagem, para pôr sobre a foto.
+    nome: "Viagem (cursiva)",
+    visuais: [
+      ["Bora viajar", "Caneta", { cor: "#ffffff", enfeites: ["aviao"], fontePequena: "Rabiscada" }],
+      ["Malas prontas", "Dançante", { cor: "#ffffff", fontePequena: "Gravura", espaco2: 45, maiusc2: true, enfeites: ["malas"] }],
+      ["Rumo ao destino", "Docinho", { cor: "#ffffff", curva: 30, enfeites: ["estrelas"] }],
+      ["Férias", "Italiana", { cor: "#ffffff", maiusc1: true, espaco1: 20, fontePequena: "Sereno", espaco2: 30, maiusc2: true }],
+      ["Papel", "Rabiscada", { etiqueta: "papel", corEtiqueta: "#ffffff", etiquetaOnde: "ambas", cor: "#3b2a33", enfeites: ["aviao"], vao: 6 }],
+      ["Diário", "Bilhete", { etiqueta: "vidro", corEtiqueta: "#ffffff", cor: "#ffffff", vao: 8 }],
+      ["Sol e mar", "Surf", { degrade: "#ffd36b,#ff8fa3", anguloDegrade: 90, curva: -35 }],
+      ["Check-in", "Limpa", { efeito: "eco", cor: "#ffffff" }],
+    ],
+    frases: [
+      ["Bora viajar\n*sem* pressa", "o mundo espera"], ["Malas *prontas*\ncoração aberto", "destino: felicidade"],
+      ["Rumo ao *destino*\nque me faz bem", "vem comigo"], ["Férias *chegaram*\nfinalmente", "modo descanso"],
+      ["Diário de *viagem*\ndia 1", "memórias do caminho"], ["Check-in *feito*\nbora aproveitar", "vida boa"],
+      ["Pôr do sol\nem *qualquer* lugar", "gratidão"], ["Viajar é *colecionar*\nmomentos", "sempre"],
+    ],
+  },
+  {
+    // Promoção, novidades e looks em letras elegantes.
+    nome: "Loja (editorial)",
+    visuais: [
+      ["Promoção", "Cartaz", { efeito: "eco", cor: "#ffffff" }],
+      ["Novidades", "Gravura", { espaco1: 25, maiusc1: true, fontePequena: "Dançante", cor: "#f2e8dc" }],
+      ["Chegou", "Dançante", { fontePequena: "Atual", maiusc2: true, espaco2: 25, cor: "#ffd1e8" }],
+      ["Coleção", "Italiana", { fontePequena: "Limpa", maiusc2: true, espaco2: 50, cor: "#ffffff", enfeites: ["estrelas"] }],
+      ["Look", "Moda", { efeito: "ouro", estrelas: 30, fontePequena: "Sereno", espaco2: 35, maiusc2: true }],
+      ["Preço", "Caneta", { etiqueta: "papel", enfeites: ["preco"], corEtiqueta: "#ffffff", cor: "#3b2a33", etiquetaOnde: "1", vao: 6 }],
+      ["Sacola", "Atual", { enfeites: ["sacola"], etiqueta: "pilula", corEtiqueta: "#ff4f9a", vao: 8 }],
+      ["Liquida", "Gibi", { efeito: "adesivo", corContorno: "#ff4f9a", cor: "#ff4f9a" }],
+    ],
+    frases: [
+      ["*Promoção*\nimperdível", "só esta semana"], ["Novas *peças*\nchegando", "confira"],
+      ["Chegou *tudo*\nque você queria", "vem ver"], ["Coleção *nova*\ndisponível agora", "peças limitadas"],
+      ["Look do *dia*\nsimples e elegante", "do meu jeito"], ["Preço *especial*\nsó hoje", "garanta a sua"],
+      ["Sua *sacola*\ncheia de estilo", "compre agora"], ["*Liquida*\nde verão", "descontos de verdade"],
+    ],
+  },
+  {
+    // Cursivas finas e tons de chocolate para confeitaria e restaurante.
+    nome: "Comida e doces",
+    visuais: [
+      ["Humm", "Docinho", { cor: "#ffffff", enfeites: ["coracoes", "cupcake"] }],
+      ["Café", "Caneta", { enfeites: ["cafe"], cor: "#f2e8dc", fontePequena: "Rabiscada" }],
+      ["Chocolate", "Dançante", { cor: "#5b3a29", efeito: "adesivo", corContorno: "#5b3a29" }],
+      ["Cardápio", "Italiana", { maiusc1: true, espaco1: 15, fontePequena: "Sereno", espaco2: 30, maiusc2: true, cor: "#f2e8dc" }],
+      ["Fresquinho", "Suave", { degrade: "#ffd1a8,#ff8fa3", anguloDegrade: 90, enfeites: ["cupcake"] }],
+      ["Peça já", "Cartaz", { etiqueta: "faixa", corEtiqueta: "#8a5a3c", cor: "#f2e8dc", vao: 6 }],
+      ["Delivery", "Limpa", { etiqueta: "vidro", corEtiqueta: "#ffffff", cor: "#ffffff", maiusc1: true, espaco1: 20, vao: 8 }],
+      ["Doce", "Docinho", { efeito: "rose", estrelas: 30 }],
+    ],
+    frases: [
+      ["Humm, *que* delícia\nfeito com carinho", "encomende"], ["Café *quentinho*\ne pão na chapa", "bom dia"],
+      ["Bolo de *pote*\nsabor chocolate", "peça o seu"], ["Cardápio *do dia*\nconfira", "hoje tem"],
+      ["Doce *tentação*\npara adoçar o dia", "vem provar"], ["Peça já o *seu*\nentrega rápida", "chama no direct"],
+      ["*Delivery* aberto\naté às 22h", "faça seu pedido"], ["Feito à *mão*\ncom amor", "sabor de casa"],
+    ],
+  },
+  {
+    // Tons de bege, marrom e creme, com letras de revista.
+    nome: "Editorial terra",
+    visuais: [
+      ["Terra", "Sofisticada", { cor: "#e6d3b3" }],
+      ["Café com leite", "Gravura", { cor: "#c9a27a", maiusc1: true, espaco1: 20 }],
+      ["Bege", "Italiana", { cor: "#f2e8dc", fontePequena: "Limpa", maiusc2: true, espaco2: 40 }],
+      ["Marrom", "Moda", { cor: "#5b3a29", efeito: "adesivo", corContorno: "#e6d3b3" }],
+      ["Cinema", "Chique", { cor: "#e6d3b3", enfeites: ["estrelas"] }],
+      ["Fotos do dia", "Minimal", { etiqueta: "papel", corEtiqueta: "#f2e8dc", cor: "#5b3a29", etiquetaOnde: "ambas", vao: 6 }],
+      ["Cartas", "Caneta", { cor: "#f2e8dc", curva: 25 }],
+      ["Areia", "Dançante", { degrade: "#e6d3b3,#c9a27a", anguloDegrade: 90 }],
+    ],
+    frases: [
+      ["O *futuro*\nchegou", "e agora"], ["Um dia de *cada*\nvez", "com calma"],
+      ["Fotos *do dia*\nmemórias soltas", "domingo"], ["Tudo *no seu*\ntempo", "respire"],
+      ["Há *futuros*\nmeus escondidos", "além do hoje"], ["Cartas *de amor*\npara mim", "com carinho"],
+      ["Pausa *longa*\ncafé e silêncio", "bom dia"], ["Toda marca\nnasce de um *porquê*", "e o seu?"],
+    ],
+  },
+  {
     // Efeitos de loja: metal, relevo, adesivo e brilho.
     nome: "Premium",
     visuais: [

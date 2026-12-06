@@ -29,7 +29,7 @@ async function abrirFoto(arquivo) {
     const base = reduzir(img, img.naturalWidth, img.naturalHeight, LADO_MAXIMO_DA_FOTO);
     const mini = reduzir(base, base.width, base.height, LADO_DA_PREVIA);
     soltarFoto();
-    foto = { base, mini, x: 0.5, y: 0.45, k: null, giro: 0 };
+    foto = { base, mini, x: 0.5, y: 0.45, k: null, giro: 0, fixas: [], tracos: [] };
     mostrarModoFoto();
     document.querySelector('[data-aba="foto"]').click();
     atualizar();
@@ -42,6 +42,8 @@ async function abrirFoto(arquivo) {
 
 function soltarFoto() {
   if (!foto) return;
+  pincel.ligado = false;
+  el("palco").removeAttribute("data-desenho");
   foto.base.width = foto.mini.width = 0; // libera a memória do aparelho
   foto = null;
 }
@@ -67,18 +69,55 @@ function mostrarModoFoto() {
 // Largura da figurinha em pontos da foto.
 const larguraNaFoto = () => (figuraNaPrevia.width / ESCALA_DA_PREVIA) * foto.k;
 
-function desenharSobre(ctx, fundo, figura, largura, fator) {
-  ctx.drawImage(fundo, 0, 0);
-  if (!figura) return;
-  const w = largura * fator;
+// Traços feitos à mão: pontos de 0 a 1, então valem para a prévia e para a foto inteira.
+function desenharTracos(ctx, largura, altura) {
+  if (!foto.tracos.length) return;
+  ctx.save();
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.shadowColor = "rgba(0, 0, 0, .28)";
+  ctx.shadowBlur = largura * 0.003;
+  for (const t of foto.tracos) {
+    const p = t.pontos;
+    ctx.strokeStyle = ctx.fillStyle = t.cor;
+    ctx.lineWidth = Math.max(1, t.grossura * largura);
+    ctx.beginPath();
+    if (p.length === 1) {
+      ctx.arc(p[0].x * largura, p[0].y * altura, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+      continue;
+    }
+    ctx.moveTo(p[0].x * largura, p[0].y * altura);
+    for (let i = 1; i < p.length - 1; i++) {
+      ctx.quadraticCurveTo(p[i].x * largura, p[i].y * altura,
+        ((p[i].x + p[i + 1].x) / 2) * largura, ((p[i].y + p[i + 1].y) / 2) * altura);
+    }
+    ctx.lineTo(p[p.length - 1].x * largura, p[p.length - 1].y * altura);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function desenharItem(ctx, fundo, figura, w, x, y, giro) {
   const h = w * (figura.height / figura.width);
   ctx.save();
   ctx.imageSmoothingQuality = "high";
-  ctx.translate(foto.x * fundo.width, foto.y * fundo.height);
-  ctx.rotate((foto.giro * Math.PI) / 180);
+  ctx.translate(x * fundo.width, y * fundo.height);
+  ctx.rotate((giro * Math.PI) / 180);
   ctx.drawImage(figura, -w / 2, -h / 2, w, h);
   ctx.restore();
 }
+
+// fixas: as outras frases já colocadas na foto (cada uma com figura, largura, x, y e giro).
+function desenharSobre(ctx, fundo, figura, largura, fator, fixas = []) {
+  ctx.drawImage(fundo, 0, 0);
+  desenharTracos(ctx, fundo.width, fundo.height);
+  for (const o of fixas) desenharItem(ctx, fundo, o.figura, o.largura * fator, o.x, o.y, o.giro);
+  if (figura) desenharItem(ctx, fundo, figura, largura * fator, foto.x, foto.y, foto.giro);
+}
+
+const fixasDaPrevia = () => foto.fixas.map((o) => ({
+  figura: o.figura, largura: (o.figura.width / ESCALA_DA_PREVIA) * o.k, x: o.x, y: o.y, giro: o.giro,
+}));
 
 function comporPrevia() {
   if (!foto) return;
@@ -89,14 +128,15 @@ function comporPrevia() {
   }
   if (figuraNaPrevia && foto.k === null) ajustarAoCentro();
   desenharSobre(tela.getContext("2d"), foto.mini, figuraNaPrevia,
-    figuraNaPrevia ? larguraNaFoto() : 0, foto.mini.width / foto.base.width);
+    figuraNaPrevia ? larguraNaFoto() : 0, foto.mini.width / foto.base.width, fixasDaPrevia());
 }
 
 function ajustarAoCentro() {
   const largura = figuraNaPrevia.width / ESCALA_DA_PREVIA;
   const altura = figuraNaPrevia.height / ESCALA_DA_PREVIA;
   foto.k = Math.min((foto.base.width * 0.8) / largura, (foto.base.height * 0.4) / altura);
-  Object.assign(foto, { x: 0.5, y: 0.45, giro: 0 });
+  const alturas = [0.45, 0.72, 0.2, 0.58, 0.33, 0.85];
+  Object.assign(foto, { x: 0.5, y: alturas[foto.fixas.length % alturas.length], giro: 0 });
   sincronizarFoto();
 }
 
@@ -107,9 +147,70 @@ function montarFotoPronta(op) {
   if (!figura) return null;
   if (foto.k === null) comporPrevia();
   const saida = novoCanvas(foto.base.width, foto.base.height);
-  desenharSobre(saida.getContext("2d"), foto.base, figura, (figura.width / escala) * foto.k, 1);
+  const finais = foto.fixas.map((o) => {
+    const esc = Math.min(1.6, Math.max(0.25, o.k || 1));
+    const itemOp = { ...o.item.ajustes, enfeites: [...o.item.ajustes.enfeites], emojis: [...o.item.ajustes.emojis],
+      linha1: o.item.linha1.trim(), linha2: o.item.linha2.trim() };
+    const fig = desenhar(ESTILOS.find((e) => e.nome === o.item.estilo), itemOp, esc);
+    return { figura: fig, largura: (fig.width / esc) * o.k, x: o.x, y: o.y, giro: o.giro };
+  });
+  desenharSobre(saida.getContext("2d"), foto.base, figura, (figura.width / escala) * foto.k, 1, finais);
   return saida;
 }
+
+// ---------- várias frases na mesma foto ----------
+
+// O ponto (0 a 1) cai dentro desta frase? Vale para a frase que está sendo editada e para as outras.
+function pontoNaFrase(ponto, item) {
+  const figura = item === foto ? figuraNaPrevia : item.figura;
+  if (!figura) return false;
+  const largura = (figura.width / ESCALA_DA_PREVIA) * item.k;
+  const w = largura, h = w * (figura.height / figura.width);
+  const dx = (ponto.x - item.x) * foto.base.width, dy = (ponto.y - item.y) * foto.base.height;
+  const a = (-item.giro * Math.PI) / 180;
+  const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+  return Math.abs(lx) <= w / 2 && Math.abs(ly) <= h / 2;
+}
+
+const fraseNoPonto = (ponto) => {
+  for (let i = foto.fixas.length - 1; i >= 0; i--) if (pontoNaFrase(ponto, foto.fixas[i])) return i;
+  return -1;
+};
+
+function guardarFraseAtual() {
+  foto.fixas.push({ item: itemAtual(), figura: figuraNaPrevia, x: foto.x, y: foto.y, k: foto.k, giro: foto.giro });
+}
+
+// Põe uma frase guardada para editar; a que estava sendo editada fica guardada no lugar.
+function trocarDeFrase(i, guardarAtual = true) {
+  if (guardarAtual && figuraNaPrevia) guardarFraseAtual();
+  const [o] = foto.fixas.splice(guardarAtual && figuraNaPrevia ? (i >= foto.fixas.length - 1 ? i : i) : i, 1);
+  if (!o) return;
+  Object.assign(foto, { x: o.x, y: o.y, k: o.k, giro: o.giro });
+  figuraNaPrevia = o.figura;
+  colocarNaTela(o.item);
+  mexeuNaFoto();
+}
+
+function outraFrase() {
+  if (!figuraNaPrevia) { avisar("Escreva uma frase primeiro."); return; }
+  guardarFraseAtual();
+  foto.k = null;
+  const item = foto.fixas[foto.fixas.length - 1].item;
+  colocarNaTela({ ...item, linha1: "Nova frase", linha2: "" });
+  mexeuNaFoto();
+  avisar("Frase guardada. Escreva a nova. Toque em uma frase na foto para editar de novo.");
+}
+
+function removerFrase() {
+  if (!foto.fixas.length) return;
+  figuraNaPrevia = null;
+  trocarDeFrase(foto.fixas.length - 1, false);
+}
+
+// ---------- desenho à mão ----------
+
+const pincel = { ligado: false, cor: "#ffffff", grossura: 0.006 };
 
 // ---------- controles e gestos ----------
 
@@ -160,14 +261,32 @@ function ligarGestos() {
     return { dist: Math.hypot(dx, dy), ang: Math.atan2(dy, dx), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   };
 
+  let traco = null;
+
   tela.addEventListener("pointerdown", (e) => {
     if (!foto) return;
     e.preventDefault();
     try { tela.setPointerCapture(e.pointerId); } catch { /* alguns navegadores não deixam */ }
-    dedos.set(e.pointerId, pontoNaFoto(e));
+    const ponto = pontoNaFoto(e);
+    if (pincel.ligado) {
+      traco = { id: e.pointerId, cor: pincel.cor, grossura: pincel.grossura, pontos: [ponto] };
+      foto.tracos.push(traco);
+      mexeuNaFoto();
+      return;
+    }
+    if (dedos.size === 0 && !pontoNaFrase(ponto, foto) ) {
+      const i = fraseNoPonto(ponto);
+      if (i >= 0) { trocarDeFrase(i); return; }
+    }
+    dedos.set(e.pointerId, ponto);
   });
 
   tela.addEventListener("pointermove", (e) => {
+    if (traco && e.pointerId === traco.id) {
+      const p = pontoNaFoto(e), ultimo = traco.pontos[traco.pontos.length - 1];
+      if (Math.hypot(p.x - ultimo.x, p.y - ultimo.y) > 0.002) { traco.pontos.push(p); mexeuNaFoto(); }
+      return;
+    }
     if (!foto || !dedos.has(e.pointerId)) return;
     const antes = dedos.get(e.pointerId);
     if (dedos.size === 1) {
@@ -188,7 +307,10 @@ function ligarGestos() {
   });
 
   for (const fim of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    tela.addEventListener(fim, (e) => dedos.delete(e.pointerId));
+    tela.addEventListener(fim, (e) => {
+      dedos.delete(e.pointerId);
+      if (traco && e.pointerId === traco.id) traco = null;
+    });
   }
 
   tela.addEventListener("wheel", (e) => {
@@ -219,14 +341,14 @@ function montarFoto() {
   const controles = criar("div", "grupo");
   controles.id = "controlesDaFoto";
   controles.hidden = true;
-  const deslizar = (rotulo, min, max, ler, gravar, sufixo) => {
+  const deslizar = (rotulo, min, max, ler, gravar, sufixo, pai = controles) => {
     const caixa = criar("label", "ajuste");
     const faixa = criar("input");
     const saida = criar("output");
     Object.assign(faixa, { type: "range", min, max });
     faixa.addEventListener("input", () => { gravar(Number(faixa.value)); mexeuNaFoto(); });
     caixa.append(criar("span", "", rotulo), faixa, saida);
-    controles.append(caixa);
+    pai.append(caixa);
     return () => {
       const v = Math.round(ler());
       faixa.value = v;
@@ -238,13 +360,53 @@ function montarFoto() {
     (v) => { if (figuraNaPrevia) aumentar(v / ((larguraNaFoto() / foto.base.width) * 100)); }, "%");
   const giro = deslizar("Girar na foto", -180, 180,
     () => foto.giro, (v) => { foto.giro = v; }, "°");
-  sincronizarFoto = () => { if (foto) { tamanho(); giro(); } };
+  const remover = botao("Remover esta frase", () => { removerFrase(); });
+  remover.hidden = true;
+  sincronizarFoto = () => { if (foto) { tamanho(); giro(); remover.hidden = !foto.fixas.length; } };
 
   const fila = criar("div", "fila");
   fila.append(
     botao("Centralizar", () => { if (figuraNaPrevia) { ajustarAoCentro(); mexeuNaFoto(); } }),
     botao("Tirar foto", tirarFoto));
   controles.append(fila);
+
+  const frases = criar("div", "grupo");
+  const filaFrases = criar("div", "fila");
+  filaFrases.append(botao("+ Outra frase", outraFrase), remover);
+  frases.append(criar("span", "rotulo", "Várias frases na foto"), filaFrases);
+  controles.append(frases);
+
+  // desenho à mão: passe o dedo na foto, como o contorno de uma árvore
+  const desenho = criar("div", "grupo");
+  const ligar = botao("Desenhar", () => {
+    pincel.ligado = !pincel.ligado;
+    ligar.textContent = pincel.ligado ? "Parar de desenhar" : "Desenhar";
+    ligar.classList.toggle("ativo", pincel.ligado);
+    el("palco").toggleAttribute("data-desenho", pincel.ligado);
+    avisar(pincel.ligado ? "Passe o dedo na foto para desenhar. Toque em Parar de desenhar para mover a frase." : "");
+  });
+  const desfazerTraco = botao("Desfazer traço", () => { foto.tracos.pop(); mexeuNaFoto(); });
+  const apagarTracos = botao("Apagar traços", () => { foto.tracos.length = 0; mexeuNaFoto(); });
+  const filaDesenho = criar("div", "fila");
+  filaDesenho.append(ligar, desfazerTraco, apagarTracos);
+  const cores = criar("div", "cores");
+  for (const [nome, cor] of CORES) {
+    const b = criar("button", "bolinha");
+    b.type = "button";
+    b.style.background = cor;
+    b.title = nome;
+    b.setAttribute("aria-label", `Cor do traço: ${nome}`);
+    b.addEventListener("click", () => {
+      pincel.cor = cor;
+      cores.querySelectorAll(".bolinha").forEach((o) => o.classList.toggle("ativo", o === b));
+    });
+    if (cor === pincel.cor) b.classList.add("ativo");
+    cores.append(b);
+  }
+  desenho.append(criar("span", "rotulo", "Desenhar à mão"), filaDesenho, cores);
+  const grossura = deslizar("Espessura do traço", 2, 30, () => pincel.grossura * 1000, (v) => { pincel.grossura = v / 1000; }, "", desenho);
+  grossura();
+  controles.append(desenho);
 
   const topo = criar("div", "fila");
   topo.append(escolher);

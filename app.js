@@ -149,6 +149,30 @@ const ESTILOS = [
     grande: { fonte: "F Protest", peso: 400, reserva: "cursive" },
     pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
     proporcao: 0.3, vao: 0.08 },
+  { nome: "Italiana", grupo: "elegante",
+    grande: { fonte: "F Italiana", peso: 400, reserva: "serif" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.3, vao: 0.08 },
+  { nome: "Gravura", grupo: "elegante",
+    grande: { fonte: "F Cinzel", peso: 600, reserva: "serif" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.28, vao: 0.08 },
+  { nome: "Sereno", grupo: "minimal",
+    grande: { fonte: "F Tenor", peso: 400, reserva: "sans-serif" },
+    pequena: { fonte: "F Tenor", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.3, vao: 0.08 },
+  { nome: "Limpa", grupo: "minimal",
+    grande: { fonte: "F Jost", peso: 400, reserva: "sans-serif" },
+    pequena: { fonte: "F Jost", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.32, vao: 0.08 },
+  { nome: "Rabiscada", grupo: "mao",
+    grande: { fonte: "F Reenie", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.4, vao: 0.04 },
+  { nome: "Caneta", grupo: "mao",
+    grande: { fonte: "F Homemade", peso: 400, reserva: "cursive" },
+    pequena: { fonte: "F Poppins", peso: 400, reserva: "sans-serif" },
+    proporcao: 0.3, vao: 0.08 },
 ];
 
 const GRUPOS = [
@@ -171,6 +195,7 @@ const PADRAO = {
   enfeites: [],
   emojis: [], emojiPos: "depois", emojiTam: 100, borda: 40, corBorda: "#ffffff",
   degrade: "", anguloDegrade: 90, efeito: "nenhum", estrelas: 0,
+  espaco1: 0, espaco2: 0, maiusc1: false, maiusc2: false, fontePequena: "", curva: 0,
 };
 
 // Montagens prontas: partem do PADRAO e mudam só o que está aqui.
@@ -841,13 +866,43 @@ function organizarEdicao() {
   const emojis = lista("aba-emoji");
   el("aba-montar").replaceChildren();
   ferramentas("aba-montar", [
-    ["Posição", "montar", m], ["Fundo", "fundo", n.slice(0, 3)], ["Desenhos", "desenhos", n.slice(3)], ["Emojis", "emojis", emojis]]);
+    ["Posição", "montar", m], ["Letra", "estilos", lista("aba-letra")], ["Fundo", "fundo", n.slice(0, 3)], ["Desenhos", "desenhos", n.slice(3)], ["Emojis", "emojis", emojis]]);
+  el("aba-letra").remove();
   el("aba-enfeites").remove();
   el("aba-emoji").remove();
   for (const aba of ["temas", "estilos", "cor", "montar"]) {
     const b = document.querySelector(`#subabas [data-aba="${aba}"]`);
     b.insertAdjacentHTML("afterbegin", SVG(ICONES_EDICAO[aba]));
   }
+}
+
+// Combinações prontas: letra grande + letra da linha pequena, como nas inspirações.
+const COMBINACOES = [
+  ["Cursiva + serifada", "Dançante", { fontePequena: "Gravura", espaco2: 45, maiusc2: true }],
+  ["Revista", "Moda", { fontePequena: "Limpa", espaco2: 50, maiusc2: true }],
+  ["Fina e elegante", "Italiana", { fontePequena: "Sereno", espaco1: 12, maiusc1: true, espaco2: 40, maiusc2: true }],
+  ["Cursiva + grossa", "Surf", { fontePequena: "Atual", espaco2: 20, maiusc2: true }],
+  ["Caneta e papel", "Caneta", { fontePequena: "Rabiscada", cor: "#ffffff" }],
+  ["Letras abertas", "Gravura", { espaco1: 30, maiusc1: true, fontePequena: "Sereno", espaco2: 30 }],
+];
+const LETRAS_DA_PEQUENA = ["Dançante", "Docinho", "Bilhete", "Sofisticada", "Moda", "Chique", "Suave", "Atual",
+  "Limpa", "Sereno", "Gravura", "Caneta", "Rabiscada"];
+
+function montarLetra() {
+  const secao = document.createElement("section");
+  secao.id = "aba-letra";
+  secao.hidden = true;
+  el("aba-montar").after(secao);
+  opcoes("aba-letra", "Combinações prontas", COMBINACOES.map(([nome], i) => [i, nome]), () => false, (i) => {
+    const [, estilo, extra] = COMBINACOES[i];
+    estado.ajustes = { ...estado.ajustes, espaco1: 0, espaco2: 0, maiusc1: false, maiusc2: false, fontePequena: "", ...extra };
+    escolherEstilo(ESTILOS.findIndex((e) => e.nome === estilo));
+  });
+  deslizante("aba-letra", "Espaço entre letras (grande)", "espaco1", 0, 100);
+  escolha("aba-letra", "Frase grande", "maiusc1", [[false, "Normal"], [true, "MAIÚSCULAS"]]);
+  deslizante("aba-letra", "Espaço entre letras (pequena)", "espaco2", 0, 100);
+  escolha("aba-letra", "Linha pequena", "maiusc2", [[false, "Normal"], [true, "MAIÚSCULAS"]]);
+  escolha("aba-letra", "Letra da linha pequena", "fontePequena", [["", "Padrão"], ...LETRAS_DA_PEQUENA.map((n) => [n, n])]);
 }
 
 function montarControles() {
@@ -873,8 +928,10 @@ function montarControles() {
   deslizante("aba-montar", "Espaço", "vao", -50, 60);
   deslizante("aba-montar", "Empurrar pequena", "desloc", -50, 50);
   deslizante("aba-montar", "Girar", "giro", -30, 30);
+  deslizante("aba-montar", "Curvar o texto", "curva", -100, 100);
+  montarLetra();
 
-  escolha("aba-efeitos", "Efeito na letra", "efeito", [["nenhum", "Nenhum"], ["relevo", "Relevo 3D"], ["longa", "Sombra longa"], ["adesivo", "Adesivo"], ["ouro", "Ouro"], ["prata", "Prata"], ["rose", "Ouro rosé"]]);
+  escolha("aba-efeitos", "Efeito na letra", "efeito", [["nenhum", "Nenhum"], ["relevo", "Relevo 3D"], ["longa", "Sombra longa"], ["adesivo", "Adesivo"], ["eco", "Eco"], ["ouro", "Ouro"], ["prata", "Prata"], ["rose", "Ouro rosé"]]);
   deslizante("aba-efeitos", "Estrelinhas de brilho", "estrelas", 0, 100);
   deslizante("aba-efeitos", "Sombra: força", "forca", 0, 100);
   deslizante("aba-efeitos", "Sombra: desfoque", "desfoque", 0, 100);
@@ -885,13 +942,15 @@ function montarControles() {
 
   escolha("aba-enfeites", "Atrás do texto", "etiqueta",
     [["nenhuma", "Nada"], ["faixa", "Faixa"], ["balao", "Balão"], ["fita", "Fita"],
-     ["pilula", "Pílula"], ["vidro", "Vidro + alfinete"], ["circulo", "Círculo"]]);
+     ["pilula", "Pílula"], ["vidro", "Vidro + alfinete"], ["circulo", "Círculo"], ["papel", "Papel com fita"]]);
   escolha("aba-enfeites", "Em qual linha", "etiquetaOnde",
     [["1", "Principal"], ["2", "Pequena"], ["ambas", "As duas"]]);
   paleta("aba-enfeites", "Cor do fundo", "corEtiqueta");
   opcoes("aba-enfeites", "Enfeites (pode marcar vários)",
     [["coracoes", "Corações"], ["brilhos", "Brilhos"], ["sublinhado", "Sublinhado"], ["tracinhos", "Tracinhos"],
-     ["sol", "Sol"], ["carinha", "Carinha"], ["amor", "Coração com raios"]],
+     ["sol", "Sol"], ["carinha", "Carinha"], ["amor", "Coração com raios"],
+     ["aviao", "Avião"], ["malas", "Mala"], ["estrelas", "Estrelas"], ["rabisco", "Rabisco"],
+     ["cupcake", "Cupcake"], ["cafe", "Café"], ["sacola", "Sacola"], ["preco", "Preço"]],
     (v) => estado.ajustes.enfeites.includes(v),
     (v) => {
       const lista = estado.ajustes.enfeites;

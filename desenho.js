@@ -42,16 +42,34 @@ function linhasDaPrincipal(texto) {
 
 // Mede uma linha pelo desenho real das letras.
 // fator = ajuste de tamanho escolhido pela pessoa (1 = normal).
-function medir(ctx, comMarcas, parte, tamanho, limite, fator) {
-  const { limpo: texto, trechos } = separarNegrito(comMarcas);
+// Espaço entre letras: o navegador faz sozinho quando sabe (letterSpacing);
+// quando não sabe, entram espaços finíssimos entre as letras.
+const LETRA_NATIVA = typeof CanvasRenderingContext2D !== "undefined" && "letterSpacing" in CanvasRenderingContext2D.prototype;
+const ESPACO_FINO = String.fromCharCode(0x200a);
+
+function medir(ctx, comMarcas, parte, tamanho, limite, fator, extra = {}) {
+  const separado = separarNegrito(extra.alta ? comMarcas.toUpperCase() : comMarcas);
+  let texto = separado.limpo;
+  let trechos = separado.trechos;
+  const em = ((extra.espaco || 0) / 100) * 0.35; // fração do tamanho da letra
+  if (em > 0 && !LETRA_NATIVA) {
+    const passo = Math.max(1, Math.round(em / 0.1));
+    trechos = trechos.map(([de, ate]) => [de * (passo + 1), ate * (passo + 1) - passo]);
+    texto = Array.from(texto).join(ESPACO_FINO.repeat(passo));
+  }
   const larguraDe = (m) => m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-  ctx.font = fonteCss(parte, tamanho);
+  const definir = (t) => {
+    ctx.font = fonteCss(parte, t);
+    if (LETRA_NATIVA) ctx.letterSpacing = `${em * t}px`;
+  };
+  definir(tamanho);
   const largura = larguraDe(ctx.measureText(texto));
   if (largura > limite) tamanho *= limite / largura;
   tamanho *= fator;
-  ctx.font = fonteCss(parte, tamanho);
+  definir(tamanho);
   const m = ctx.measureText(texto);
   return {
+    espacoPx: LETRA_NATIVA ? em * tamanho : 0,
     texto,
     trechos,
     fonte: ctx.font,
@@ -137,6 +155,15 @@ function efeitoAtras(c, op, l, x, y, cor) {
     const passos = Math.round(t * 0.5);
     c.fillStyle = "rgba(60, 20, 60, 0.28)";
     for (let i = passos; i >= 1; i--) c.fillText(l.texto, x + i, y + i);
+  } else if (op.efeito === "eco" && l.numero === "1") {
+    c.strokeStyle = cor;
+    c.lineWidth = Math.max(1.5, t * 0.022);
+    c.lineJoin = "round";
+    [[1, 0.55], [2, 0.28]].forEach(([i, alfa]) => {
+      c.globalAlpha = alfa;
+      c.strokeText(l.texto, x, y - i * t * 0.72);
+    });
+    c.globalAlpha = 1;
   } else if (op.efeito === "adesivo") {
     c.lineJoin = "round";
     c.strokeStyle = op.corContorno;
@@ -146,6 +173,20 @@ function efeitoAtras(c, op, l, x, y, cor) {
     c.lineWidth = t * 0.22;
     c.strokeText(l.texto, x, y);
   }
+}
+
+// Curva o desenho inteiro como um arco: o meio sobe (valor positivo) ou desce (negativo).
+function curvar(origem, curva, u) {
+  const w = origem.width, h = origem.height;
+  const flecha = (curva / 100) * u * 0.9;
+  const saida = novoCanvas(w, h + Math.abs(flecha));
+  const c = saida.getContext("2d");
+  const base = flecha > 0 ? flecha : 0;
+  for (let x = 0; x < w; x++) {
+    const t = (x - w / 2) / (w / 2);
+    c.drawImage(origem, x, 0, 1, h, x, base - flecha * (1 - t * t), 1, h);
+  }
+  return saida;
 }
 
 // Estrelinhas e pontinhos de brilho em cima das letras.
@@ -296,6 +337,16 @@ function desenharEtiqueta(ctx, tipo, cor, x, y, w, h) {
     ctx.restore();
   } else if (tipo === "circulo") {
     circuloAMao(ctx, cor, x, y, w, h);
+  } else if (tipo === "papel") {
+    retanguloRedondo(ctx, x, y, w, h, h * 0.06);
+    ctx.fill();
+    ctx.save();
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = "#e2cfa6";
+    ctx.translate(x + w / 2, y);
+    ctx.rotate(-0.05);
+    ctx.fillRect(-w * 0.09, -h * 0.16, w * 0.18, h * 0.3);
+    ctx.restore();
   } else if (tipo === "fita") {
     const ponta = h * 0.35;
     ctx.beginPath();
@@ -382,6 +433,142 @@ function brilhinho(ctx, x, y, r) {
   ctx.fill();
 }
 
+function aviaoDePapel(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.35);
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.6, -s * 0.25); ctx.lineTo(s * 0.7, 0); ctx.lineTo(-s * 0.6, s * 0.28); ctx.lineTo(-s * 0.3, 0);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.3, 0); ctx.lineTo(s * 0.7, 0);
+  ctx.stroke();
+  ctx.restore();
+  // trilha pontilhada com um laço
+  ctx.save();
+  ctx.setLineDash([s * 0.04, s * 0.14]);
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.7, y + s * 0.3);
+  ctx.bezierCurveTo(x - s * 1.5, y + s * 0.8, x - s * 1.9, y - s * 0.5, x - s * 1.2, y - s * 0.2);
+  ctx.bezierCurveTo(x - s * 0.6, y + s * 0.1, x - s * 1.3, y + s * 1.3, x - s * 2.6, y + s * 1.1);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function mala(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.08);
+  retanguloRedondo(ctx, -s * 0.5, -s * 0.38, s, s * 0.76, s * 0.14);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.18, -s * 0.38); ctx.lineTo(-s * 0.18, -s * 0.55); ctx.lineTo(s * 0.18, -s * 0.55); ctx.lineTo(s * 0.18, -s * 0.38);
+  ctx.stroke();
+  for (const dx of [-0.2, 0.2]) {
+    ctx.beginPath();
+    ctx.moveTo(s * dx, -s * 0.3); ctx.lineTo(s * dx, s * 0.3);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function estrelaAMao(ctx, x, y, r, giro) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(giro);
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.45 : r * (1 + (i === 4 ? 0.07 : 0));
+    if (i) ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    else ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function rabiscoDeLaco(ctx, x0, x1, y, u) {
+  const w = x1 - x0;
+  ctx.beginPath();
+  ctx.moveTo(x0 + w * 0.1, y);
+  ctx.bezierCurveTo(x0 + w * 0.3, y + u * 0.12, x0 + w * 0.45, y - u * 0.1, x0 + w * 0.6, y + u * 0.02);
+  ctx.bezierCurveTo(x0 + w * 0.7, y + u * 0.08, x0 + w * 0.72, y - u * 0.2, x0 + w * 0.66, y - u * 0.2);
+  ctx.bezierCurveTo(x0 + w * 0.6, y - u * 0.2, x0 + w * 0.64, y + u * 0.1, x0 + w * 0.78, y + u * 0.04);
+  ctx.bezierCurveTo(x0 + w * 0.85, y + u * 0.01, x0 + w * 0.9, y - u * 0.02, x0 + w * 0.92, y - u * 0.06);
+  ctx.stroke();
+}
+
+function cupcake(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.32, 0); ctx.lineTo(-s * 0.24, s * 0.45); ctx.lineTo(s * 0.24, s * 0.45); ctx.lineTo(s * 0.32, 0);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.36, 0);
+  ctx.bezierCurveTo(-s * 0.4, -s * 0.3, -s * 0.15, -s * 0.28, -s * 0.12, -s * 0.4);
+  ctx.bezierCurveTo(-s * 0.05, -s * 0.6, s * 0.1, -s * 0.55, s * 0.1, -s * 0.4);
+  ctx.bezierCurveTo(s * 0.2, -s * 0.3, s * 0.42, -s * 0.3, s * 0.36, 0);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(s * 0.02, -s * 0.66, s * 0.07, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function xicara(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.4, -s * 0.15); ctx.lineTo(-s * 0.34, s * 0.3);
+  ctx.quadraticCurveTo(-s * 0.3, s * 0.42, -s * 0.15, s * 0.42);
+  ctx.lineTo(s * 0.15, s * 0.42);
+  ctx.quadraticCurveTo(s * 0.3, s * 0.42, s * 0.34, s * 0.3);
+  ctx.lineTo(s * 0.4, -s * 0.15);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(s * 0.45, s * 0.08, s * 0.16, -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
+  for (const dx of [-0.15, 0.1]) {
+    ctx.beginPath();
+    ctx.moveTo(s * dx, -s * 0.28);
+    ctx.bezierCurveTo(s * (dx - 0.1), -s * 0.4, s * (dx + 0.1), -s * 0.5, s * dx, -s * 0.62);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function sacola(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.38, -s * 0.2); ctx.lineTo(s * 0.38, -s * 0.2); ctx.lineTo(s * 0.44, s * 0.45); ctx.lineTo(-s * 0.44, s * 0.45);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.2, s * 0.2, Math.PI, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function etiquetaDePreco(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.4);
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.5, 0); ctx.lineTo(-s * 0.25, -s * 0.3); ctx.lineTo(s * 0.5, -s * 0.3); ctx.lineTo(s * 0.5, s * 0.3); ctx.lineTo(-s * 0.25, s * 0.3);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(-s * 0.24, 0, s * 0.06, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function desenharEnfeites(ctx, lista, cor, caixa, u) {
   const { x0, y0, x1, y1 } = caixa;
   const w = x1 - x0;
@@ -413,6 +600,19 @@ function desenharEnfeites(ctx, lista, cor, caixa, u) {
     brilhinho(ctx, x0 + u * 0.08, y0 - u * 0.14, u * 0.08);
     brilhinho(ctx, x1 + u * 0.08, y1 - u * 0.04, u * 0.12);
   }
+  ctx.lineWidth = u * 0.032;
+  if (lista.includes("aviao")) aviaoDePapel(ctx, x1 + u * 0.4, y0 - u * 0.1, u * 0.42);
+  if (lista.includes("malas")) mala(ctx, x0 - u * 0.4, y1 - u * 0.04, u * 0.46);
+  if (lista.includes("estrelas")) {
+    estrelaAMao(ctx, x0 - u * 0.2, y0 - u * 0.1, u * 0.15, -0.2);
+    estrelaAMao(ctx, x1 + u * 0.12, y1 + u * 0.06, u * 0.1, 0.3);
+    estrelaAMao(ctx, x0 + w * 0.45, y0 - u * 0.2, u * 0.07, 0.1);
+  }
+  if (lista.includes("rabisco")) rabiscoDeLaco(ctx, x0, x1, y1 + u * 0.2, u);
+  if (lista.includes("cupcake")) cupcake(ctx, x1 + u * 0.42, y1 - u * 0.14, u * 0.4);
+  if (lista.includes("cafe")) xicara(ctx, x1 + u * 0.42, y1 - u * 0.18, u * 0.4);
+  if (lista.includes("sacola")) sacola(ctx, x0 - u * 0.4, y1 - u * 0.1, u * 0.42);
+  if (lista.includes("preco")) etiquetaDePreco(ctx, x1 + u * 0.4, y0 + u * 0.08, u * 0.4);
   if (lista.includes("tracinhos")) {
     ctx.lineWidth = u * 0.028;
     for (const angulo of [-2.95, -2.35, -1.75]) {
@@ -485,7 +685,8 @@ function desenhar(estilo, op, escala) {
   const linhas = [];
   const principais = linhasDaPrincipal(op.linha1);
   if (principais.length) {
-    const medirPrincipal = (texto, tamanho, fator) => medir(regua, texto, estilo.grande, tamanho, limite, fator);
+    const extraG = { espaco: op.espaco1, alta: op.maiusc1 };
+    const medirPrincipal = (texto, tamanho, fator) => medir(regua, texto, estilo.grande, tamanho, limite, fator, extraG);
     let medidas = principais.map((t) => medirPrincipal(t, base, 1));
     // as duas linhas ficam com o mesmo tamanho de letra
     const comum = Math.min(...medidas.map((m) => m.tamanho));
@@ -493,7 +694,9 @@ function desenhar(estilo, op, escala) {
     for (const l of medidas) linhas.push({ ...l, numero: "1", cor: op.cor });
   }
   if (op.linha2) {
-    const l = medir(regua, op.linha2, estilo.pequena, base * estilo.proporcao, limite, op.tam2 / 100);
+    const outra = op.fontePequena ? ESTILOS.find((e) => e.nome === op.fontePequena) : null;
+    const l = medir(regua, op.linha2, outra ? outra.grande : estilo.pequena, base * estilo.proporcao, limite, op.tam2 / 100,
+      { espaco: op.espaco2, alta: op.maiusc2 });
     linhas.push({ ...l, numero: "2", cor: op.cor2 || op.cor });
   }
   if (!linhas.length && !op.emojis.length) return null;
@@ -539,7 +742,7 @@ function desenhar(estilo, op, escala) {
       };
     }
   }
-  const margem = Math.max(base, u) * 0.6;
+  const margem = Math.max(base, u) * (op.efeito === "eco" ? 1.6 : 0.6);
   const camada = novoCanvas(caixa.x1 - caixa.x0 + margem * 2, caixa.y1 - caixa.y0 + margem * 2);
   const c = camada.getContext("2d");
   c.translate(margem - caixa.x0, margem - caixa.y0);
@@ -553,9 +756,10 @@ function desenhar(estilo, op, escala) {
   c.lineJoin = "round";
   const degrade = op.degrade ? criarDegrade(c, op.degrade, caixa, op.anguloDegrade) : null;
   for (const l of linhas) {
-    const x = l.cx + l.desvio + l.icone / 2;
+    const x = l.cx + l.desvio + l.icone / 2 + l.espacoPx / 2;
     const y = l.topo + l.py + l.sobe;
     c.font = l.fonte;
+    if (LETRA_NATIVA) c.letterSpacing = `${l.espacoPx}px`;
     if (op.contorno > 0 && !l.temEtiqueta) {
       c.strokeStyle = op.corContorno;
       c.lineWidth = (op.contorno / 100) * l.tamanho * 0.2;
@@ -583,15 +787,16 @@ function desenhar(estilo, op, escala) {
   if (adesivo) c.drawImage(adesivo.canvas, adesivo.x - adesivo.folga, adesivo.y - adesivo.folga);
 
   // 2) rotação (antes dos efeitos, para a sombra continuar caindo para baixo)
-  let girada = camada;
+  const plana = op.curva ? curvar(camada, op.curva, u) : camada;
+  let girada = plana;
   if (op.giro) {
     const a = (op.giro * Math.PI) / 180;
     const sen = Math.abs(Math.sin(a)), cos = Math.abs(Math.cos(a));
-    girada = novoCanvas(camada.width * cos + camada.height * sen, camada.width * sen + camada.height * cos);
+    girada = novoCanvas(plana.width * cos + plana.height * sen, plana.width * sen + plana.height * cos);
     const g = girada.getContext("2d");
     g.translate(girada.width / 2, girada.height / 2);
     g.rotate(a);
-    g.drawImage(camada, -camada.width / 2, -camada.height / 2);
+    g.drawImage(plana, -plana.width / 2, -plana.height / 2);
   }
 
   // 3) sombra e brilho
