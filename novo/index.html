@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <title>Figurinhas (novo)</title>
+  <meta name="theme-color" content="#0b0a09">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="icon" type="image/png" href="../icones/icone-aba.png">
+  <link rel="apple-touch-icon" href="../icones/icone-iphone.png">
+  <link rel="stylesheet" href="fontes.css">
+  <link rel="stylesheet" href="novo.css">
+</head>
+<body>
+  <input id="arquivo" type="file" accept="image/*" hidden>
+
+  <section id="inicio">
+    <div>
+      <h1>Figurinhas</h1>
+      <p>Escolha uma foto e receba as montagens prontas.</p>
+    </div>
+    <button type="button" id="escolher" class="botao ouro grande">Escolher foto</button>
+    <p class="miudo">Sua foto não sai do aparelho.</p>
+  </section>
+
+  <main id="editor" hidden>
+    <div id="palco">
+      <canvas id="tela" aria-label="Sua foto. Arraste a frase e os enfeites. Deslize de lado para trocar a montagem."></canvas>
+      <div class="topo">
+        <button type="button" class="redondo" id="trocar" aria-label="Trocar de foto">✕</button>
+        <button type="button" class="botao ouro" id="salvar">Salvar</button>
+      </div>
+      <div class="lado">
+        <button type="button" class="redondo" id="escrever" aria-label="Mudar a frase">Aa</button>
+        <button type="button" class="redondo" id="apagar" aria-label="Apagar o enfeite escolhido" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+        </button>
+      </div>
+      <p id="aviso" role="status"></p>
+    </div>
+    <div id="baixo">
+      <div id="tipos" aria-label="O que é a sua foto?"></div>
+      <div id="montagens" aria-label="Montagens"></div>
+    </div>
+  </main>
+
+  <div id="folha" hidden>
+    <form>
+      <label>Frase grande <textarea id="frase1" rows="2"></textarea></label>
+      <label>Linha pequena <input id="frase2" type="text" autocomplete="off"></label>
+      <button type="submit" class="botao ouro grande">Pronto</button>
+    </form>
+  </div>
+
+  <script src="../desenho.js"></script>
+  <script src="../temas.js"></script>
+  <script src="motor.js"></script>
+  <script src="novo.js"></script>
+</body>
+</html>

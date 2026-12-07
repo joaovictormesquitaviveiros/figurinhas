@@ -1,0 +1,83 @@
+@font-face { font-family: "F Sacramento"; src: url("../fontes/Sacramento-Regular.ttf"); }
+@font-face { font-family: "F Great Vibes"; src: url("../fontes/GreatVibes-Regular.ttf"); }
+@font-face { font-family: "F Satisfy"; src: url("../fontes/Satisfy-Regular.ttf"); }
+@font-face { font-family: "F Permanent Marker"; src: url("../fontes/PermanentMarker-Regular.ttf"); }
+@font-face { font-family: "F Lobster"; src: url("../fontes/Lobster-Regular.ttf"); }
+@font-face { font-family: "F Fraunces I"; src: url("../fontes/Fraunces-Italic.ttf"); font-weight: 100 900; font-style: italic; }
+@font-face { font-family: "F Playfair I"; src: url("../fontes/PlayfairItalic.ttf"); font-weight: 400 900; font-style: italic; }
+@font-face { font-family: "F DM Serif I"; src: url("../fontes/DMSerifItalic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "F Bodoni I"; src: url("../fontes/BodoniItalic.ttf"); font-weight: 400 900; font-style: italic; }
+@font-face { font-family: "F Gloock"; src: url("../fontes/Gloock-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Rozha"; src: url("../fontes/RozhaOne-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Limelight"; src: url("../fontes/Limelight-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Bagel"; src: url("../fontes/BagelFatOne-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Chango"; src: url("../fontes/Chango-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Modak"; src: url("../fontes/Modak-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Rubik Bubbles"; src: url("../fontes/RubikBubbles-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Gasoek"; src: url("../fontes/GasoekOne-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Rock Salt"; src: url("../fontes/RockSalt-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Nanum Brush"; src: url("../fontes/NanumBrush-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Yuji Boku"; src: url("../fontes/YujiBoku-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Kaushan"; src: url("../fontes/Kaushan-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Caveat Brush"; src: url("../fontes/CaveatBrush-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Monoton"; src: url("../fontes/Monoton-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Bungee Shade"; src: url("../fontes/BungeeShade-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Fascinate"; src: url("../fontes/Fascinate-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Yellowtail"; src: url("../fontes/Yellowtail-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "F Just Another"; src: url("../fontes/JustAnotherHand-Regular.ttf"); }
+@font-face { font-family: "F Archivo"; src: url("../fontes/ArchivoBlack-Regular.ttf"); }
+@font-face { font-family: "F Birthstone"; src: url("../fontes/Birthstone-Regular.ttf"); }
+@font-face { font-family: "F Covered"; src: url("../fontes/CoveredByYourGrace.ttf"); }
+@font-face { font-family: "F Forum"; src: url("../fontes/Forum-Regular.ttf"); }
+@font-face { font-family: "F Gaegu"; src: url("../fontes/Gaegu-Regular.ttf"); }
+@font-face { font-family: "F Gilda"; src: url("../fontes/GildaDisplay-Regular.ttf"); }
+@font-face { font-family: "F Herr Von"; src: url("../fontes/HerrVonMuellerhoff-Regular.ttf"); }
+@font-face { font-family: "F Mansalva"; src: url("../fontes/Mansalva-Regular.ttf"); }
+@font-face { font-family: "F Mea Culpa"; src: url("../fontes/MeaCulpa-Regular.ttf"); }
+@font-face { font-family: "F Nanum Pen"; src: url("../fontes/NanumPenScript-Regular.ttf"); }
+@font-face { font-family: "F Sedgwick"; src: url("../fontes/SedgwickAveDisplay-Regular.ttf"); }
+@font-face { font-family: "F Zeyada"; src: url("../fontes/Zeyada.ttf"); }
+@font-face { font-family: "F Playfair"; src: url("../fontes/PlayfairDisplay.ttf"); font-weight: 400 900; }
+@font-face { font-family: "F Montserrat"; src: url("../fontes/Montserrat.ttf"); font-weight: 100 900; }
+@font-face { font-family: "F Poppins"; src: url("../fontes/Poppins-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "F Poppins"; src: url("../fontes/Poppins-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "F Caveat"; src: url("../fontes/Caveat.ttf"); font-weight: 400 700; }
+@font-face { font-family: "F Kalam"; src: url("../fontes/Kalam-Regular.ttf"); }
+@font-face { font-family: "F Mrs Saint"; src: url("../fontes/MrsSaintDelafield-Regular.ttf"); }
+@font-face { font-family: "F Allura"; src: url("../fontes/Allura-Regular.ttf"); }
+@font-face { font-family: "F Alex Brush"; src: url("../fontes/AlexBrush-Regular.ttf"); }
+@font-face { font-family: "F Parisienne"; src: url("../fontes/Parisienne-Regular.ttf"); }
+@font-face { font-family: "F Gochi"; src: url("../fontes/GochiHand-Regular.ttf"); }
+@font-face { font-family: "F Nothing"; src: url("../fontes/NothingYouCouldDo.ttf"); }
+@font-face { font-family: "F Gloria"; src: url("../fontes/GloriaHallelujah.ttf"); }
+@font-face { font-family: "F Anton"; src: url("../fontes/Anton-Regular.ttf"); }
+@font-face { font-family: "F Bebas"; src: url("../fontes/BebasNeue-Regular.ttf"); }
+@font-face { font-family: "F Fredoka"; src: url("../fontes/Fredoka.ttf"); font-weight: 300 700; }
+@font-face { font-family: "F Shrikhand"; src: url("../fontes/Shrikhand-Regular.ttf"); }
+@font-face { font-family: "F Delius"; src: url("../fontes/Delius-Regular.ttf"); }
+@font-face { font-family: "F Chelsea"; src: url("../fontes/ChelseaMarket-Regular.ttf"); }
+@font-face { font-family: "F Patrick"; src: url("../fontes/PatrickHand-Regular.ttf"); }
+@font-face { font-family: "F Belle Aurore"; src: url("../fontes/LaBelleAurore.ttf"); }
+@font-face { font-family: "F DM Serif"; src: url("../fontes/DMSerifDisplay-Regular.ttf"); }
+@font-face { font-family: "F Marcellus"; src: url("../fontes/Marcellus-Regular.ttf"); }
+@font-face { font-family: "F Abril"; src: url("../fontes/AbrilFatface-Regular.ttf"); }
+@font-face { font-family: "F Dancing"; src: url("../fontes/DancingScript.ttf"); font-weight: 400 700; }
+@font-face { font-family: "F Cookie"; src: url("../fontes/Cookie-Regular.ttf"); }
+@font-face { font-family: "F Marck"; src: url("../fontes/MarckScript-Regular.ttf"); }
+@font-face { font-family: "F Cormorant"; src: url("../fontes/CormorantGaramond.ttf"); font-weight: 300 700; }
+@font-face { font-family: "F Bodoni"; src: url("../fontes/BodoniModa.ttf"); font-weight: 400 900; }
+@font-face { font-family: "F Yeseva"; src: url("../fontes/YesevaOne-Regular.ttf"); }
+@font-face { font-family: "F Quicksand"; src: url("../fontes/Quicksand.ttf"); font-weight: 300 700; }
+@font-face { font-family: "F Lilita"; src: url("../fontes/LilitaOne-Regular.ttf"); }
+@font-face { font-family: "F Pacifico"; src: url("../fontes/Pacifico-Regular.ttf"); }
+@font-face { font-family: "F Gabarito"; src: url("../fontes/Gabarito.ttf"); font-weight: 400 900; }
+@font-face { font-family: "F Bangers"; src: url("../fontes/Bangers-Regular.ttf"); }
+@font-face { font-family: "F Josefin"; src: url("../fontes/JosefinSans.ttf"); font-weight: 100 700; }
+@font-face { font-family: "F Amatic"; src: url("../fontes/AmaticSC-Regular.ttf"); }
+@font-face { font-family: "F Protest"; src: url("../fontes/ProtestRevolution-Regular.ttf"); }
+@font-face { font-family: "F Italiana"; src: url("../fontes/Italiana-Regular.ttf"); }
+@font-face { font-family: "F Cinzel"; src: url("../fontes/Cinzel.ttf"); font-weight: 400 900; }
+@font-face { font-family: "F Tenor"; src: url("../fontes/TenorSans-Regular.ttf"); }
+@font-face { font-family: "F Jost"; src: url("../fontes/Jost.ttf"); font-weight: 100 900; }
+@font-face { font-family: "F Reenie"; src: url("../fontes/ReenieBeanie.ttf"); }
+@font-face { font-family: "F Homemade"; src: url("../fontes/HomemadeApple-Regular.ttf"); }
