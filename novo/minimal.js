@@ -71,13 +71,75 @@
       c.arc(x + w / 2 - h / 2, y + h / 2, h * 0.3, 0, Math.PI * 2);
     },
   };
+  // desenho pequeno centralizado em cima da frase; s = tamanho
+  const noTopo = (traco) => (c, { x0, y0, x1 }, u) => {
+    const s = Math.min(u, Math.max(u * 0.75, (x1 - x0) * 0.24));
+    traco(c, (x0 + x1) / 2, y0 - u * 0.1 - s / 2, s);
+  };
+  const circulo = (c, x, y, r) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, Math.PI * 2); };
+  Object.assign(DESENHOS, {
+    tigela: noTopo((c, x, y, s) => {
+      c.moveTo(x - s * 0.55, y + s * 0.05); c.lineTo(x + s * 0.55, y + s * 0.05);
+      c.bezierCurveTo(x + s * 0.5, y + s * 0.65, x - s * 0.5, y + s * 0.65, x - s * 0.55, y + s * 0.05);
+      circulo(c, x - s * 0.27, y - s * 0.14, s * 0.18);
+      circulo(c, x + s * 0.06, y - s * 0.24, s * 0.2);
+      circulo(c, x + s * 0.34, y - s * 0.1, s * 0.14);
+    }),
+    sanduiche: noTopo((c, x, y, s) => {
+      c.moveTo(x - s * 0.6, y + s * 0.15); c.lineTo(x, y - s * 0.45); c.lineTo(x + s * 0.6, y + s * 0.15); c.closePath();
+      c.moveTo(x - s * 0.6, y + s * 0.28);
+      for (let i = 0; i < 4; i++) c.quadraticCurveTo(x - s * (0.45 - i * 0.3), y + s * (i % 2 ? 0.22 : 0.4), x - s * (0.3 - i * 0.3), y + s * 0.28);
+      c.roundRect(x - s * 0.6, y + s * 0.38, s * 1.2, s * 0.15, s * 0.06);
+    }),
+    copo: noTopo((c, x, y, s) => {
+      c.moveTo(x - s * 0.34, y - s * 0.18); c.lineTo(x - s * 0.24, y + s * 0.5); c.lineTo(x + s * 0.24, y + s * 0.5); c.lineTo(x + s * 0.34, y - s * 0.18); c.closePath();
+      c.moveTo(x + s * 0.06, y - s * 0.18); c.lineTo(x + s * 0.24, y - s * 0.52);
+      circulo(c, x - s * 0.1, y + s * 0.12, s * 0.07);
+    }),
+    xicaraFina: noTopo((c, x, y, s) => {
+      c.moveTo(x - s * 0.36, y); c.lineTo(x + s * 0.3, y);
+      c.bezierCurveTo(x + s * 0.28, y + s * 0.6, x - s * 0.34, y + s * 0.6, x - s * 0.36, y);
+      c.moveTo(x + s * 0.28, y + s * 0.08); c.bezierCurveTo(x + s * 0.58, y + s * 0.04, x + s * 0.52, y + s * 0.34, x + s * 0.22, y + s * 0.3);
+      for (const d of [-0.18, 0.08]) { c.moveTo(x + s * d, y - s * 0.12); c.bezierCurveTo(x + s * (d - 0.1), y - s * 0.24, x + s * (d + 0.12), y - s * 0.3, x + s * d, y - s * 0.46); }
+    }),
+    casinha: noTopo((c, x, y, s) => {
+      c.moveTo(x - s * 0.55, y); c.lineTo(x, y - s * 0.46); c.lineTo(x + s * 0.55, y);
+      c.moveTo(x - s * 0.4, y - s * 0.1); c.lineTo(x - s * 0.4, y + s * 0.48); c.lineTo(x + s * 0.4, y + s * 0.48); c.lineTo(x + s * 0.4, y - s * 0.1);
+      c.roundRect(x - s * 0.11, y + s * 0.16, s * 0.22, s * 0.32, s * 0.08);
+    }),
+    vassoura: noTopo((c, x, y, s) => {
+      c.moveTo(x + s * 0.36, y - s * 0.55); c.lineTo(x - s * 0.04, y + s * 0.02);
+      c.moveTo(x - s * 0.18, y - s * 0.08); c.lineTo(x + s * 0.1, y + s * 0.12); c.lineTo(x - s * 0.12, y + s * 0.52); c.lineTo(x - s * 0.52, y + s * 0.24); c.closePath();
+      c.moveTo(x - s * 0.18, y + s * 0.16); c.lineTo(x - s * 0.32, y + s * 0.38);
+    }),
+    panela: noTopo((c, x, y, s) => {
+      c.roundRect(x - s * 0.42, y - s * 0.02, s * 0.84, s * 0.48, [s * 0.02, s * 0.02, s * 0.18, s * 0.18]);
+      c.moveTo(x - s * 0.5, y - s * 0.12); c.lineTo(x + s * 0.5, y - s * 0.12);
+      circulo(c, x, y - s * 0.21, s * 0.07);
+      for (const k of [-1, 1]) { c.moveTo(x + k * s * 0.42, y + s * 0.1); c.lineTo(x + k * s * 0.58, y + s * 0.1); }
+    }),
+    bolhas: noTopo((c, x, y, s) => {
+      circulo(c, x - s * 0.2, y + s * 0.12, s * 0.28);
+      circulo(c, x + s * 0.24, y - s * 0.08, s * 0.18);
+      circulo(c, x + s * 0.06, y - s * 0.38, s * 0.1);
+    }),
+    bolsa: noTopo((c, x, y, s) => {
+      c.moveTo(x - s * 0.36, y - s * 0.1); c.lineTo(x + s * 0.36, y - s * 0.1); c.lineTo(x + s * 0.46, y + s * 0.5); c.lineTo(x - s * 0.46, y + s * 0.5); c.closePath();
+      c.moveTo(x - s * 0.18, y - s * 0.1); c.bezierCurveTo(x - s * 0.18, y - s * 0.52, x + s * 0.18, y - s * 0.52, x + s * 0.18, y - s * 0.1);
+    }),
+    anel: noTopo((c, x, y, s) => {
+      circulo(c, x, y + s * 0.14, s * 0.34);
+      c.moveTo(x - s * 0.12, y - s * 0.2); c.lineTo(x - s * 0.22, y - s * 0.36); c.lineTo(x - s * 0.1, y - s * 0.5); c.lineTo(x + s * 0.1, y - s * 0.5); c.lineTo(x + s * 0.22, y - s * 0.36); c.lineTo(x + s * 0.12, y - s * 0.2);
+    }),
+  });
+
   const enfeitesBase = desenharEnfeites;
   desenharEnfeites = (ctx, lista, cor, caixa, u) => {
     enfeitesBase(ctx, lista.filter((n) => !DESENHOS[n]), cor, caixa, u);
     ctx.save();
     ctx.strokeStyle = BEGE;
     ctx.lineCap = ctx.lineJoin = "round";
-    ctx.lineWidth = u * 0.018;
+    ctx.lineWidth = u * 0.024;
     for (const nome of lista.filter((n) => DESENHOS[n])) {
       ctx.beginPath();
       DESENHOS[nome](ctx, caixa, u);
@@ -102,6 +164,8 @@
     mistura: { linhas: [L({ slot: 1, f: limpa, z: 0.3, u: 1, e: 34 }, 0.08), L({ slot: 2, f: italiana, z: 1.05 }, -0.02), L({ slot: 3, f: cursiva, z: 0.6, c: 2 })] },
     // palavra grande quase transparente com a cursiva por cima
     fundo: { linhas: [L({ slot: 1, f: forte, z: 1.3, u: 1, c: APAGADO }, -0.98), L({ slot: 3, f: cursiva, z: 1.25 })] },
+    // desenho em cima, frase e cursiva
+    mesa: { linhas: [L({ slot: 1, f: serifa, z: 0.75 }, 0.02), L({ slot: 3, f: cursiva, z: 0.6, c: 2 })] },
     // linha leve em cima e a palavra forte embaixo
     peso: { linhas: [L({ slot: 1, f: fina, z: 0.46 }, 0.02), L({ slot: 2, f: forte, z: 0.8 }, 0.04), L({ slot: 3, f: limpa, z: 0.2, u: 1, e: 26, c: 2 })] },
     // frase pequena e a palavra final circulada
@@ -145,8 +209,8 @@
   const criarTema = (nome, itens) => TEMAS.push({
     nome,
     frases: itens.filter((it) => it[3]).map((it) => [it[2].replace(/\n/g, " "), it[3]]),
-    visuais: itens.map(([rotulo, jeito, l1, l2]) => [rotulo, serifa, {
-      modelo: { linhas: JEITOS[jeito].linhas }, enfeites: JEITOS[jeito].enfeites || [], exemplo: [l1, l2],
+    visuais: itens.map(([rotulo, jeito, l1, l2, desenho]) => [rotulo, serifa, {
+      modelo: { linhas: JEITOS[jeito].linhas }, enfeites: desenho ? [desenho] : JEITOS[jeito].enfeites || [], exemplo: [l1, l2],
       cor: "#ffffff", cor2: BEGE, corEtiqueta: jeito === "etiqueta" || jeito === "circulada" ? "#ffffff" : BEGE,
       forca: 30, desfoque: 50, emojis: [], borda: 0,
     }]),
@@ -159,6 +223,24 @@
   ]);
 
   criarTema("Minimalista loja", [
+    ["Salada de fruta", "peso", "salada de\nfrutas", "fresquinha hoje", "tigela"],
+    ["Sanduíche natural", "peso", "sanduíche\nnatural", "feito na hora", "sanduiche"],
+    ["Peça a salada", "mesa", "salada de fruta", "peça a sua", "tigela"],
+    ["Lanche natural", "mesa", "lanche leve", "e muito saboroso", "sanduiche"],
+    ["Açaí", "mesa", "açaí cremoso", "do seu jeito", "tigela"],
+    ["Suco", "mesa", "suco natural", "geladinho", "copo"],
+    ["Café loja", "mesa", "café passado", "agora há pouco", "xicaraFina"],
+    ["Marmita", "peso", "marmita\nfitness", "peça até as 10h", "panela"],
+    ["Bolo", "mesa", "bolo caseiro", "saindo do forno"],
+    ["Doces", "peso", "doces\ngourmet", "sob encomenda"],
+    ["Bolsas", "mesa", "bolsas novas", "vem escolher", "bolsa"],
+    ["Semijoias", "mesa", "semijoias", "brilhe todos os dias", "anel"],
+    ["Acessórios", "peso", "novos\nacessórios", "na vitrine"],
+    ["Artesanato", "mesa", "feito à mão", "peça por peça"],
+    ["Cardápio", "circulada", "confira o", "cardápio"],
+    ["Aberto", "modo", "estamos abertos", "pode chamar"],
+    ["Delivery", "etiqueta", "fazemos entrega\nchama no direct", "delivery"],
+    ["Encomendas", "arco", "aceito\nencomendas", "agende a sua"],
     ["Novidade", "serifa", "novidade", "acabou de chegar"],
     ["Pedido", "coracao", "seu pedido", "saiu com carinho"],
     ["Agenda", "etiqueta", "agenda aberta\ngaranta seu horário", "esta semana"],
@@ -182,6 +264,16 @@
     ["Natal", "arco", "feliz\nnatal", "com amor"],
     ["Ano novo", "data", "2027", "novo ciclo"],
     ["Janela", "circulada", "o mundo pela", "janela"],
+    ["Estrada", "mesa", "pé na estrada", "sem olhar o relógio"],
+    ["Hotel", "etiqueta", "check-in feito\nagora é só aproveitar", "chegamos"],
+    ["Mar", "fundo", "mar", "que saudade"],
+    ["Pôr do sol", "peso", "fim de\ntarde", "o mais bonito"],
+    ["Campo", "mesa", "dias de roça", "paz de verdade", "casinha"],
+    ["Parabéns", "cursiva", "parabéns", "muitas felicidades"],
+    ["Festa", "circulada", "hoje tem", "festa"],
+    ["Páscoa", "arco", "feliz\npáscoa", "com carinho"],
+    ["Feriado", "modo", "modo feriado", "ativado"],
+    ["Voltando", "sorriso", "voltando com\nsaudade", ""],
   ]);
 
   criarTema("Minimalista amor", [
@@ -195,6 +287,16 @@
     ["Meu lugar", "circulada", "meu lugar é com", "você"],
     ["Abraço", "sorriso", "aquele abraço\nde casa", ""],
     ["Data nossa", "data", "12.06", "nosso dia"],
+    ["Pai", "serifa", "pai", "meu exemplo"],
+    ["Filhos", "mesa", "meus amores", "razão de tudo"],
+    ["Casa cheia", "mesa", "casa cheia", "coração também", "casinha"],
+    ["Namorados", "cursiva", "meu bem", "feliz nosso dia"],
+    ["Amigas", "peso", "elas são\ndemais", "amizade de anos"],
+    ["Saudade", "fundo", "saudade", "de vocês"],
+    ["Bebê", "arco", "nosso\nbebê", "chegou o amor"],
+    ["Pet", "circulada", "meu melhor", "amigo"],
+    ["Café a dois", "mesa", "café a dois", "o melhor momento", "xicaraFina"],
+    ["Aliança", "mesa", "eu disse sim", "para sempre", "anel"],
   ]);
 
   criarTema("Minimalista foto", [
@@ -208,6 +310,16 @@
     ["Sem filtro", "modo", "sem filtro", "ativado"],
     ["Luz", "coracao", "essa luz", "de fim de tarde"],
     ["Editando", "etiqueta", "editando fotos\njá já tem novidade", "agora"],
+    ["Detalhe", "mesa", "olha o detalhe", "que lindo"],
+    ["Novo post", "circulada", "tem post", "novo"],
+    ["Favorita", "cursiva", "a favorita", "desse ensaio"],
+    ["Aguarde", "etiqueta", "as fotos estão prontas\nem breve no feed", "aguarde"],
+    ["Agenda foto", "arco", "agenda\naberta", "ensaios"],
+    ["Memória", "fundo", "memória", "guardada"],
+    ["Sorria", "sorriso", "sorria, vai\nvirar foto", ""],
+    ["Making of", "peso", "o making\nof", "como foi feito"],
+    ["Natural", "espacado", "natural", "do jeito que é"],
+    ["Antes do clique", "mistura", "antes\ndo clique", "bastidores"],
   ]);
 
   criarTema("Minimalista beleza", [
@@ -221,5 +333,38 @@
     ["Poderosa", "circulada", "hoje eu tô", "linda"],
     ["Autocuidado", "modo", "autocuidado", "ativado"],
     ["Detalhes", "espacado", "detalhes", "que fazem diferença"],
+    ["Manicure", "mesa", "esmaltação", "agende a sua"],
+    ["Sobrancelha", "serifa", "design", "de sobrancelhas"],
+    ["Make", "cursiva", "make pronta", "para brilhar"],
+    ["Massagem", "mesa", "um respiro", "massagem relaxante"],
+    ["Escova", "peso", "escova e\nhidratação", "hoje"],
+    ["Perfume", "fundo", "cheirosa", "sempre"],
+    ["Vaga", "circulada", "abriu uma", "vaga"],
+    ["Cliente", "coracao", "cliente feliz", "meu maior prêmio"],
+    ["Joias", "mesa", "no detalhe", "mora o charme", "anel"],
+    ["Bolsa do look", "mesa", "para completar", "o look de hoje", "bolsa"],
+  ]);
+
+  criarTema("Minimalista casa", [
+    ["Faxina", "peso", "dia de\nfaxina", "bora começar", "vassoura"],
+    ["Bora faxinar", "mesa", "bora faxinar", "com música alta", "vassoura"],
+    ["Arrumando", "mesa", "arrumando a casa", "um cômodo por vez", "casinha"],
+    ["Casa limpa", "mesa", "casa limpa", "que paz", "bolhas"],
+    ["Cheirinho", "sorriso", "cheirinho de\ncasa limpa", ""],
+    ["Louça", "peso", "lavando a\nlouça", "ninguém merece", "bolhas"],
+    ["Pia limpa", "modo", "pia limpa", "ativado"],
+    ["Roupa", "mesa", "roupa lavada", "agora é dobrar", "bolhas"],
+    ["Almoço de hoje", "peso", "almoço de\nhoje", "está servido", "panela"],
+    ["Feijão", "mesa", "feijão fresquinho", "cheiro de casa", "panela"],
+    ["Cozinhando", "mesa", "na cozinha", "preparando o almoço", "panela"],
+    ["Hora do almoço", "etiqueta", "comida caseira\nfeita com amor", "almoço"],
+    ["Café da casa", "mesa", "café coado", "antes da faxina", "xicaraFina"],
+    ["Janta", "arco", "janta\nsaindo", "pode vir"],
+    ["Organização", "circulada", "tudo no seu", "lugar"],
+    ["Mercado", "mesa", "mercado feito", "armário cheio", "bolsa"],
+    ["Meu lar", "mesa", "meu cantinho", "meu lugar", "casinha"],
+    ["Antes e depois casa", "peso", "antes e\ndepois", "olha a diferença"],
+    ["Plantinhas", "coracao", "plantinhas", "regadas"],
+    ["Enfim", "cursiva", "enfim sentei", "missão cumprida"],
   ]);
 })();

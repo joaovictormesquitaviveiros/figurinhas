@@ -9,6 +9,28 @@ for (const [assunto, tema] of [
   GRUPOS_DE_MODELOS.find((g) => g[0] === assunto)[2].unshift(tema);
 }
 
+// assunto novo: Casa e faxina (junta o tema "Casa" que já existia)
+{
+  for (const grupo of GRUPOS_DE_MODELOS) {
+    for (const nome of ["Casa", "Minimalista casa"]) {
+      const onde = grupo[2].indexOf(nome);
+      if (onde >= 0) grupo[2].splice(onde, 1);
+    }
+  }
+  const icone = '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>';
+  GRUPOS_DE_MODELOS.push(["Casa e faxina", icone, ["Minimalista casa", "Casa"]]);
+
+  // quadro dele na tela Modelos, igual aos outros
+  const quadros = document.querySelector(".assuntos");
+  const b = botaoSimples("assunto", "", () => abrirCategoria("Minimalista casa"));
+  b.innerHTML = quadros.querySelector("svg").outerHTML;
+  b.querySelector("svg").innerHTML = icone;
+  const texto = criar("span");
+  texto.append(criar("strong", "", "Casa e faxina"), criar("small"));
+  b.append(texto);
+  quadros.append(b);
+}
+
 // os quadros de Modelos já tinham contado antes: conta de novo
 document.querySelectorAll(".assuntos .assunto small").forEach((rotulo, i) => {
   const total = GRUPOS_DE_MODELOS[i][2].reduce((soma, n) => soma + (TEMAS.find((t) => t.nome === n)?.visuais.length || 0), 0);
