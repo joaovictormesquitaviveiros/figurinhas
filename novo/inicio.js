@@ -71,7 +71,7 @@
 
   const emLinha = (botao, icone, nome, texto) => {
     botao.className = "inicio-linha";
-    botao.innerHTML = `<i>${icone}</i><span><strong>${nome}</strong><small>${texto}</small></span><b>→</b>`;
+    botao.innerHTML = `<i>${icone}</i><span><strong>${nome}</strong><small>${texto}</small></span>`;
     return botao;
   };
 
@@ -81,13 +81,64 @@
   el("inicioContinuar").className = "chip";
   continuar.append(el("inicioContinuar"));
 
-  novo.append(data, pergunta, destaque,
-    emLinha(el("inicioStory"), TELINHA, "Criar story", "foto inteira com título e legenda"),
-    emLinha(el("inicioFigurinha"), ADESIVO, "Criar figurinha", "só o texto, sem fundo"),
-    continuar);
+  const dupla = criar("div", "inicio-dupla");
+  // pega os botões antes de mudar de lugar: fora da tela o app não os acha pelo nome
+  const story1 = emLinha(el("inicioStory"), TELINHA, "Story", "título e legenda");
+  const figurinha = emLinha(el("inicioFigurinha"), ADESIVO, "Figurinha", "sem fundo");
+  story1.setAttribute("aria-label", "Criar story");
+  figurinha.setAttribute("aria-label", "Criar figurinha");
+  dupla.append(story1, figurinha);
+  novo.append(data, pergunta, destaque, dupla, continuar);
 
   const instalar = inicio.querySelector(".aviso-instalar");
   if (instalar) novo.append(instalar);
+
+  // ---------- modelos para ir vendo ----------
+
+  // um de cada assunto por vez, para aparecer de tudo
+  const filas = GRUPOS_DE_MODELOS.map((g) => {
+    const tema = TEMAS.findIndex((t) => t.nome === g[2][0]);
+    return TEMAS[tema].visuais.map((visual) => ({ tema, visual }));
+  });
+  const vitrine = [];
+  for (let i = 0; vitrine.length < 42; i++) filas.forEach((f) => { if (f[i]) vitrine.push(f[i]); });
+
+  const pintarModelo = (tela, visual) => {
+    const [linha1, linha2 = ""] = visual[2]?.exemplo || ["Aa"];
+    const figura = desenhar(ESTILOS[estiloDoVisual(visual)], { ...ajustesDoVisual(visual), linha1, linha2 }, 0.2);
+    mostrarEm(tela, figura);
+  };
+
+  const grade = criar("div", "inicio-modelos");
+  const letrasProntas = carregarTodasAsLetras(lerOpcoes());
+  let mostrados = 0;
+  const verMais = botaoSimples("inicio-mais", "Ver mais modelos", () => mostrarModelos(8));
+
+  function mostrarModelos(quantos) {
+    const novos = vitrine.slice(mostrados, mostrados + quantos);
+    mostrados += novos.length;
+    for (const { tema, visual } of novos) {
+      const tela = criar("canvas");
+      const b = botaoSimples("", "", () => {
+        if (foto) tirarFoto();
+        document.querySelectorAll("#aba-temas > .grupo .chip")[tema].click();
+        estado.textoMexido = false; // abre com a frase que aparece no quadrinho
+        aplicarVisual(visual);
+        irPara("editor");
+      });
+      b.setAttribute("aria-label", `Modelo ${visual[0]}`);
+      b.append(tela);
+      grade.append(b);
+      pintarModelo(tela, visual);
+      letrasProntas.then(() => pintarModelo(tela, visual)); // de novo com a letra certa
+    }
+    verMais.hidden = mostrados >= vitrine.length;
+  }
+
+  const titulo = criar("div", "inicio-cabeca");
+  titulo.append(criar("h3", "", "Modelos"), criar("small", "", "toque para usar"));
+  novo.append(titulo, grade, verMais);
+  mostrarModelos(8);
 
   // ---------- temas em arcos ----------
 

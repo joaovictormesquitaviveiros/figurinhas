@@ -94,6 +94,7 @@ function pintarStory() {
   if (story.foto) {
     const k = Math.max(STORY_L / story.foto.width, STORY_A / story.foto.height) * story.zoom;
     const w = story.foto.width * k, h = story.foto.height * k;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(story.foto, (STORY_L - w) * story.px, (STORY_A - h) * story.py, w, h);
   } else {
     const g = ctx.createLinearGradient(0, 0, STORY_L, STORY_A);
