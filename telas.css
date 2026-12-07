@@ -147,3 +147,16 @@
 .assunto svg { color: #cfab6b; }
 .assunto small { color: #cfab6b; }
 .folha-categorias li i { background: var(--rosa); }
+
+/* ---------- montagens pela foto ---------- */
+.montagens { position: fixed; inset: 0; z-index: 88; display: flex; justify-content: center; background: var(--fundo); animation: chegarTela .3s ease; }
+.montagens > div { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)); }
+.montagens header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.montagens header strong { font-family: var(--titulo); font-weight: 400; font-size: 22px; }
+.tipos-de-foto { display: flex; gap: 6px; }
+.tipos-de-foto .chip { flex: 1 1 auto; font-size: 13.5px; padding: 11px 4px; }
+.grade-montagens { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.montagem { padding: 0; border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; background: var(--superficie); line-height: 0; }
+.montagem canvas { width: 100%; height: auto; }
+.montagens > div > .chip { align-self: center; }
+@media (prefers-reduced-motion: reduce) { .montagens { animation: none; } }

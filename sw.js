@@ -1,7 +1,7 @@
 // Faz o app abrir sem internet. A internet vem sempre primeiro, para as novidades aparecerem.
 const CAIXA = "figurinhas-v3";
 const BASICOS = ["./", "index.html", "estilo.css", "pro.css", "editorial.css", "telas.css", "desenho.js", "temas.js", "foto.js", "soltos.js",
-  "salvos.js", "sugerir.js", "extras.js", "app.js", "pro.js", "telas.js", "manifest.webmanifest", "icones/icone-192.png"];
+  "salvos.js", "sugerir.js", "extras.js", "app.js", "pro.js", "telas.js", "montagens.js", "manifest.webmanifest", "icones/icone-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
