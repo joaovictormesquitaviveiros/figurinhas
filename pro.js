@@ -203,7 +203,7 @@ function montarMenuDeBaixo() {
 
   // na tela "Meus", tocar num trabalho abre o editor
   el("aba-salvos").addEventListener("click", (e) => {
-    if (el("app").dataset.aba === "meus" && e.target.closest(".cartao, .frases .chip")) irPara("editor");
+    if (el("app").dataset.aba === "meus" && e.target.closest(".cartao")) irPara("editor");
   });
 }
 
@@ -212,11 +212,11 @@ function montarMenuDeBaixo() {
 const chaveDoVisual = (tema, visual) => `${tema.nome}/${visual[0]}`;
 
 function coracaoDoModelo(chave, aoMudarGosto) {
-  const s = criar("span", "gostei", "♡");
+  const s = criar("span", "gostei");
+  s.innerHTML = ICONES.coracao;
   s.setAttribute("role", "button");
   s.setAttribute("aria-label", "Favoritar modelo");
   const pintar = () => {
-    s.textContent = gostei.has(chave) ? "♥" : "♡";
     s.classList.toggle("ativo", gostei.has(chave));
   };
   s.addEventListener("click", (e) => {
@@ -239,11 +239,12 @@ function montarBusca() {
   Object.assign(campo, { type: "search", placeholder: "Buscar: café, praia, loja...", autocomplete: "off" });
   campo.setAttribute("aria-label", "Buscar modelo");
   let soFavoritos = false;
-  const favoritosBotao = botaoSimples("chip", "♡ Favoritos", () => {
+  const favoritosBotao = botaoSimples("chip com-icone", "", () => {
     soFavoritos = !soFavoritos;
     favoritosBotao.classList.toggle("ativo", soFavoritos);
     procurar();
   });
+  favoritosBotao.innerHTML = `${ICONES.coracao}<span>Favoritos</span>`;
   linha.append(campo, favoritosBotao);
   const achados = criar("div", "visuais achados");
   const nada = criar("p", "rotulo", "");
@@ -282,7 +283,7 @@ function montarBusca() {
       }
     }
     nada.hidden = lista.length > 0;
-    nada.textContent = soFavoritos && !gostei.size ? "Toque no ♡ de um modelo para guardar aqui." : "Nada encontrado. Tente outra palavra.";
+    nada.textContent = soFavoritos && !gostei.size ? "Toque no coração de um modelo para guardar aqui." : "Nada encontrado. Tente outra palavra.";
     const tarefas = [];
     achados.classList.toggle("com-foto", Boolean(foto));
     achados.append(...lista.slice(0, 40).map(([tema, visual]) => {
@@ -478,7 +479,7 @@ function montarFotoGuardada() {
 function mostrarDicas() {
   if (lerGuardado(CHAVE_DICAS, false)) return;
   const passos = [
-    ["1. Escolha um modelo", "Toque em um pacote ou busque uma palavra. O ♡ guarda os preferidos."],
+    ["1. Escolha um modelo", "Toque em um pacote ou busque uma palavra. O coração guarda os preferidos."],
     ["2. Toque para editar", "Na foto, arraste a frase. Um toque nela abre Editar, Copiar e Apagar."],
     ["3. Enfeite e salve", "Em Foto > Enfeites soltos há desenhos e emojis. Depois toque em Salvar."],
   ];

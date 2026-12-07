@@ -91,13 +91,13 @@ function salvarEstiloAtual() {
     return;
   }
   if (meusEstilos.length >= MAXIMO_DE_ESTILOS) {
-    avisar(`Cabem ${MAXIMO_DE_ESTILOS} estilos. Apague um em Salvos.`);
+    avisar(`Cabem ${MAXIMO_DE_ESTILOS} estilos. Apague um em Meus.`);
     return;
   }
   const mesmoTipo = meusEstilos.filter((s) => s.estilo === estilo).length;
   meusEstilos = [{ nome: `${estilo} ${mesmoTipo + 1}`, estilo, ajustes }, ...meusEstilos];
   if (!guardar(CHAVE_DOS_ESTILOS, meusEstilos)) avisar("Este navegador não deixou guardar. O estilo some ao fechar.");
-  else avisar("Estilo guardado em Salvos > Meus estilos.");
+  else avisar("Estilo guardado em Meus > Meus estilos.");
   redesenharEstilos();
 }
 
@@ -161,6 +161,12 @@ function montarMeusEstilos() {
 
 const SVG = (caminhos) => `<svg viewBox="0 0 24 24" aria-hidden="true">${caminhos}</svg>`;
 const ICONES = {
+  coracao: SVG('<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>'),
+  camera: SVG('<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/>'),
+  fechar: SVG('<path d="M6 6l12 12M18 6L6 18"/>'),
+  fundo: SVG('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/>'),
+  lua: SVG('<path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/>'),
+  sol: SVG('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5"/>'),
   voltar: SVG('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
   avancar: SVG('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>'),
   dado: SVG('<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1" fill="currentColor" stroke="none"/>'),

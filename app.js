@@ -578,7 +578,7 @@ function montarModoEscuro() {
   b.type = "button";
   const rotular = () => {
     const e = raiz.dataset.tema === "escuro";
-    b.textContent = e ? "☀" : "☾";
+    b.innerHTML = e ? ICONES.sol : ICONES.lua;
     b.setAttribute("aria-label", e ? "Usar o modo claro" : "Usar o modo escuro");
   };
   b.addEventListener("click", () => {

@@ -58,7 +58,7 @@ function tirarFoto() {
 function mostrarModoFoto() {
   const ativa = Boolean(foto);
   el("palco").toggleAttribute("data-foto", ativa);
-  el("botaoFoto").textContent = ativa ? "✕ Tirar foto" : "📷 Foto";
+  el("botaoFoto").innerHTML = ativa ? `${ICONES.fechar}<span>Tirar foto</span>` : `${ICONES.camera}<span>Foto</span>`;
   el("escolherFoto").textContent = ativa ? "Trocar foto" : "Escolher foto";
   el("controlesDaFoto").hidden = !ativa;
   el("sugestoes").hidden = !ativa;

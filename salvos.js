@@ -74,7 +74,7 @@ let redesenharSalvos = () => {};
 function atualizarCoracao() {
   const marcado = favoritos.some((f) => igual(f, itemAtual()));
   const b = el("botaoFavorito");
-  b.textContent = marcado ? "♥ Favorito" : "♡ Favoritar";
+  b.innerHTML = `${ICONES.coracao}<span>${marcado ? "Favorito" : "Favoritar"}</span>`;
   b.setAttribute("aria-pressed", marcado);
   b.classList.toggle("ativo", marcado);
   b.disabled = !temConteudo(itemAtual());
@@ -98,11 +98,11 @@ function alternarFavorito() {
     favoritos = sem;
     avisar("Tirado dos favoritos.");
   } else if (favoritos.length >= MAXIMO_DE_FAVORITOS) {
-    avisar(`Cabem ${MAXIMO_DE_FAVORITOS} favoritos. Apague um na aba Salvos.`);
+    avisar(`Cabem ${MAXIMO_DE_FAVORITOS} favoritos. Apague um em Meus.`);
     return;
   } else {
     favoritos = [item, ...favoritos];
-    avisar("Guardado nos favoritos (aba Salvos).");
+    avisar("Guardado nos favoritos (aba Meus).");
   }
   if (!guardar(CHAVES.favoritos, favoritos)) avisar("Este navegador não deixou guardar. Os favoritos somem ao fechar.");
   atualizarCoracao();
@@ -137,8 +137,8 @@ function montarSalvos() {
   recentes = lerLista(CHAVES.recentes);
 
   const listaFavoritos = criar("div", "visuais");
-  const listaRecentes = criar("div", "frases");
-  const semFavoritos = criar("p", "rotulo", "Nenhum ainda. Toque em ♡ Favoritar, no canto da prévia.");
+  const listaRecentes = criar("div", "visuais");
+  const semFavoritos = criar("p", "rotulo", "Nenhum ainda. Toque em Favoritar, no canto da prévia.");
   const semRecentes = criar("p", "rotulo", "Aparecem aqui os textos que você salvar, copiar ou compartilhar.");
   const limpar = criar("div", "fila");
   el("aba-salvos").append(
@@ -172,11 +172,15 @@ function montarSalvos() {
       return caixa;
     }));
 
+    // em galeria, com o desenho de cada um
+    listaRecentes.hidden = !recentes.length;
     listaRecentes.replaceChildren(...recentes.map((item) => {
-      const b = criar("button", "chip", semMarcas(item.linha1 || item.linha2) || item.ajustes.emojis.join(""));
+      const b = criar("button", "cartao");
       b.type = "button";
-      b.append(criar("small", "", `${item.linha1 ? semMarcas(item.linha2) : ""}${item.linha1 && item.linha2 ? " · " : ""}${item.estilo}`));
+      const tela = criar("canvas");
+      b.append(tela, criar("span", "", semMarcas(item.linha1 || item.linha2) || "Emojis"));
       b.addEventListener("click", () => colocarNaTela(item));
+      fila.push({ tela, item });
       return b;
     }));
     limpar.replaceChildren();
