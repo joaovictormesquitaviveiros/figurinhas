@@ -1,16 +1,16 @@
 /* Editorial claro: creme, terracota, letra de revista. Vem por cima de estilo.css e pro.css. */
 :root, :root[data-tema="claro"] {
-  --fundo: #f6f1ea; --superficie: #fdfaf6; --creme: #eee6da; --borda: #ddd2c3; --texto: #1f1b18; --apagado: #6e6259;
-  --rosa: #a4432a; --rosa-forte: #8c3822; --rosa-claro: #f2e0d8; --degrade: #a4432a; --degrade-suave: #f2e0d8;
-  --palco: #2b2420; --titulo: "F Playfair", Georgia, serif;
+  --fundo: #f8f5ee; --superficie: #fffdf8; --creme: #efe9dc; --borda: #e0d6c1; --texto: #17140f; --apagado: #6b6252;
+  --rosa: #85662b; --rosa-forte: #6f5422; --rosa-claro: #f1e7cf; --degrade: #85662b; --degrade-suave: #f1e7cf;
+  --sobre: #ffffff; --palco: #17140f; --titulo: "F Playfair", Georgia, serif;
 }
 :root[data-tema="escuro"] {
-  --fundo: #171311; --superficie: #201b18; --creme: #2a2420; --borda: #3a322c; --texto: #f4eee6; --apagado: #b3a69a;
-  --rosa: #c8603f; --rosa-forte: #e58a6b; --rosa-claro: #3a251e; --degrade: #c8603f; --degrade-suave: #3a251e;
-  --palco: #2b2420;
+  --fundo: #121110; --superficie: #1b1916; --creme: #242019; --borda: #3d3424; --texto: #f5efe4; --apagado: #b8ac98;
+  --rosa: #cfab6b; --rosa-forte: #e3c489; --rosa-claro: #2f2716; --degrade: #cfab6b; --degrade-suave: #2f2716;
+  --sobre: #15120c; --palco: #080706; color-scheme: dark;
 }
 body { font-family: "F Jost", "F Poppins", system-ui, sans-serif; }
-.abertura { background: #f6f1ea; color: #1f1b18; }
+.abertura { background: #121110; color: #f5efe4; }
 .abertura-marca strong { font-family: var(--titulo); font-weight: 400; letter-spacing: 3px; text-transform: lowercase; }
 .abertura-estrela { display: none; }
 

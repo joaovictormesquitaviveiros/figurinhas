@@ -124,3 +124,26 @@
 .abertura p::before { content: ""; display: block; width: 44px; height: 2px; margin: 0 auto 10px; background: #a4432a; }
 
 @media (prefers-reduced-motion: reduce) { .tela, .selo, .assunto, .folha-categorias > div { animation: none; } }
+
+/* ---------- preto e dourado ---------- */
+.chip.ativo, .principal, .acoes .principal, .folha-topo .chip, #telaEditor .folha-topo .chip, .gostei.ativo, .selo b,
+.inicio-acoes .opcao-inicio:first-child, :root[data-tema="escuro"] .inicio-acoes .opcao-inicio:first-child,
+.pacote-grande, .barra-solto .chip.ativo { color: var(--sobre); }
+#aba-salvos .chip.ativo, .frases .chip.ativo small { color: var(--sobre); }
+.abertura p { color: #cfab6b; }
+.abertura p::before { background: #cfab6b; }
+.bloco.escuro, :root[data-tema="escuro"] .bloco.escuro { background: #1b1916; border: 1px solid #6b5630; }
+.bloco.escuro h3 i { color: #cfab6b; }
+.bloco.escuro h3 i::before { background: #cfab6b; }
+.usar-este { background: #cfab6b; color: #15120c; }
+.tela-inicio > p.rotulo, :root[data-tema="escuro"] .tela-inicio > p.rotulo { background: none; color: var(--apagado); border-top: 1px solid var(--borda); border-radius: 0; }
+.faixa { border-color: var(--rosa); }
+.faixa span { color: var(--rosa); }
+.selo { background: #1b1916; color: #f5efe4; border: 1px solid #6b5630; }
+:root[data-tema="escuro"] .cartao canvas { border: 1px solid #2b261c; }
+
+/* quadros de assunto: pretos, com filete e ícone dourados */
+.assunto, :root[data-tema="escuro"] .assunto { background: #1b1916; color: #f5efe4; border: 1px solid #6b5630; box-shadow: none; }
+.assunto svg { color: #cfab6b; }
+.assunto small { color: #cfab6b; }
+.folha-categorias li i { background: var(--rosa); }
