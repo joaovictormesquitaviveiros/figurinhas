@@ -113,3 +113,42 @@
 #app #telaEditor .caneta-modelos canvas { position: static; inset: auto; flex: 0 0 28px; width: 60px; height: 28px; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; filter: none; animation: none; pointer-events: none; outline: 0; }
 .caneta-modelos small { font-size: 10px; white-space: nowrap; }
 .caneta-acoes { display: flex; justify-content: center; gap: 8px; }
+
+/* ---------- tela mais limpa ---------- */
+#app #telaEditor .barra-previa { display: none; }
+#app #telaEditor .barra-tela { align-items: center; }
+#app #telaEditor .historico { display: flex; gap: 6px; }
+#app #telaEditor .historico button { width: 38px; height: 38px; min-width: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(15, 13, 10, .66); color: #fff; }
+#app #telaEditor .historico button:disabled { opacity: .35; }
+#app #telaEditor .historico .botao-fundo span { display: none; }
+#app #telaEditor .historico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#app #telaEditor:has(.palco[data-foto]) .botao-fundo { display: none; }
+
+#app #telaEditor .botao-favorito { top: calc(62px + env(safe-area-inset-top)); }
+#app #telaEditor .botao-foto { top: calc(110px + env(safe-area-inset-top)); }
+#app #telaEditor .botao-lado { position: absolute; z-index: 3; left: 10px; width: 42px; height: 42px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(15, 13, 10, .66); color: #fff; font: inherit; font-size: 20px; }
+#app #telaEditor .botao-lado svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; }
+#app #telaEditor .lado-centro { top: calc(158px + env(safe-area-inset-top)); }
+#app #telaEditor .lado-dica { top: calc(206px + env(safe-area-inset-top)); }
+#app #telaEditor .lado-sortear { top: calc(254px + env(safe-area-inset-top)); }
+
+/* a foto vai até a parte de baixo */
+#app #telaEditor .palco:not([data-foto]) #previa { inset: 64px 64px 12px 60px; width: calc(100% - 124px); height: calc(100% - 76px); }
+#app #telaEditor .palco[data-foto] #previa { inset: 0; width: 100%; height: 100%; }
+#app #telaEditor #barraFerramentas, .barra-peca, #app #telaEditor #barraCaneta, #app #telaEditor #barraSolto { bottom: 8px; }
+#app #telaEditor #barraSolto { right: 62px; }
+
+.cartao-dica { position: absolute; z-index: 9; left: 8px; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--rosa); border-radius: 16px; background: rgba(15, 13, 10, .94); color: #fff; }
+.cartao-dica[hidden] { display: none; }
+.cartao-dica header { display: flex; justify-content: space-between; align-items: center; }
+.cartao-dica div { display: flex; flex-wrap: wrap; gap: 6px; }
+.cartao-dica .chip { color: #fff; }
+.cartao-dica .chip.ativo { color: var(--sobre); }
+.cartao-dica small { color: #bdb6a8; }
+
+/* parte de baixo: painel arredondado */
+.fita { border-radius: 18px 18px 0 0; background: var(--superficie); padding-top: 10px; }
+.fita-nomes button { flex: 0 0 auto; border: 1px solid var(--borda); }
+.fita-nomes button.ativo { border-color: var(--rosa); background: var(--rosa); color: var(--sobre); }
+.fita-itens { height: 94px; }
+.fita-item, .fita-itens .ver-todos { height: 92px; }
