@@ -102,3 +102,14 @@
 .ver-todos-grade { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; align-content: start; gap: 10px; padding: 0 12px calc(16px + env(safe-area-inset-bottom)); }
 .ver-todos-grade button { padding: 0; overflow: hidden; border: 1px solid var(--borda); border-radius: 14px; background: #1f1c18; min-height: 110px; }
 .ver-todos-grade canvas { display: block; width: 100%; height: auto; }
+
+/* ---------- painel da caneta ---------- */
+#app #telaEditor #barraCaneta { position: absolute; z-index: 8; left: 6px; right: 6px; bottom: 56px; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 6px; padding: 8px; border-radius: 16px; background: rgba(15, 13, 10, .88); }
+#app #telaEditor #barraCaneta[hidden] { display: none; }
+.caneta-modelos { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.caneta-modelos button { flex: 0 0 68px; padding: 2px 0 4px; display: flex; flex-direction: column; align-items: center; border: 1px solid var(--borda); border-radius: 10px; background: #26231f; color: #fff; font: inherit; }
+.caneta-modelos button.ativo { border: 2px solid var(--rosa); }
+.caneta-modelos.fundo-claro button { background: #efe9dc; color: #16161a; }
+#app #telaEditor .caneta-modelos canvas { position: static; inset: auto; flex: 0 0 28px; width: 60px; height: 28px; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; filter: none; animation: none; pointer-events: none; outline: 0; }
+.caneta-modelos small { font-size: 10px; white-space: nowrap; }
+.caneta-acoes { display: flex; justify-content: center; gap: 8px; }
