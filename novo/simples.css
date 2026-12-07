@@ -1,0 +1,49 @@
+/* Tela simples, no jeito do Instagram: bolinhas de assunto, grade de figurinhas e um editor curto. */
+
+/* as telas antigas continuam carregadas, só ficam escondidas */
+body.modo-simples > .app, body.modo-simples > .dicas { display: none !important; }
+body.modo-simples { margin: 0; background: #f4ede4; }
+
+.simples, .s-editor { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; background: #fffcf8; color: #33241c; font-family: "F Jost", system-ui, sans-serif; }
+.simples { z-index: 10; }
+.s-editor { z-index: 20; }
+.s-editor[hidden], .s-editor [hidden] { display: none !important; }
+.simples button, .s-editor button { font-family: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+.s-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: calc(14px + env(safe-area-inset-top)) 14px 10px; border-bottom: 1px solid #eee3d6; }
+.s-topo h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: 4px; white-space: nowrap; }
+.s-topo h1 b { display: inline-flex; align-items: center; gap: 5px; margin-left: 3px; padding: 2px 3px 2px 10px; border-radius: 30px; background: #6f4a36; color: #fbf6f0; font-size: 12px; letter-spacing: 1px; vertical-align: middle; }
+.s-topo h1 b i { width: 16px; height: 16px; border-radius: 50%; background: #fbf6f0; }
+.s-topo p { margin: 0; font-size: 12px; color: #826e5d; text-align: right; }
+
+.s-rolagem { flex: 1; overflow-y: auto; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+.s-circulos { display: flex; gap: 12px; overflow-x: auto; padding: 12px 14px 10px; scrollbar-width: none; }
+.s-circulos::-webkit-scrollbar { display: none; }
+.s-circulos button { flex: 0 0 62px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; border: 0; background: none; font-size: 11.5px; }
+.s-circulos i { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; border: 2px solid #e4d6c6; background: #f4ede4; font-size: 26px; font-style: normal; }
+.s-circulos .ativo i { border-color: #6f4a36; box-shadow: inset 0 0 0 3px #fffcf8; }
+.s-circulos .ativo { font-weight: 600; }
+
+.s-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.simples .s-quadro { display: grid; place-items: center; aspect-ratio: 1 / 0.9; min-width: 0; padding: 14px; border: 0; background: #3b302a; overflow: hidden; }
+.s-quadro canvas { max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; }
+.simples .s-mais { display: block; margin: 16px auto 0; padding: 11px 34px; border: 0; border-radius: 10px; background: #eaded0; font-weight: 600; font-size: 14px; }
+.simples .s-mais[hidden] { display: none; }
+
+.s-editor header { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; padding: calc(8px + env(safe-area-inset-top)) 6px 8px; }
+.s-editor .s-voltar { height: 44px; border: 0; background: none; font-size: 32px; line-height: 1; }
+.s-palco { position: relative; flex: 1 1 0; min-height: 120px; display: flex; justify-content: center; align-items: center; padding: 18px; background: #3b302a; }
+.s-palco.claro { background: #efe6da; }
+.s-palco canvas { max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+.s-aviso { position: absolute; left: 12px; right: 12px; bottom: 10px; margin: 0 auto; width: fit-content; padding: 7px 14px; border-radius: 999px; background: rgba(20, 14, 10, .9); color: #fff; font-size: 13px; text-align: center; }
+.s-aviso:empty { display: none; }
+.s-campos { flex: 0 1 auto; display: flex; flex-direction: column; gap: 7px; max-height: 24vh; overflow-y: auto; padding: 10px 14px 4px; }
+.s-campos input { flex: 0 0 auto; width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid #e4d6c6; border-radius: 12px; background: #fff; color: #33241c; font: inherit; font-size: 16px; }
+.s-cores { display: flex; gap: 10px; overflow-x: auto; padding: 8px 14px; scrollbar-width: none; }
+.s-cores button { flex: 0 0 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid #d9c8b5; }
+.s-cores .original { background: conic-gradient(#fff 0 25%, #f3c9c4 0 50%, #d9c3a5 0 75%, #6f4a36 0); }
+.s-cores .ativo { outline: 2px solid #33241c; outline-offset: 2px; }
+.s-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 14px calc(14px + env(safe-area-inset-bottom)); }
+.s-acoes button { padding: 14px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 600; }
+.s-acoes .s-copiar { background: #eaded0; }
+.s-editor .s-acoes .s-salvar { background: #6f4a36; color: #fbf6f0; }
