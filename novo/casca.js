@@ -116,7 +116,7 @@ async function fitaDeModelos() {
   for (const nome of grupo[2]) {
     const i = TEMAS.findIndex((t) => t.nome === nome);
     if (i < 0) continue;
-    nomeNaFita(APELIDOS[nome] || nome, i === estado.tema, () => { estado.tema = i; pintarFita(true); });
+    nomeNaFita(APELIDOS[nome] || nome, i === estado.tema, () => { document.querySelectorAll("#aba-temas > .grupo .chip")[i].click(); pintarFita(true); });
   }
   const itens = atual.visuais.map((visual) => [visual, botaoDaFita(`Modelo ${visual[0]}`, () => aplicarVisual(visual))]);
   for (const [visual, b] of itens) {
@@ -151,7 +151,7 @@ function ligarDeslize() {
     if (foto) {
       const p = pontoNaFoto(e);
       if (soltoNoPonto(p) || pontoNaFrase(p, foto) || fraseNoPonto(p) >= 0) return;
-    }
+    } else if (pecaNoPonto(e)) return;
     inicio = { x: e.clientX, y: e.clientY };
   }, true);
   tela.addEventListener("pointerup", (e) => {

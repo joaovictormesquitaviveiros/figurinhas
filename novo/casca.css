@@ -56,3 +56,9 @@
 #app #telaEditor .botao-favorito, #app #telaEditor .botao-foto { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 50%; overflow: hidden; gap: 0; font-size: 0; }
 #app #telaEditor .botao-favorito span, #app #telaEditor .botao-foto span { display: none; }
 #app #telaEditor .botao-favorito svg, #app #telaEditor .botao-foto svg { width: 19px; height: 19px; }
+
+/* botões da peça tocada na figurinha */
+.barra-peca { position: absolute; z-index: 4; left: 6px; right: 62px; bottom: 56px; display: flex; justify-content: center; gap: 4px; }
+.barra-peca .chip { flex: 0 1 auto; padding: 8px 9px; font-size: 12.5px; white-space: nowrap; background: rgba(15, 13, 10, .85); color: #fff; }
+.barra-peca .chip.ativo { background: var(--rosa); color: var(--sobre); }
+#app #telaEditor .palco:not([data-foto]) #previa { touch-action: none; }
