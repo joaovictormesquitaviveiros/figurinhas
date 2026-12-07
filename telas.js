@@ -7,7 +7,7 @@ const GRUPOS_DE_MODELOS = [
   ["Loja e vendas", '<path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 016 0"/>',
     ["Pacote Loja", "Lojas e achadinhos", "Promoção e vendas", "Loja (editorial)", "Vitrine e entrega", "Premium"]],
   ["Dia a dia", '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5"/>',
-    ["Pacote Dias", "Dias da semana", "Bom dia e boa noite", "Frases e inspiração", "Café, doces e comida", "Comida e doces", "Treino e dia a dia", "Casa", "Estudos e faculdade"]],
+    ["Pacote Dias", "Drinks e bebidas", "Dias da semana", "Bom dia e boa noite", "Frases e inspiração", "Café, doces e comida", "Comida e doces", "Treino e dia a dia", "Casa", "Estudos e faculdade"]],
   ["Datas e viagens", '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M9 4v4M15 4v4"/>',
     ["Festa e aniversário", "Natal e datas", "Viagem e praia", "Viagem (cursiva)", "Viagem em stickers"]],
   ["Amor e família", '<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',

@@ -604,3 +604,39 @@ for (const [nome, p0] of Object.entries(PERFIS)) {
   }));
   TEMAS.unshift(...novos);
 })();
+
+// ---------- Drinks e bebidas (letra gordinha branca + letrinha à mão) ----------
+// Fica no fim da lista: o início usa os 4 primeiros pacotes.
+(() => {
+  const gorda = "Balão", redonda = "Fofinho", mao = "Cadernão", alta = "Rabisco";
+  const L = (s, dy = 0) => ({ dy, s });
+  const JEITOS = {
+    // palavrinha em cima, palavra enorme, recado embaixo
+    bolha: [L([{ slot: 1, f: mao, z: 0.36, u: 1 }], -0.04), L([{ slot: 2, f: gorda, z: 1.35 }], -0.04), L([{ slot: 3, f: mao, z: 0.36, u: 1 }])],
+    // duas linhas altas, escritas à mão
+    alta: [L([{ slot: 1, f: alta, z: 0.95, u: 1, e: 4 }], 0.08), L([{ slot: 2, f: alta, z: 0.95, u: 1, e: 4 }]), L([{ slot: 3, f: mao, z: 0.34 }])],
+    // duas linhas redondas e uma fininha
+    favorito: [L([{ slot: 1, f: redonda, z: 0.6 }], -0.12), L([{ slot: 2, f: gorda, z: 0.95 }], -0.02), L([{ slot: 3, f: mao, z: 0.38 }])],
+  };
+  // [nome, jeito, frase (duas linhas), linha pequena, desenhos, emojis, onde ficam os emojis]
+  const ITENS = [
+    ["Gelada", "bolha", "cerveja\ngelada", "geladinha ♥", [], ["🍒"], "acima"],
+    ["Drink lindo", "bolha", "um drink\nlindo", "e gostoso ♥", ["carinha"], [], "depois"],
+    ["Tardezinha", "alta", "tardezinha\nque eu mereço", "", ["tracinhos"], ["🍋", "🍓", "🌿"], "acima"],
+    ["Favorito", "favorito", "meu drink\nfavorito", "gin ♥ tônica", ["carinha"], [], "depois"],
+    ["Hora do drink", "bolha", "hora do\ndrink", "eu mereço", ["brilhos"], ["🍹"], "depois"],
+    ["Suco", "bolha", "suco\nnatural", "geladinho ♥", [], ["🍊"], "acima"],
+    ["Happy hour", "alta", "happy hour\ncom as amigas", "", ["coracoes"], ["🥂"], "acima"],
+    ["Café gelado", "favorito", "café\ngelado", "pra animar o dia", ["tracinhos"], ["☕"], "depois"],
+    ["Brinde", "favorito", "um brinde\nà vida", "saúde ♥", ["brilhos"], ["🥂"], "acima"],
+    ["Refrescar", "alta", "só para\nrefrescar", "", ["sol"], ["🍉"], "acima"],
+  ];
+  TEMAS.push({
+    nome: "Drinks e bebidas",
+    frases: ITENS.map((it) => [it[2].replace(/\n/g, " "), it[3]]),
+    visuais: ITENS.map(([rotulo, jeito, l1, l2, enfeites, emojis, emojiPos]) => [rotulo, redonda, {
+      modelo: { linhas: JEITOS[jeito] }, exemplo: [l1, l2], cor: "#ffffff", cor2: "#ffffff",
+      forca: 40, desfoque: 60, enfeites, emojis, emojiPos, emojiTam: 105, borda: 0,
+    }]),
+  });
+})();
