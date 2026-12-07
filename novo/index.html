@@ -1,61 +1,143 @@
-<!doctype html>
-<html lang="pt-BR">
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121110">
   <title>Figurinhas (novo)</title>
-  <meta name="theme-color" content="#0b0a09">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="icon" type="image/png" href="../icones/icone-aba.png">
   <link rel="apple-touch-icon" href="../icones/icone-iphone.png">
-  <link rel="stylesheet" href="fontes.css">
-  <link rel="stylesheet" href="novo.css">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Figurinhas">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="stylesheet" href="../estilo.css">
+  <link rel="stylesheet" href="../pro.css">
+  <link rel="stylesheet" href="../editorial.css">
+  <link rel="stylesheet" href="../telas.css">
+  <link rel="stylesheet" href="casca.css">
 </head>
 <body>
-  <input id="arquivo" type="file" accept="image/*" hidden>
-
-  <section id="inicio">
-    <div>
-      <h1>Figurinhas</h1>
-      <p>Escolha uma foto e receba as montagens prontas.</p>
-    </div>
-    <button type="button" id="escolher" class="botao ouro grande">Escolher foto</button>
-    <p class="miudo">Sua foto não sai do aparelho.</p>
-  </section>
-
-  <main id="editor" hidden>
-    <div id="palco">
-      <canvas id="tela" aria-label="Sua foto. Arraste a frase e os enfeites. Deslize de lado para trocar a montagem."></canvas>
-      <div class="topo">
-        <button type="button" class="redondo" id="trocar" aria-label="Trocar de foto">✕</button>
-        <button type="button" class="botao ouro" id="salvar">Salvar</button>
-      </div>
-      <div class="lado">
-        <button type="button" class="redondo" id="escrever" aria-label="Mudar a frase">Aa</button>
-        <button type="button" class="redondo" id="apagar" aria-label="Apagar o enfeite escolhido" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
-        </button>
-      </div>
-      <p id="aviso" role="status"></p>
-    </div>
-    <div id="baixo">
-      <div id="tipos" aria-label="O que é a sua foto?"></div>
-      <div id="montagens" aria-label="Montagens"></div>
-    </div>
-  </main>
-
-  <div id="folha" hidden>
-    <form>
-      <label>Frase grande <textarea id="frase1" rows="2"></textarea></label>
-      <label>Linha pequena <input id="frase2" type="text" autocomplete="off"></label>
-      <button type="submit" class="botao ouro grande">Pronto</button>
-    </form>
+  <div class="abertura" id="abertura" aria-hidden="true">
+    <div class="abertura-marca"><span class="abertura-estrela">✦</span><strong>Figurinhas</strong></div>
+    <p>frases que contam histórias</p>
   </div>
+  <main class="app" id="app" data-tela="inicio">
+    <header class="topo">
+      <h1>Figurinhas</h1>
+      <div class="fundos" role="group" aria-label="Fundo da prévia">
+        <button type="button" data-fundo="quadriculado">Xadrez</button>
+        <button type="button" data-fundo="escuro" class="ativo">Escuro</button>
+        <button type="button" data-fundo="claro">Claro</button>
+      </div>
+    </header>
+
+    <!-- Tela 1: o que você quer fazer? -->
+    <section class="tela tela-inicio" id="telaInicio">
+      <h2>O que você quer fazer?</h2>
+      <button type="button" class="opcao-inicio" id="inicioFigurinha">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/></svg>
+        <strong>Figurinha</strong>
+        <span>Só o texto, sem fundo. Para colocar nos stories.</span>
+      </button>
+      <button type="button" class="opcao-inicio" id="inicioFoto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.6"/><path d="M8 6l1.4-2.6h5.2L16 6"/></svg>
+        <strong>Foto com frase</strong>
+        <span>Escolha uma foto e escreva em cima dela.</span>
+      </button>
+      <button type="button" class="chip" id="inicioContinuar" hidden>Continuar o último trabalho</button>
+      <p class="rotulo">Tudo fica só neste aparelho. Nada é enviado.</p>
+    </section>
+
+    <!-- Tela 2: escolha um modelo -->
+    <section class="tela" id="telaModelos" hidden>
+      <div class="barra-tela">
+        <button type="button" class="chip" id="modelosVoltar">‹ Início</button>
+        <strong>Escolha um modelo</strong>
+        <button type="button" class="chip" id="modelosPular">Editar ›</button>
+      </div>
+      <input id="fraseRapida" type="text" maxlength="60" placeholder="Escreva sua frase para ver nos modelos" aria-label="Sua frase" autocomplete="off">
+      <div class="painel livre">
+        <section id="aba-temas"></section>
+      </div>
+    </section>
+
+    <!-- Tela 3: editar -->
+    <section class="tela" id="telaEditor" hidden>
+      <div class="barra-tela">
+        <button type="button" class="chip" id="editorModelos">‹ Modelos</button>
+        <button type="button" class="chip principal" id="editorSalvar">Salvar</button>
+      </div>
+
+      <section id="palco" class="palco escuro">
+        <canvas id="previa" aria-label="Prévia da figurinha"></canvas>
+        <button type="button" id="botaoFavorito" class="botao-favorito">Favoritar</button>
+        <button type="button" id="botaoFoto" class="botao-foto"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>Foto</span></button>
+        <input id="arquivoDaFoto" type="file" accept="image/*" hidden>
+        <p id="vazio" hidden>Digite um texto para ver a figurinha</p>
+      </section>
+
+      <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
+
+      <div class="folha" id="folha" hidden>
+        <div class="folha-topo">
+          <strong id="folhaTitulo"></strong>
+          <button type="button" class="chip" id="folhaFechar">Pronto</button>
+        </div>
+        <div class="painel folha-corpo" id="painel">
+          <section id="aba-texto" hidden>
+            <textarea id="linha1" rows="2" maxlength="60" placeholder="Frase principal (Enter quebra em duas)" aria-label="Frase principal" autocomplete="off">Manhãzinha</textarea>
+            <input id="linha2" type="text" maxlength="70" placeholder="Linha pequena (opcional)" aria-label="Linha pequena" value="só um café e já vou ☕" autocomplete="off">
+            <div class="fila-formato" role="group" aria-label="Formatar a frase principal"><button type="button" class="chip" id="botaoNegrito" title="Negrito: selecione uma palavra e toque"><b>B</b> Negrito</button><button type="button" class="chip" id="botaoQuebra" title="Quebrar a frase em duas linhas">Duas linhas</button></div>
+            <span class="rotulo">Selecione uma palavra e toque em Negrito. Duas linhas: no máximo uma quebra.</span>
+          </section>
+          <section id="aba-estilos" hidden>
+            <div class="filtros" id="filtros" role="group" aria-label="Tipo de letra"></div>
+            <section class="estilos" id="estilos" aria-label="Estilos"></section>
+          </section>
+          <section id="aba-cor" hidden></section>
+          <section id="aba-efeitos" hidden></section>
+          <section id="aba-enfeites" hidden></section>
+          <section id="aba-montar" hidden></section>
+          <section id="aba-emoji" hidden></section>
+          <section id="aba-foto" hidden></section>
+        </div>
+      </div>
+
+      <nav class="ferramentas barra-ferramentas" id="barraFerramentas" role="tablist" aria-label="Ferramentas"></nav>
+    </section>
+
+    <!-- Tela 4: salvar -->
+    <section class="tela" id="telaSalvar" hidden>
+      <div class="barra-tela">
+        <button type="button" class="chip" id="salvarVoltar">‹ Voltar</button>
+        <strong>Salvar</strong>
+        <span></span>
+      </div>
+      <div class="painel livre">
+        <section id="aba-salvar">
+          <div class="acoes">
+            <button type="button" id="salvar" class="principal">Salvar PNG</button>
+            <button type="button" id="copiar">Copiar</button>
+            <button type="button" id="compartilhar">Compartilhar</button>
+          </div>
+        </section>
+        <section id="aba-salvos"></section>
+      </div>
+    </section>
+  </main>
 
   <script src="../desenho.js"></script>
   <script src="../temas.js"></script>
-  <script src="motor.js"></script>
-  <script src="novo.js"></script>
+  <script src="../foto.js"></script>
+  <script src="../soltos.js"></script>
+  <script src="../salvos.js"></script>
+  <script src="../sugerir.js"></script>
+  <script src="../extras.js"></script>
+  <script src="../app.js"></script>
+  <script src="../pro.js"></script>
+  <script src="../telas.js"></script>
+  <script src="../montagens.js"></script>
+  <script src="casca.js"></script>
 </body>
 </html>

@@ -1,0 +1,58 @@
+/* Telas do app novo, por cima dos estilos do app antigo. */
+
+/* ---------- início ---------- */
+#app .heroi h2 { font-size: 46px; text-align: center; margin: 18px 0 4px; }
+#app .heroi p { text-align: center; }
+#app .inicio-acoes { grid-template-columns: 1fr; gap: 10px; }
+#app .inicio-acoes .opcao-inicio { padding: 18px 8px; }
+#app .inicio-acoes .opcao-inicio strong { font-size: 17px; }
+#app .inicio-acoes #inicioFoto { background: var(--rosa); border-color: var(--rosa); color: var(--sobre); }
+#app .inicio-acoes #inicioFigurinha { background: transparent; border-color: var(--rosa); color: var(--texto); }
+.titulo-temas { font-family: var(--titulo); font-weight: 400; font-size: 22px; }
+.temas-inicio { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ---------- editor em tela cheia ---------- */
+#app[data-tela="editor"] { padding: 0 !important; gap: 0; }
+#app[data-tela="editor"] #telaEditor { position: relative; gap: 0; }
+#app #telaEditor .barra-tela { position: absolute; z-index: 6; top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; }
+#app #telaEditor .barra-tela > * { pointer-events: auto; }
+#app #editorModelos { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; font-size: 24px; background: rgba(15, 13, 10, .66); color: #fff; }
+#app #editorSalvar { padding: 11px 24px; }
+#app #telaEditor .palco { border: 0; border-radius: 0; min-height: 200px; }
+#app #telaEditor #previa { position: absolute; inset: 64px 64px 56px 12px; width: calc(100% - 76px); height: calc(100% - 120px); }
+#app #telaEditor .palco[data-foto] #previa { inset: 0 0 52px; width: 100%; height: calc(100% - 52px); }
+#app #telaEditor .botao-favorito, #app #telaEditor .botao-foto { left: 10px; right: auto; background: rgba(15, 13, 10, .66); color: #fff; border: 0; }
+#app #telaEditor .botao-favorito { top: calc(62px + env(safe-area-inset-top)); }
+#app #telaEditor .botao-foto { top: calc(104px + env(safe-area-inset-top)); }
+#app #telaEditor .botao-favorito.ativo { background: var(--rosa); color: var(--sobre); }
+
+/* ferramentas: coluna redonda do lado direito */
+#app #barraFerramentas { position: absolute; z-index: 5; right: 6px; top: calc(62px + env(safe-area-inset-top)); bottom: 56px; width: 54px; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 0; margin: 0; border: 0; overflow-y: auto; scrollbar-width: none; pointer-events: none; }
+#app #barraFerramentas::-webkit-scrollbar { display: none; }
+#app #barraFerramentas .ferramenta { pointer-events: auto; flex: 0 0 auto; width: 54px; min-width: 0; height: 50px; justify-content: center; gap: 2px; padding: 4px 0; border: 0; border-radius: 16px; background: rgba(15, 13, 10, .66); color: #fff; font-size: 9.5px; }
+#app #barraFerramentas .ferramenta svg { width: 19px; height: 19px; }
+#app #barraFerramentas .ferramenta.ativo { background: var(--rosa); color: var(--sobre); }
+
+/* fita de modelos e montagens */
+.fita { flex: 0 0 auto; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: var(--fundo); border-top: 1px solid var(--borda); }
+#telaEditor:has(#folha:not([hidden])) .fita { display: none; }
+.fita-nomes, .fita-itens { display: flex; gap: 8px; overflow-x: auto; padding: 0 10px; scrollbar-width: none; }
+.fita-nomes::-webkit-scrollbar, .fita-itens::-webkit-scrollbar { display: none; }
+.fita-nomes button { flex: 1 0 auto; padding: 7px 12px; border: 0; border-radius: 999px; background: none; color: var(--apagado); font: inherit; font-size: 13.5px; }
+.fita-nomes button.ativo { background: var(--rosa-claro); color: var(--rosa-forte); font-weight: 600; }
+.fita-itens { margin-top: 8px; height: 100px; }
+.fita-item { flex: 0 0 74px; height: 100px; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 12px; background: #1f1c18; }
+.fita-item.ativo { border-color: var(--rosa); }
+.fita-item canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fita-itens:has(.fita-item) .fita-item canvas:not([width="320"]) { object-fit: contain; padding: 4px; }
+.fita-espera { align-self: center; margin: 0 auto; font-size: 13px; color: var(--apagado); }
+
+#app #telaEditor .folha { margin: 0; }
+#app #telaEditor .folha-corpo { max-height: 32dvh; }
+#app #telaEditor #aviso { position: absolute; z-index: 7; left: 12px; right: 12px; top: calc(60px + env(safe-area-inset-top)); width: fit-content; margin: 0 auto; padding: 6px 12px; border-radius: 999px; background: rgba(15, 13, 10, .8); color: #fff; font-size: 12.5px; text-align: center; pointer-events: none; }
+#app #telaEditor #aviso:empty { display: none; }
+
+/* favoritar e foto: só o desenho, para não tampar a frase */
+#app #telaEditor .botao-favorito, #app #telaEditor .botao-foto { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 50%; overflow: hidden; gap: 0; font-size: 0; }
+#app #telaEditor .botao-favorito span, #app #telaEditor .botao-foto span { display: none; }
+#app #telaEditor .botao-favorito svg, #app #telaEditor .botao-foto svg { width: 19px; height: 19px; }
