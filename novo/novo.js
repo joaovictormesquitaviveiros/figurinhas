@@ -63,12 +63,22 @@ const desenharFrase = (m, escala) => desenhar(ESTILOS[m.indice], {
   linha2: m.linhas[1],
 }, escala);
 
+// Baixa só as letras que esta montagem usa (baixar todas demorava demais).
+async function carregarLetras(m, palavraAtras) {
+  const nomes = new Set((m.ajustes.modelo?.linhas || []).flatMap((l) => l.s.map((p) => p.f)));
+  const usados = ESTILOS.filter((e, i) => i === m.indice || nomes.has(e.nome));
+  const partes = usados.flatMap((e) => [e.grande, e.pequena]);
+  if (palavraAtras) partes.push({ fonte: "F Bagel", peso: 400 });
+  const amostra = `${m.linhas[0]}${m.linhas[1]}` || "Aa";
+  await Promise.allSettled(partes.map((p) => document.fonts.load(`${p.peso} 100px "${p.fonte}"`, amostra)));
+}
+
 async function criarMontagem([letra, linha1, linha2, enfeite], olhar, analise, n) {
   const [nomeTema, nomeVisual] = MOLDES_DE_MONTAGEM[letra].split("/");
   const visual = TEMAS.find((t) => t.nome === nomeTema)?.visuais.find((v) => v[0] === nomeVisual);
   if (!visual) return null;
   const m = { indice: estiloDoVisual(visual), ajustes: { ...ajustesDoVisual(visual), emojis: [], enfeites: [] }, linhas: texto || [linha1, linha2], umaLinha: "cts".includes(letra) };
-  await carregarFontes({ linha1: m.linhas[0], linha2: m.linhas[1] });
+  await carregarLetras(m, enfeite.startsWith("palavra"));
   let figura = desenharFrase(m, ESCALA_DA_PREVIA);
   if (!figura || !foto) return null;
 
@@ -104,6 +114,7 @@ async function montar(usar = 0) {
   const olhar = lerAFoto();
   const analise = analisarFoto(foto.mini);
   const receitas = MONTAGENS_POR_FOTO[tipo][1];
+  avisar("Preparando as montagens...", 0);
   for (let i = 0; i < receitas.length; i++) {
     const m = await criarMontagem(receitas[i], olhar, analise, i);
     if (minhaVez !== rodada) return;
@@ -115,7 +126,10 @@ async function montar(usar = 0) {
     b.append(miniatura(m));
     b.addEventListener("click", () => usarMontagem(n));
     $("montagens").append(b);
-    if (n === usar) usarMontagem(n);
+    if (n === usar) {
+      usarMontagem(n);
+      avisar("");
+    }
     await new Promise((ok) => setTimeout(ok, 0));
     if (minhaVez !== rodada) return;
   }
