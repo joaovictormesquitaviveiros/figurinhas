@@ -17,20 +17,40 @@
 #telaModelos .painel.livre::-webkit-scrollbar { display: none; }
 #aba-temas .busca input { padding: 9px 12px; }
 #aba-temas > .grupo > .rotulo { display: none; }
-#aba-temas > .grupo { flex-direction: row; align-items: flex-start; }
-#aba-temas > .grupo .fila { flex: 1; min-width: 0; padding: 2px 0; scrollbar-width: none; }
+#aba-temas > .grupo .fila { padding: 2px 0; scrollbar-width: none; }
 #aba-temas > .grupo .fila::-webkit-scrollbar { display: none; }
-#aba-temas > .grupo.aberta { flex-direction: column-reverse; }
-#aba-temas > .grupo.aberta .fila { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
-.ver-todas { border-style: dashed; }
-#aba-temas > .grupo.aberta .ver-todas { align-self: flex-end; }
+#aba-temas > .grupo { min-width: 0; }
+#aba-temas > .grupo .chip small { margin-left: 6px; font-size: 11px; font-weight: 400; color: inherit; }
 
-#telaModelos .visuais { gap: 10px; padding: 0; }
+/* quadros de assunto */
+.assuntos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 0 0 auto; }
+.assunto { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 14px; min-height: 124px; padding: 15px 14px; border: 0; border-radius: 16px; text-align: left; transition: transform .12s ease; animation: chegarTela .4s ease both; }
+.assunto:nth-child(2) { animation-delay: .05s; } .assunto:nth-child(3) { animation-delay: .1s; } .assunto:nth-child(4) { animation-delay: .15s; }
+.assunto:nth-child(5) { animation-delay: .2s; } .assunto:nth-child(6) { animation-delay: .25s; }
+.assunto:active { transform: scale(.96); }
+.assunto svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.assunto strong { display: block; font-family: var(--titulo); font-weight: 400; font-size: 18px; line-height: 1.2; }
+.assunto small { font-size: 12px; }
+:root[data-tema="escuro"] .assunto { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+
+/* duas vistas: assuntos (com busca) e lista de uma categoria */
+#telaModelos[data-vista="assuntos"] > input,
+#telaModelos[data-vista="assuntos"] .voltar-assuntos,
+#telaModelos[data-vista="assuntos"] #aba-temas > .grupo,
+#telaModelos[data-vista="assuntos"] #aba-temas:not(.procurando) > .visuais,
+#telaModelos[data-vista="assuntos"]:not([data-com-foto]) #modelosPular,
+#telaModelos[data-vista="lista"] .busca,
+#telaModelos[data-vista="lista"] .assuntos,
+#aba-temas.procurando > .assuntos { display: none !important; }
+#telaModelos[data-vista="lista"] .barra-tela { grid-template-columns: auto 1fr auto; }
+#telaModelos .voltar-assuntos { font-size: 20px; line-height: 1; padding: 8px 15px 11px; }
+
+#telaModelos .visuais { grid-template-columns: 1fr; gap: 12px; padding: 0; }
 #telaModelos .visuais > .largo { grid-column: auto; }
 #telaModelos .visuais .cartao { position: relative; align-items: stretch; gap: 6px; padding: 5px 5px 7px; background: var(--superficie); border: 1px solid var(--borda); box-shadow: none; transform: none; }
 #telaModelos .visuais .cartao.ativo { border: 2px solid var(--rosa); background: var(--rosa-claro); padding: 4px 4px 6px; }
-#telaModelos .visuais canvas { width: 100%; height: 112px; max-height: none; object-fit: contain; padding: 8px; }
-#telaModelos .visuais.com-foto canvas { height: 200px; max-height: none; padding: 0; }
+#telaModelos .visuais canvas { width: 100%; height: 140px; max-height: none; object-fit: contain; padding: 8px; }
+#telaModelos .visuais.com-foto canvas { height: 280px; max-height: none; padding: 0; }
 #telaModelos .visuais .cartao span:not(.gostei) { display: block; padding: 0 26px; min-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
 #telaModelos .gostei, #telaModelos .cartao span.gostei { top: auto; bottom: 4px; right: 4px; width: 26px; height: 24px; padding: 0; background: none; color: var(--rosa); }
 
@@ -85,4 +105,4 @@
 .abertura p { font-family: "F Playfair I", Georgia, serif; font-style: italic; color: #a4432a; opacity: 1; }
 .abertura p::before { content: ""; display: block; width: 44px; height: 2px; margin: 0 auto 10px; background: #a4432a; }
 
-@media (prefers-reduced-motion: reduce) { .tela, .selo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tela, .selo, .assunto { animation: none; } }
