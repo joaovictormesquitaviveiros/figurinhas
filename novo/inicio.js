@@ -26,9 +26,9 @@
     const caixa = criar("div");
     caixa.append(criar("strong", "", "Como usar"));
     for (const texto of [
-      "Escrever na minha foto: escolha a foto e toque nos modelos prontos.",
-      "Criar story: foto inteira com título e legenda.",
       "Criar figurinha: só o texto, sem fundo, para colar nos stories.",
+      "Na foto: escolha a foto e toque nos modelos prontos.",
+      "Story: foto inteira com título e legenda.",
       "Na foto, arraste a frase. Dois dedos aumentam e giram.",
     ]) caixa.append(criar("p", "", texto));
     caixa.append(botaoSimples("chip ativo", "Entendi", () => fundo.remove()));
@@ -57,17 +57,19 @@
     ["quarta", "metade do caminho"], ["quase lá", "quinta com café"], ["sextou", "até que enfim"], ["sábado", "aproveite"],
   ][hoje.getDay()];
 
+  // a figurinha é o caminho mais fácil: fica com o botão grande
   const destaque = criar("div", "inicio-destaque");
   const usarFrase = botaoSimples("inicio-selo", "Ideia de hoje · usar", () => {
     estado.textoMexido = true;
     el("linha1").value = frase;
     el("linha2").value = apoio;
-    el("arquivoDaFoto").click();
+    if (foto) tirarFoto();
+    irPara("modelos");
   });
-  const botaoFotoInicio = el("inicioFoto");
-  botaoFotoInicio.className = "inicio-foto";
-  botaoFotoInicio.innerHTML = `${CAMERA}<strong>Escrever na minha foto</strong>`;
-  destaque.append(usarFrase, criar("em", "", frase), criar("small", "", apoio), botaoFotoInicio);
+  const botaoFigurinha = el("inicioFigurinha");
+  botaoFigurinha.className = "inicio-principal";
+  botaoFigurinha.innerHTML = `${ADESIVO}<span><strong>Criar figurinha</strong><small>só o texto, sem fundo</small></span>`;
+  destaque.append(usarFrase, criar("em", "", frase), criar("small", "", apoio), botaoFigurinha);
 
   const emLinha = (botao, icone, nome, texto) => {
     botao.className = "inicio-linha";
@@ -83,11 +85,11 @@
 
   const dupla = criar("div", "inicio-dupla");
   // pega os botões antes de mudar de lugar: fora da tela o app não os acha pelo nome
+  const naFoto = emLinha(el("inicioFoto"), CAMERA, "Na foto", "escrever nela");
   const story1 = emLinha(el("inicioStory"), TELINHA, "Story", "título e legenda");
-  const figurinha = emLinha(el("inicioFigurinha"), ADESIVO, "Figurinha", "sem fundo");
+  naFoto.setAttribute("aria-label", "Escrever na minha foto");
   story1.setAttribute("aria-label", "Criar story");
-  figurinha.setAttribute("aria-label", "Criar figurinha");
-  dupla.append(story1, figurinha);
+  dupla.append(naFoto, story1);
   novo.append(data, pergunta, destaque, dupla, continuar);
 
   const instalar = inicio.querySelector(".aviso-instalar");
@@ -168,9 +170,9 @@
   // ---------- barra de baixo: + no meio e Story ----------
 
   const nav = document.querySelector(".nav-baixo");
-  const mais = botaoSimples("nav-mais", "", () => el("arquivoDaFoto").click());
+  const mais = botaoSimples("nav-mais", "", () => { if (foto) tirarFoto(); irPara("modelos"); });
   mais.innerHTML = MAIS;
-  mais.setAttribute("aria-label", "Escrever em uma foto");
+  mais.setAttribute("aria-label", "Criar figurinha");
   nav.querySelector('[data-aba="meus"]').before(mais);
   const story = botaoSimples("", "", () => abrirStory());
   story.innerHTML = `${TELINHA}<span>Story</span>`;
