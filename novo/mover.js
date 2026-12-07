@@ -108,11 +108,51 @@ const assinaturaDosEnfeites = (op) => `${op.enfeites.join(",")};${op.emojis.join
 function lerMexidas(op) {
   try {
     const m = JSON.parse(op.livres || "{}");
-    if (m.a !== undefined && m.a !== assinaturaDosEnfeites(op)) return { a: assinaturaDosEnfeites(op), frase: m.frase };
+    if (m.a !== undefined && m.a !== assinaturaDosEnfeites(op)) {
+      const fica = { a: assinaturaDosEnfeites(op), frase: m.frase, extras: m.extras };
+      for (const e of m.extras || []) fica[e.nome] = m[e.nome];
+      return fica;
+    }
     return m;
   } catch {
     return {};
   }
+}
+
+// ---------- enfeites que a pessoa coloca ----------
+
+const figurasExtras = new Map();
+
+// A figura do enfeite no tamanho certo perto da letra.
+function figuraExtra(e, u, larguraDaFrase) {
+  const largura = e.tipo === "palavra" ? larguraDaFrase * 1.1 : u * (e.tipo === "emoji" ? 0.7 : ["oval", "onda", "liquido"].includes(e.valor) ? 2.4 : 1);
+  const chave = `${e.tipo}|${e.valor}|${e.cor}|${Math.round(largura)}`;
+  if (!figurasExtras.has(chave)) {
+    const grande = figuraDoSolto(e.tipo, e.valor, e.cor);
+    const figura = novoCanvas(Math.round(largura), Math.max(1, Math.round((largura * grande.height) / grande.width)));
+    const c = figura.getContext("2d");
+    c.imageSmoothingQuality = "high";
+    c.drawImage(grande, 0, 0, figura.width, figura.height);
+    figurasExtras.set(chave, figura);
+  }
+  return figurasExtras.get(chave);
+}
+
+const LUGARES_NOVOS = [[-1.2, -1.2], [1.2, -1.2], [0, 1.4], [-1.6, 1.2], [1.6, 1.2], [0, -1.6]];
+
+function adicionarNaFigurinha(tipo, valor) {
+  if (foto || !cena) return;
+  const mexidas = lerMexidas(estado.ajustes);
+  const extras = mexidas.extras || [];
+  const n = Math.max(0, ...extras.map((e) => Number(e.nome.slice(1)))) + 1;
+  const [x, y] = tipo === "palavra" ? [0, 0] : LUGARES_NOVOS[(n - 1) % LUGARES_NOVOS.length];
+  extras.push({ nome: `x${n}`, tipo, valor, cor: corDoSolto, x, y });
+  Object.assign(mexidas, { a: assinaturaDosEnfeites(estado.ajustes), extras });
+  estado.ajustes.livres = JSON.stringify(mexidas);
+  pecaAtiva = `x${n}`;
+  fecharFolha();
+  atualizar();
+  avisar("Arraste o enfeite para o lugar.");
 }
 
 // Posição final de cada peça: a original mais o que foi mexido (medido em "tamanhos de letra").
@@ -120,11 +160,18 @@ function montarPecas(estilo, op, escala) {
   const base = pecasDaFigurinha(estilo, op, escala);
   if (!base) return null;
   const mexidas = lerMexidas(op);
-  const pecas = base.pecas.map((p) => {
+  const originais = [...base.pecas];
+  const larguraDaFrase = base.pecas.find((p) => p.nome === "frase").figura.width;
+  for (const e of mexidas.extras || []) {
+    const peca = { nome: e.nome, figura: figuraExtra(e, base.u, larguraDaFrase), x: e.x * base.u, y: e.y * base.u, extra: true };
+    if (e.tipo === "palavra") originais.unshift(peca); // fica atrás da frase
+    else originais.push(peca);
+  }
+  const pecas = originais.map((p) => {
     const m = mexidas[p.nome] || {};
     return { ...p, x: p.x + (m.x || 0) * base.u, y: p.y + (m.y || 0) * base.u, s: m.s || 1, r: m.r || 0, apagada: Boolean(m.del) };
   });
-  return { pecas, originais: base.pecas, u: base.u };
+  return { pecas, originais, u: base.u };
 }
 
 function limites(pecas) {
@@ -190,7 +237,7 @@ desenharPrevia = () => {
   const r = tela.getBoundingClientRect();
   tela.width = 900;
   tela.height = r.width > 0 ? Math.round((900 * r.height) / r.width) : 1100;
-  const l = limites(m.originais.map((p) => ({ ...p, s: 1, r: 0 })));
+  const l = limites(m.originais.filter((p) => !p.extra).map((p) => ({ ...p, s: 1, r: 0 })));
   const k = Math.min((tela.width * 0.92) / (l.x1 - l.x0), (tela.height * 0.7) / (l.y1 - l.y0));
   cena = { ...m, op, k, cx: tela.width / 2 - ((l.x0 + l.x1) / 2) * k, cy: tela.height / 2 - ((l.y0 + l.y1) / 2) * k };
   pintarCena();
