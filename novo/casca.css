@@ -64,7 +64,7 @@
 #app #telaEditor .palco:not([data-foto]) #previa { touch-action: none; }
 
 /* ---------- gaveta de enfeites ---------- */
-#aba-enfeites .gaveta-abas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; position: sticky; top: -6px; z-index: 2; background: var(--superficie); padding: 4px 0; }
+#aba-enfeites .gaveta-abas { display: grid; grid-template-columns: repeat(5, auto); gap: 2px; position: sticky; top: -6px; z-index: 2; background: var(--superficie); padding: 4px 0; }
 .gaveta-abas button, .gaveta-assuntos button { border: 0; border-radius: 999px; background: none; color: var(--apagado); font: inherit; font-size: 13.5px; padding: 8px 4px; }
 .gaveta-abas button.ativo, .gaveta-assuntos button.ativo { background: var(--rosa-claro); color: var(--rosa-forte); font-weight: 600; }
 .gaveta-corpo { display: flex; flex-direction: column; gap: 10px; }
@@ -90,3 +90,7 @@
 #aba-texto .linha-texto > textarea, #aba-texto .linha-texto > input { flex: 1 1 auto; min-width: 0; width: auto; }
 #aba-texto .linha-texto .chip { flex: 0 0 42px; min-height: 42px; padding: 0; font-size: 20px; }
 #aba-texto .novo-texto { align-self: flex-start; }
+.gaveta-minha { display: flex; gap: 8px; }
+.gaveta-minha input { flex: 1 1 auto; min-width: 0; }
+.gaveta-minha .chip { flex: 0 0 auto; }
+.gaveta-kits button { color: var(--texto); font: inherit; font-size: 15px; }
