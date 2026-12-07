@@ -212,7 +212,7 @@
     visuais: itens.map(([rotulo, jeito, l1, l2, desenho]) => [rotulo, serifa, {
       modelo: { linhas: JEITOS[jeito].linhas }, enfeites: desenho ? [desenho] : JEITOS[jeito].enfeites || [], exemplo: [l1, l2],
       cor: "#ffffff", cor2: BEGE, corEtiqueta: jeito === "etiqueta" || jeito === "circulada" ? "#ffffff" : BEGE,
-      forca: 30, desfoque: 50, emojis: [], borda: 0,
+      forca: 30, desfoque: 50, emojis: [], borda: 0, canto: true,
     }]),
   });
 
@@ -345,26 +345,4 @@
     ["Bolsa do look", "mesa", "para completar", "o look de hoje", "bolsa"],
   ]);
 
-  criarTema("Minimalista casa", [
-    ["Faxina", "peso", "dia de\nfaxina", "bora começar", "vassoura"],
-    ["Bora faxinar", "mesa", "bora faxinar", "com música alta", "vassoura"],
-    ["Arrumando", "mesa", "arrumando a casa", "um cômodo por vez", "casinha"],
-    ["Casa limpa", "mesa", "casa limpa", "que paz", "bolhas"],
-    ["Cheirinho", "sorriso", "cheirinho de\ncasa limpa", ""],
-    ["Louça", "peso", "lavando a\nlouça", "ninguém merece", "bolhas"],
-    ["Pia limpa", "modo", "pia limpa", "ativado"],
-    ["Roupa", "mesa", "roupa lavada", "agora é dobrar", "bolhas"],
-    ["Almoço de hoje", "peso", "almoço de\nhoje", "está servido", "panela"],
-    ["Feijão", "mesa", "feijão fresquinho", "cheiro de casa", "panela"],
-    ["Cozinhando", "mesa", "na cozinha", "preparando o almoço", "panela"],
-    ["Hora do almoço", "etiqueta", "comida caseira\nfeita com amor", "almoço"],
-    ["Café da casa", "mesa", "café coado", "antes da faxina", "xicaraFina"],
-    ["Janta", "arco", "janta\nsaindo", "pode vir"],
-    ["Organização", "circulada", "tudo no seu", "lugar"],
-    ["Mercado", "mesa", "mercado feito", "armário cheio", "bolsa"],
-    ["Meu lar", "mesa", "meu cantinho", "meu lugar", "casinha"],
-    ["Antes e depois casa", "peso", "antes e\ndepois", "olha a diferença"],
-    ["Plantinhas", "coracao", "plantinhas", "regadas"],
-    ["Enfim", "cursiva", "enfim sentei", "missão cumprida"],
-  ]);
 })();

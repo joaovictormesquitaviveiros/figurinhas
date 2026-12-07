@@ -36,3 +36,28 @@ document.querySelectorAll(".assuntos .assunto small").forEach((rotulo, i) => {
   const total = GRUPOS_DE_MODELOS[i][2].reduce((soma, n) => soma + (TEMAS.find((t) => t.nome === n)?.visuais.length || 0), 0);
   rotulo.textContent = `${total} modelos`;
 });
+
+// guarda também o formato desenhado e o "começar no canto" (desfazer, favoritos e "Meus")
+PADRAO.arte = "";
+PADRAO.canto = false;
+{
+  const ultimo = arrumarItem(lerGuardado(CHAVES.atual, null))?.ajustes;
+  estado.ajustes.arte = ultimo?.arte || "";
+  estado.ajustes.canto = Boolean(ultimo?.canto);
+}
+
+// em cima da foto, os minimalistas começam pequenos num canto, sem cobrir o assunto
+const ajustarAoCentroBase = ajustarAoCentro;
+ajustarAoCentro = () => {
+  const novaNaFoto = foto.k === null;
+  ajustarAoCentroBase();
+  if (!novaNaFoto || !estado.ajustes.canto) return;
+  const largura = figuraNaPrevia.width / ESCALA_DA_PREVIA;
+  const altura = figuraNaPrevia.height / ESCALA_DA_PREVIA;
+  foto.k = Math.min((foto.base.width * 0.46) / largura, (foto.base.height * 0.2) / altura);
+  // no alto, um pouco à esquerda (livre dos botões); as próximas vão para outros lugares
+  const [x, y] = [[0.43, 0.2], [0.5, 0.82], [0.5, 0.34], [0.45, 0.66]][foto.fixas.length % 4];
+  foto.x = x;
+  colocarNaAltura(y);
+  sincronizarFoto();
+};
