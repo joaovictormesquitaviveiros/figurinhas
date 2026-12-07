@@ -37,7 +37,58 @@ function montarCategorias() {
   const listadas = GRUPOS_DE_MODELOS.flatMap((a) => a[4]);
   GRUPOS_DE_MODELOS.at(-1)[4].push(...TEMAS.map((t) => t.nome).filter((n) => !listadas.includes(n)));
 
+  // um botão grande mostra a categoria atual; ao tocar, sobe a lista de todas
+  let assuntoAberto = GRUPOS_DE_MODELOS[0];
+  let folhaDeCategorias = null;
+  const apelido = (t) => APELIDOS[t.nome] || t.nome;
+  const fecharCategorias = () => { folhaDeCategorias?.remove(); folhaDeCategorias = null; };
+
+  const seletor = botaoSimples("seletor-categoria", "", () => abrirCategorias());
+  seletor.setAttribute("aria-haspopup", "dialog");
+  const rotularSeletor = () => {
+    const t = TEMAS[estado.tema];
+    seletor.innerHTML = "";
+    const texto = criar("span");
+    texto.append(criar("small", "", "Categoria"), criar("strong", "", apelido(t)));
+    seletor.append(texto, criar("em", "", `${t.visuais.length} modelos`), criar("i"));
+  };
+
+  function abrirCategorias() {
+    fecharCategorias();
+    const [, cor, , , categorias] = assuntoAberto;
+    folhaDeCategorias = criar("div", "folha-categorias");
+    folhaDeCategorias.addEventListener("click", (e) => { if (e.target === folhaDeCategorias) fecharCategorias(); });
+    const caixa = criar("div");
+    caixa.setAttribute("role", "dialog");
+    caixa.setAttribute("aria-label", "Escolha a categoria");
+    const topo = criar("header");
+    const fechar = botaoSimples("chip", "Fechar", fecharCategorias);
+    topo.append(criar("strong", "", "Escolha a categoria"), fechar);
+    const lista = criar("ul");
+    for (const nome of categorias) {
+      const i = indice(nome);
+      if (i < 0) continue;
+      const linha = botaoSimples(i === estado.tema ? "atual" : "", "", () => {
+        chips[i].click();
+        rotularSeletor();
+        fecharCategorias();
+        tela.querySelector(".painel").scrollTop = 0;
+      });
+      const bola = criar("i");
+      bola.style.background = cor;
+      linha.append(bola, criar("span", "", apelido(TEMAS[i])), criar("small", "", String(TEMAS[i].visuais.length)), criar("b", "", i === estado.tema ? "✓" : ""));
+      const item = criar("li");
+      item.append(linha);
+      lista.append(item);
+    }
+    caixa.append(topo, lista);
+    folhaDeCategorias.append(caixa);
+    document.body.append(folhaDeCategorias);
+  }
+  grupo.before(seletor);
+
   const mostrarAssuntos = () => {
+    fecharCategorias();
     tela.dataset.vista = "assuntos";
     titulo.textContent = "O que vamos criar?";
   };
@@ -48,14 +99,9 @@ function montarCategorias() {
     if (busca.value) { busca.value = ""; busca.dispatchEvent(new Event("input")); }
     tela.dataset.vista = "lista";
     titulo.textContent = nome;
-    chips.forEach((c, i) => {
-      const onde = categorias.indexOf(TEMAS[i].nome);
-      c.hidden = onde < 0;
-      c.style.order = onde;
-    });
-    const chip = chips[indice(nomeDaCategoria || categorias[0])];
-    chip.click();
-    grupo.querySelector(".fila").scrollLeft = 0;
+    assuntoAberto = assunto;
+    chips[indice(nomeDaCategoria || categorias[0])].click();
+    rotularSeletor();
     el("telaModelos").querySelector(".painel").scrollTop = 0;
   };
 
@@ -82,6 +128,7 @@ function montarCategorias() {
   const irBase = irPara;
   irPara = (destino, extra) => {
     const antes = el("app").dataset.tela;
+    fecharCategorias();
     irBase(destino, extra);
     if (destino !== "modelos") return;
     tela.toggleAttribute("data-com-foto", Boolean(foto));

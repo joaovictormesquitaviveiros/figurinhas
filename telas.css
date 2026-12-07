@@ -17,10 +17,27 @@
 #telaModelos .painel.livre::-webkit-scrollbar { display: none; }
 #aba-temas .busca input { padding: 9px 12px; }
 #aba-temas > .grupo > .rotulo { display: none; }
-#aba-temas > .grupo .fila { padding: 2px 0; scrollbar-width: none; }
-#aba-temas > .grupo .fila::-webkit-scrollbar { display: none; }
-#aba-temas > .grupo { min-width: 0; }
-#aba-temas > .grupo .chip small { margin-left: 6px; font-size: 11px; font-weight: 400; color: inherit; }
+/* categoria: um botão grande e uma lista que sobe de baixo */
+#aba-temas > .grupo { display: none; }
+.seletor-categoria { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 16px; border: 1px solid var(--texto); border-radius: 14px; background: var(--superficie); text-align: left; }
+.seletor-categoria span { flex: 1; min-width: 0; }
+.seletor-categoria small { display: block; font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--rosa); }
+.seletor-categoria strong { display: block; font-family: var(--titulo); font-weight: 400; font-size: 19px; line-height: 1.25; }
+.seletor-categoria em { font-style: normal; font-size: 12px; color: var(--apagado); white-space: nowrap; }
+.seletor-categoria i { width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid var(--texto); border-bottom: 2px solid var(--texto); transform: rotate(45deg); }
+.folha-categorias { position: fixed; inset: 0; z-index: 85; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 14, 10, .5); }
+.folha-categorias > div { width: 100%; max-width: 520px; max-height: 78dvh; display: flex; flex-direction: column; background: var(--fundo); border-radius: 22px 22px 0 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); animation: subirFolha .3s cubic-bezier(.2, .8, .3, 1); }
+@keyframes subirFolha { from { transform: translateY(100%); } }
+.folha-categorias header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; }
+.folha-categorias header strong { font-family: var(--titulo); font-weight: 400; font-size: 20px; }
+.folha-categorias ul { list-style: none; overflow-y: auto; }
+.folha-categorias li + li { border-top: 1px solid var(--borda); }
+.folha-categorias li button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 15px 10px; border: 0; border-radius: 10px; background: none; text-align: left; font-size: 16px; }
+.folha-categorias li button.atual { background: var(--rosa-claro); }
+.folha-categorias li i { flex: 0 0 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px var(--borda); }
+.folha-categorias li span { flex: 1; min-width: 0; }
+.folha-categorias li small { font-size: 13px; color: var(--apagado); }
+.folha-categorias li b { width: 16px; color: var(--rosa); }
 
 /* quadros de assunto */
 .assuntos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 0 0 auto; }
@@ -36,12 +53,13 @@
 /* duas vistas: assuntos (com busca) e lista de uma categoria */
 #telaModelos[data-vista="assuntos"] > input,
 #telaModelos[data-vista="assuntos"] .voltar-assuntos,
-#telaModelos[data-vista="assuntos"] #aba-temas > .grupo,
+#telaModelos[data-vista="assuntos"] .seletor-categoria,
 #telaModelos[data-vista="assuntos"] #aba-temas:not(.procurando) > .visuais,
 #telaModelos[data-vista="assuntos"]:not([data-com-foto]) #modelosPular,
 #telaModelos[data-vista="lista"] .busca,
 #telaModelos[data-vista="lista"] .assuntos,
-#aba-temas.procurando > .assuntos { display: none !important; }
+#aba-temas.procurando > .assuntos,
+#aba-temas.procurando > .seletor-categoria { display: none !important; }
 #telaModelos[data-vista="lista"] .barra-tela { grid-template-columns: auto 1fr auto; }
 #telaModelos .voltar-assuntos { font-size: 20px; line-height: 1; padding: 8px 15px 11px; }
 
@@ -105,4 +123,4 @@
 .abertura p { font-family: "F Playfair I", Georgia, serif; font-style: italic; color: #a4432a; opacity: 1; }
 .abertura p::before { content: ""; display: block; width: 44px; height: 2px; margin: 0 auto 10px; background: #a4432a; }
 
-@media (prefers-reduced-motion: reduce) { .tela, .selo, .assunto { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tela, .selo, .assunto, .folha-categorias > div { animation: none; } }
