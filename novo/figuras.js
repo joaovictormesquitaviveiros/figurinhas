@@ -1,4 +1,4 @@
-// 36 figurinhas com enfeites, desenhadas em 400 x 300. Fundo sempre transparente.
+// 48 figurinhas (36 gerais + 12 de São Miguel dos Milagres) com enfeites, desenhadas em 400 x 300. Fundo sempre transparente.
 // Cada uma: [nome, assunto, textos que dá para trocar, desenho].
 // P = cor escolhida; C = cor que se lê em cima dela.
 
@@ -253,6 +253,67 @@ const FIGURAS = (() => {
       risco("M118 92a60 68 0 10120 0a60 68 0 10-120 0M178 160v34M150 196h56", 5); risco("M148 77c6-16 18-26 32-28", 3);
       brilho(272, 52, 20, ROSE); brilho(300, 98, 11, ROSE); brilho(96, 130, 14, ROSE);
       t(a, 200, 238, 68, "c"); t(b, 200, 282, 16, "l", { esp: 7 });
+    }],
+    // ---------- São Miguel dos Milagres (aba Viagem) ----------
+    ["Milagres em letras", "Milagres", ["São Miguel", "DOS MILAGRES", "ALAGOAS"], ({ t, risco }, [a, b, c]) => {
+      t(a, 200, 98, 104, "c"); t(b, 200, 168, 34, "l", { esp: 7, peso: 500 });
+      risco("M70 205q20-14 40 0t40 0t40 0t40 0t40 0t40 0", 3); t(c, 200, 248, 20, "l", { esp: 9 });
+    }],
+    ["Maré baixa", "Milagres", ["MARÉ BAIXA", "piscinas abertas"], ({ t, risco }, [a, b]) => {
+      t(a, 200, 92, 54, "l", { peso: 600, esp: 6 });
+      risco("M60 150q20-14 40 0t40 0t40 0t40 0t40 0t40 0", 3); risco("M60 176q20-14 40 0t40 0t40 0t40 0t40 0t40 0", 3);
+      t(b, 200, 238, 62, "c");
+    }],
+    ["Faltam dias", "Milagres", ["faltam", "42", "para o paraíso"], ({ t, caixa, C }, [a, b, c]) => {
+      t(a, 200, 44, 20, "l", { esp: 8 }); caixa(90, 66, 220, 120, undefined, 28); t(b, 200, 128, 96, "f", { cor: C, max: 180 }); t(c, 200, 238, 56, "c");
+    }],
+    ["Pé na areia", "Milagres", ["pé na areia", "SEM PRESSA"], ({ t, risco, bola }, [a, b]) => {
+      t(a, 200, 108, 100, "c"); risco("M70 178q20-14 40 0t40 0t40 0t40 0t40 0t40 0", 3);
+      bola(150, 228, 6); bola(172, 214, 4); bola(190, 232, 6); bola(212, 218, 4); bola(236, 232, 6);
+      t(b, 200, 272, 19, "l", { esp: 8 });
+    }],
+    ["Jangada", "Milagres", ["bora de jangada", "PISCINAS NATURAIS"], ({ t, forma, risco }, [a, b]) => {
+      forma("M104 160h192l-28 32H132z"); risco("M200 42V160", 5);
+      forma("M208 48l74 106h-74z"); forma("M192 74l-52 80h52z");
+      risco("M60 214q20-14 40 0t40 0t40 0t40 0t40 0t40 0t40 0", 3);
+      t(a, 200, 252, 52, "c"); t(b, 200, 290, 15, "l", { esp: 7 });
+    }],
+    ["Cartão-postal", "Milagres", ["Saudações de", "MILAGRES", "ALAGOAS · BRASIL"], ({ t, risco, contorno }, [a, b, c]) => {
+      contorno(36, 48, 328, 204, 14, 4); risco("M222 80V222", 2, undefined, [3, 8]);
+      contorno(252, 70, 76, 86, 4, 3); t("☀️", 290, 114, 34);
+      risco("M246 182h84M246 202h84M246 222h56", 3);
+      t(a, 128, 100, 44, "c", { max: 160 }); t(b, 128, 150, 32, "f", { max: 160 }); t(c, 128, 204, 14, "l", { esp: 3, max: 160 });
+    }],
+    ["Coqueiral", "Milagres", ["coqueiral", "PRAIA DO TOQUE"], ({ t, risco, bola }, [a, b]) => {
+      risco("M104 258C112 196 112 128 148 76", 9);
+      ["M148 80q-42-46-98-14", "M148 80q-4-52-66-56", "M148 80q48-46 100-12", "M148 80q12-46 74-44", "M148 80q-24 30-72 28"].forEach((d) => risco(d, 6));
+      bola(142, 92, 8); bola(158, 96, 8);
+      t(a, 288, 150, 64, "c", { max: 170 }); t(b, 288, 205, 16, "l", { esp: 5, max: 170 });
+    }],
+    ["Pôr do sol", "Milagres", ["pôr do sol", "SÃO MIGUEL DOS MILAGRES"], ({ x, t, risco, P }, [a, b]) => {
+      x.fillStyle = P; x.beginPath(); x.arc(200, 150, 62, Math.PI, 0); x.fill();
+      risco("M200 52V70M122 76l12 12M278 76l-12 12M96 120h18M286 120h18", 4);
+      risco("M70 172q20-14 40 0t40 0t40 0t40 0t40 0t40 0", 3); risco("M96 196q20-14 40 0t40 0t40 0t40 0", 3);
+      t(a, 200, 246, 60, "c"); t(b, 200, 286, 14, "l", { esp: 4 });
+    }],
+    ["Água de piscina", "Milagres", ["água de piscina", "PISCINAS NATURAIS"], ({ t, risco, brilho }, [a, b]) => {
+      risco("M60 150a140 80 0 10280 0a140 80 0 10-280 0", 5);
+      t(a, 200, 138, 54, "c", { max: 220 }); t(b, 200, 186, 15, "l", { esp: 6, max: 220 });
+      brilho(330, 58, 16); brilho(76, 230, 12);
+    }],
+    ["Faixa Alagoas", "Milagres", ["ALAGOAS", "meu paraíso"], ({ t, caixa, forma, estrela, C }, [a, b]) => {
+      forma("M52 118l-32 34 32 34z"); forma("M348 118l32 34-32 34z"); caixa(46, 104, 308, 96, undefined, 4);
+      t(a, 200, 152, 52, "l", { cor: C, peso: 600, esp: 10, max: 224 }); t(b, 200, 244, 54, "c");
+      estrela(70, 152, 8, C); estrela(330, 152, 8, C);
+    }],
+    ["Mala pronta", "Milagres", ["mala pronta", "protetor solar", "chapéu", "chinelo"], ({ t, risco, contorno }, [a, b, c, d]) => {
+      t(a, 200, 52, 60, "c");
+      [[b, 112], [c, 168], [d, 224]].forEach(([txt, y]) => { contorno(78, y - 15, 30, 30, 8, 3); risco(`M85 ${y}l8 9 14-17`, 4); t(txt, 126, y, 32, "l", { alinha: "left", max: 200 }); });
+    }],
+    ["Cartão de embarque", "Milagres", ["MACEIÓ → MILAGRES", "bora?", "VOO"], ({ t, caixa, furo, risco, C }, [a, b, c]) => {
+      caixa(34, 76, 332, 156, undefined, 18); furo(34, 154, 15); furo(366, 154, 15); risco("M284 90V218", 3, C, [4, 9]);
+      t(a, 156, 112, 22, "l", { cor: C, peso: 600, esp: 2, max: 220 }); t(b, 156, 176, 70, "c", { cor: C, max: 220 });
+      t(c, 326, 154, 28, "f", { cor: C, max: 64 });
     }],
   ];
 

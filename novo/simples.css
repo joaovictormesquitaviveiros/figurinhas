@@ -47,3 +47,61 @@ body.modo-simples { margin: 0; background: #f4ede4; }
 .s-acoes button { padding: 14px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 600; }
 .s-acoes .s-copiar { background: #eaded0; }
 .s-editor .s-acoes .s-salvar { background: #6f4a36; color: #fbf6f0; }
+
+/* ---------- 4 abas embaixo ---------- */
+.s-corpo { flex: 1; position: relative; min-height: 0; }
+.s-painel { position: absolute; inset: 0; overflow-y: auto; padding-bottom: 18px; -webkit-overflow-scrolling: touch; }
+.s-painel[hidden] { display: none; }
+.s-barra { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #e4d6c6; background: #fffcf8; padding-bottom: env(safe-area-inset-bottom); }
+.simples .s-barra button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 0 8px; border: 0; background: none; color: #826e5d; font-size: 10.5px; }
+.s-barra i { font-style: normal; font-size: 21px; line-height: 24px; }
+.simples .s-barra .ativo { color: #6f4a36; font-weight: 600; }
+.s-busca { display: block; box-sizing: border-box; width: calc(100% - 28px); margin: 12px 14px 0; padding: 10px 14px; border: 1px solid #e4d6c6; border-radius: 12px; background: #f4ede4; color: #33241c; font: inherit; font-size: 16px; }
+.s-vazio { margin: 30px 24px; text-align: center; color: #826e5d; font-size: 14px; }
+.s-vazio:empty { display: none; }
+.s-editor .s-coracao { height: 44px; border: 0; background: none; font-size: 26px; line-height: 1; color: #6f4a36; }
+.s-editor .s-coracao.ligado { color: #d9636b; }
+
+/* ---------- aba Viagem ---------- */
+.v-capa { margin: 12px 14px; padding: 18px 16px 14px; border-radius: 22px; color: #fbf6f0; background: linear-gradient(160deg, #6f4a36 0%, #8c6347 55%, #b88a62 100%); }
+.v-capa small { font-size: 10.5px; letter-spacing: 1.5px; text-transform: uppercase; opacity: .85; }
+.v-capa h2 { margin: 4px 0 2px; font: 600 34px/1 "F Cormorant", serif; }
+.v-capa p { margin: 0; font: 30px "F Sacramento", cursive; }
+.v-cont { display: flex; gap: 8px; margin-top: 12px; }
+.v-cont div { flex: 1; padding: 6px 4px; border-radius: 12px; background: rgba(255, 255, 255, .16); text-align: center; }
+.v-cont b { display: block; font: 600 24px "F Cormorant", serif; }
+.v-cont span { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+.v-data { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; }
+.v-data input { padding: 6px 8px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .92); color: #33241c; font: inherit; font-size: 15px; }
+.v-abas { display: flex; gap: 7px; overflow-x: auto; padding: 0 14px 10px; scrollbar-width: none; }
+.v-abas::-webkit-scrollbar { display: none; }
+.simples .v-abas button { flex: none; padding: 7px 14px; border: 0; border-radius: 99px; background: #eaded0; color: #5a3a29; font-size: 13px; }
+.simples .v-abas .ativo { background: #6f4a36; color: #fbf6f0; }
+.v-cartao { margin: 0 14px 10px; padding: 12px 14px; border: 1px solid #e4d6c6; border-radius: 16px; background: #fffcf8; }
+.v-cartao h3 { margin: 0 0 6px; font: 600 21px "F Cormorant", serif; color: #5a3a29; }
+.v-cartao p, .v-cartao li { font-size: 13.5px; line-height: 1.45; color: #4a382d; margin: 0 0 6px; }
+.v-cartao ul { margin: 0; padding: 0; list-style: none; }
+.v-cartao li { display: flex; align-items: flex-start; gap: 9px; padding: 6px 0; border-bottom: 1px dashed #e4d6c6; }
+.v-cartao li:last-child { border: 0; }
+.v-cartao li em { font-style: normal; font-size: 18px; line-height: 20px; }
+.v-cartao li > span { flex: 1; }
+.v-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 14px 10px; }
+.v-dado { padding: 10px 8px; border: 1px solid #e4d6c6; border-radius: 14px; background: #fffcf8; text-align: center; }
+.v-dado em { font-style: normal; font-size: 22px; }
+.v-dado b { display: block; font: 600 20px "F Cormorant", serif; color: #5a3a29; }
+.v-dado span { font-size: 11px; color: #826e5d; }
+.v-nota { margin: 4px 14px 10px; font-size: 12px !important; color: #826e5d !important; }
+.v-cartao .v-nota { margin: 4px 0 0; }
+.v-fontes a { color: #6f4a36; }
+.v-dia { margin-bottom: 8px; padding-left: 10px; border-left: 3px solid #6f4a36; }
+.v-dia b { font: 600 18px "F Cormorant", serif; color: #5a3a29; }
+.v-dia p { margin: 0; }
+.simples .v-marca { flex: none; width: 22px; height: 22px; padding: 0; border: 1.5px solid #6f4a36; border-radius: 7px; background: none; color: #fff; font-size: 14px; line-height: 18px; }
+.simples .v-marca.ok { background: #6f4a36; }
+.v-marca.ok::after { content: "✓"; }
+.v-cartao li .feito { text-decoration: line-through; opacity: .55; }
+.simples .v-tirar { flex: none; border: 0; background: none; color: #a58f7d; font-size: 20px; line-height: 1; }
+.v-novo { display: flex; gap: 8px; margin-top: 10px; }
+.v-novo input { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid #e4d6c6; border-radius: 10px; background: #fff; color: #33241c; font: inherit; font-size: 16px; }
+.simples .v-novo button { width: 42px; border: 0; border-radius: 10px; background: #6f4a36; color: #fbf6f0; font-size: 22px; }
+.simples .v-limpar { display: block; margin: 10px auto 0; padding: 7px 16px; border: 0; background: none; color: #826e5d; font-size: 12.5px; text-decoration: underline; }
